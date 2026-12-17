@@ -1,0 +1,8 @@
+{
+  "appId": "nl.koolhydratenteller.app",
+  "appName": "Koolhydraten teller",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

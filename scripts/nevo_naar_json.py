@@ -1,0 +1,78 @@
+"""Zet het NEVO-online CSV-bestand (RIVM) om naar nevo.json voor de Koolhydraten teller.
+
+Gebruik:  python3 nevo_naar_json.py NEVO2025_v9.0.csv nevo.json "2025/9.0"
+
+Wat het doet:
+- leest het hoofdbestand (scheidingsteken |, UTF-8)
+- neemt per voedingsmiddel over: NEVO-code, naam, synoniem, eenheid (per 100 g of per 100 ml)
+  en "CHO (g)" = beschikbare koolhydraten
+- de waarden worden ongewijzigd overgenomen (alleen de decimale komma wordt een punt),
+  zoals de gebruiksvoorwaarden van het RIVM vragen
+- stopt met een fout als een kolom ontbreekt of een waarde geen getal is
+"""
+import csv
+import json
+import sys
+
+KOLOMMEN = {
+    'code': 'NEVO-code',
+    'naam': 'Voedingsmiddelnaam/Dutch food name',
+    'syn': 'Synoniem',
+    'hoeveel': 'Hoeveelheid/Quantity',
+    'kh': 'CHO (g)',
+}
+
+
+def getal(s, regel):
+    s = s.strip().replace(',', '.')
+    try:
+        return float(s)
+    except ValueError:
+        raise SystemExit(f'Regel {regel}: koolhydraten is geen getal: {s!r}')
+
+
+def main(invoer, uitvoer, versie):
+    with open(invoer, encoding='utf-8-sig', newline='') as f:
+        lezer = csv.DictReader(f, delimiter='|')
+        ontbreekt = [k for k in KOLOMMEN.values() if k not in lezer.fieldnames]
+        if ontbreekt:
+            raise SystemExit('Kolommen ontbreken: ' + ', '.join(ontbreekt))
+        producten = []
+        for i, r in enumerate(lezer, start=2):
+            hoeveel = r[KOLOMMEN['hoeveel']].strip().lower().replace(' ', '')
+            if hoeveel not in ('per100g', 'per100ml'):
+                raise SystemExit(f'Regel {i}: onbekende hoeveelheid {hoeveel!r}')
+            kh = getal(r[KOLOMMEN['kh']], i)
+            if not 0 <= kh <= 100:
+                raise SystemExit(f'Regel {i}: koolhydraten buiten 0-100: {kh}')
+            p = {
+                'code': int(r[KOLOMMEN['code']]),
+                'naam': r[KOLOMMEN['naam']].strip(),
+                'kh100': kh,
+                'basis': 'ml' if hoeveel == 'per100ml' else 'g',
+            }
+            syn = r[KOLOMMEN['syn']].strip()
+            if syn:
+                p['syn'] = syn
+            producten.append(p)
+    codes = [p['code'] for p in producten]
+    if len(set(codes)) != len(codes):
+        raise SystemExit('Dubbele NEVO-codes gevonden')
+    data = {
+        'bron': f'Gebaseerd op gegevens van NEVO-online versie {versie}, RIVM, Bilthoven.',
+        'versie': versie,
+        'aantal': len(producten),
+        'producten': producten,
+    }
+    with open(uitvoer, 'w', encoding='utf-8') as f:
+        f.write('{"bron":' + json.dumps(data['bron'], ensure_ascii=False) +
+                ',"versie":' + json.dumps(versie) + ',"aantal":' + str(len(producten)) + ',"producten":[\n')
+        f.write(',\n'.join(json.dumps(p, ensure_ascii=False, separators=(',', ':')) for p in producten))
+        f.write('\n]}\n')
+    print(f'{len(producten)} producten weggeschreven naar {uitvoer}')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 4:
+        raise SystemExit(__doc__)
+    main(*sys.argv[1:])

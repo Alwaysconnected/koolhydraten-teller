@@ -1,0 +1,207 @@
+// Test met nepdata
+const KH = require("../src/kh-core.js");
+let ok = 0, fout = 0;
+function is(naam, a, b) {
+  const goed = (typeof b === 'number' && isNaN(b)) ? (typeof a === 'number' && isNaN(a)) : JSON.stringify(a) === JSON.stringify(b);
+  if (goed) ok++; else { fout++; console.log('FOUT:', naam, 'kreeg', a, 'verwacht', b); }
+}
+
+const brood = { id: 'p1', naam: 'Testbrood volkoren', merk: 'Nepmerk', ean: '4006381333931', kh100: 40, eenheden: [{ naam: 'snee', gram: 35 }] };
+const appel = { id: 'p2', naam: 'Test-appel', kh100: 12, eenheden: [{ naam: 'stuk', gram: 150 }] };
+const kaas = { id: 'p3', naam: 'Testkaas jong', kh100: 0, eenheden: [] };
+const cafe = { id: 'p4', naam: 'Café crème testdrank', kh100: 8.5, eenheden: [{ naam: 'beker', gram: 250 }] };
+const lijst = [brood, appel, kaas, cafe];
+
+// getal
+is('getal komma', KH.getal('12,5'), 12.5);
+is('getal punt', KH.getal('12.5'), 12.5);
+is('getal leeg', KH.getal(''), NaN);
+is('getal tekst', KH.getal('abc'), NaN);
+is('getal spatie', KH.getal(' 40 '), 40);
+
+// rekenen
+is('2 sneetjes brood', KH.kh(brood, 2, 'snee'), 28);
+is('100 g brood', KH.kh(brood, 100, 'g'), 40);
+is('1 appel', KH.kh(appel, 1, 'stuk'), 18);
+is('kaas 0', KH.kh(kaas, 50, 'g'), 0);
+is('onbekende eenheid', KH.kh(brood, 1, 'plak'), NaN);
+is('aantal 0', KH.kh(brood, 0, 'g'), NaN);
+is('negatief aantal', KH.kh(brood, -1, 'snee'), NaN);
+is('halve beker', KH.rond(KH.kh(cafe, 0.5, 'beker')), 10.6);
+is('kh100 ontbreekt', KH.kh({ naam: 'x' }, 10, 'g'), NaN);
+
+const maaltijd = [{ kh: KH.kh(brood, 2, 'snee') }, { kh: KH.kh(appel, 1, 'stuk') }, { kh: KH.kh(kaas, 40, 'g') }];
+is('totaal maaltijd', KH.totaal(maaltijd), 46);
+
+// zoeken
+is('zoek brood', KH.zoek(lijst, 'brood').map(p => p.id), ['p1']);
+is('zoek merk', KH.zoek(lijst, 'nepmerk').map(p => p.id), ['p1']);
+is('zoek ean', KH.zoek(lijst, '400638').map(p => p.id), ['p1']);
+is('zoek accent', KH.zoek(lijst, 'cafe').map(p => p.id), ['p4']);
+is('zoek 2 woorden', KH.zoek(lijst, 'test jong').map(p => p.id), ['p3']);
+is('zoek niks', KH.zoek(lijst, 'pizza').length, 0);
+is('begint-met eerst', KH.zoek(lijst, 'test')[0].id === 'p2' || KH.zoek(lijst, 'test')[0].naam.toLowerCase().startsWith('test'), true);
+
+// ean
+is('ean13 goed', KH.eanGeldig('4006381333931'), true);
+is('ean13 fout', KH.eanGeldig('4006381333932'), false);
+is('ean8 goed', KH.eanGeldig('96385074'), true);
+is('upc-a goed', KH.eanGeldig('036000291452'), true);
+is('te kort', KH.eanGeldig('12345'), false);
+is('zelfde ean upc/ean13', KH.zelfdeEan('036000291452', '0036000291452'), true);
+is('andere ean', KH.zelfdeEan('4006381333931', '96385074'), false);
+
+// validatie
+is('geldig product', KH.valideer(brood), []);
+is('geen naam', KH.valideer({ naam: '', kh100: 10 }).length, 1);
+is('kh boven 100', KH.valideer({ naam: 'x', kh100: 120 }).length, 1);
+is('kh NaN', KH.valideer({ naam: 'x', kh100: NaN }).length, 1);
+is('foute ean', KH.valideer({ naam: 'x', kh100: 10, ean: '4006381333932' }).length, 1);
+is('eenheid zonder gram', KH.valideer({ naam: 'x', kh100: 10, eenheden: [{ naam: 'snee', gram: NaN }] }).length, 1);
+is('dubbele eenheid', KH.valideer({ naam: 'x', kh100: 10, eenheden: [{ naam: 'Snee', gram: 30 }, { naam: 'snee', gram: 35 }] }).length, 1);
+is('eenheid gram', KH.valideer({ naam: 'x', kh100: 10, eenheden: [{ naam: 'gram', gram: 1 }] }).length, 1);
+
+// AI-antwoord
+is('ai normaal', KH.vanAI({ gevonden: true, naam: 'Brood', merk: 'Nep', koolhydraten_per_100g: '41,3', eenheden: [{ naam: 'snee', gram: 35 }], opmerking: '' }),
+  { naam: 'Brood', merk: 'Nep', kh100: 41.3, eenheden: [{ naam: 'snee', gram: 35 }], berekend: false, opmerking: '' });
+is('getalUit eenheid', KH.getalUit('57 g'), 57);
+is('getalUit komma', KH.getalUit('ca. 21,5g'), 21.5);
+is('getalUit niks', KH.getalUit('onbekend'), NaN);
+is('ai met g erachter', KH.vanAI({ gevonden: true, koolhydraten_per_100g: '57 g' }).kh100, 57);
+is('ai genest product', KH.vanAI({ product: { gevonden: true, naam: 'X', koolhydraten_per_100g: 12 } }).kh100, 12);
+const portie = KH.vanAI({ gevonden: true, naam: 'Boterkoekreepjes', koolhydraten_per_100g: null, koolhydraten_per_portie: '21 g', portie_gram: '38 g', portie_naam: 'reepje' });
+is('ai portie omgerekend', portie.kh100, 55.3);
+is('ai portie berekend vlag', portie.berekend, true);
+is('ai portie eenheid', portie.eenheden, [{ naam: 'reepje', gram: 38 }]);
+is('ai portie onzin', KH.vanAI({ gevonden: true, koolhydraten_per_portie: 50, portie_gram: 30 }), null);
+is('ai per 100 g gaat voor', KH.vanAI({ gevonden: true, koolhydraten_per_100g: 56, koolhydraten_per_portie: 21, portie_gram: 38, portie_naam: 'reepje' }).kh100, 56);
+is('ai geen dubbele eenheid', KH.vanAI({ gevonden: true, koolhydraten_per_100g: 56, koolhydraten_per_portie: 21, portie_gram: 38, portie_naam: 'reepje', eenheden: [{ naam: 'Reepje', gram: 38 }] }).eenheden.length, 1);
+is('ai niet gevonden', KH.vanAI({ gevonden: false }), null);
+is('ai kh null', KH.vanAI({ gevonden: true, naam: 'x', koolhydraten_per_100g: null }), null);
+is('ai kh onzin', KH.vanAI({ gevonden: true, naam: 'x', koolhydraten_per_100g: 250 }), null);
+is('ai rare eenheid weg', KH.vanAI({ gevonden: true, koolhydraten_per_100g: 10, eenheden: [{ naam: 'stuk', gram: -5 }, { naam: '', gram: 10 }, 'x'] }).eenheden, []);
+is('ai geen object', KH.vanAI('tekst'), null);
+
+// historie
+const d = new Date(2026, 11, 17, 8, 5);
+is('lokale datum', KH.datum(d), '2026-12-17');
+is('lokaal veld', KH.lokaalVeld(d), '2026-12-17T08:05');
+is('net na middernacht', KH.datum(new Date(2026, 11, 18, 0, 30)), '2026-12-18');
+const rows = [{ naam: 'Testbrood', pid: 'p1', aantal: 2, eenheid: 'snee', gram: 70, kh100: 40, kh: 28 }, { naam: 'Test-appel', pid: 'p2', aantal: 150, eenheid: 'g', gram: 150, kh100: 12.5, kh: 18.75 }];
+const md = KH.maaltijdDoc(rows, d);
+is('maaltijd totaal', md.totaal, 46.8);
+is('maaltijd datum', md.datum, '2026-12-17');
+is('maaltijd items', md.items.length, 2);
+is('maaltijd item kh afgerond', md.items[1].kh, 18.8);
+const hist = [
+  { tijd: '2026-12-17T08:05', datum: '2026-12-17', totaal: 46.8 },
+  { tijd: '2026-12-17T12:30', datum: '2026-12-17', totaal: 60 },
+  { tijd: '2026-12-16T18:00', datum: '2026-12-16', totaal: 80.2 }
+];
+const pd = KH.perDag(hist);
+is('perDag aantal dagen', pd.length, 2);
+is('perDag nieuwste dag eerst', pd[0].datum, '2026-12-17');
+is('perDag dagtotaal', pd[0].totaal, 106.8);
+is('perDag nieuwste maaltijd eerst', pd[0].maaltijden[0].tijd, '2026-12-17T12:30');
+
+// verschil voor logboek
+is('verschil nieuw', KH.verschil(null, brood), ['Naam: Testbrood volkoren', 'Merk: Nepmerk', 'Streepjescode: 4006381333931', 'Koolhydraten per 100 g: 40', 'Eenheden: snee 35 g']);
+is('verschil kh', KH.verschil(brood, { ...brood, kh100: 41.5 }), ['Koolhydraten per 100 g: 40 → 41,5']);
+is('verschil eenheid', KH.verschil(brood, { ...brood, eenheden: [{ naam: 'snee', gram: 30 }] }), ['Eenheden: snee 35 g → snee 30 g']);
+is('verschil niets', KH.verschil(brood, { ...brood }), []);
+
+// waarschuwingen
+is('waarsch normaal', KH.waarschuwingen(brood), []);
+is('waarsch hoog', KH.waarschuwingen({ kh100: 99, eenheden: [] }).length, 1);
+is('waarsch nul', KH.waarschuwingen({ kh100: 0, eenheden: [] }).length, 1);
+is('waarsch zware eenheid', KH.waarschuwingen({ kh100: 10, eenheden: [{ naam: 'pak', gram: 1000 }] }).length, 1);
+
+// NEVO
+is('nevo regel', KH.vanNevo({ code: 123, naam: 'Appel zonder schil', kh100: '12,1', basis: 'g' }).kh100, 12.1);
+is('nevo ml', KH.vanNevo({ code: 9, naam: 'Melk halfvol', kh100: 4.7, basis: 'ml' }).basis, 'ml');
+is('nevo onbruikbaar', KH.vanNevo({ code: 1, naam: 'x', kh100: '' }), null);
+is('nevo id', KH.vanNevo({ code: 123, naam: 'Appel', kh100: 12 }).id, 'nevo-123');
+
+// momenten
+is('moment ontbijt', KH.momentVoor(new Date(2026, 0, 1, 7, 30)), 'Ontbijt');
+is('moment lunch', KH.momentVoor(new Date(2026, 0, 1, 12, 15)), 'Lunch');
+is('moment avond', KH.momentVoor(new Date(2026, 0, 1, 18, 0)), 'Avondeten');
+is('moment tussendoor', KH.momentVoor(new Date(2026, 0, 1, 15, 0)), 'Tussendoor');
+is('moment nacht', KH.momentVoor(new Date(2026, 0, 1, 2, 0)), 'Tussendoor');
+is('moment gekozen', KH.maaltijdDoc(rows, d, 'Lunch').moment, 'Lunch');
+is('moment onzin wordt voorstel', KH.maaltijdDoc(rows, d, 'Feest').moment, 'Ontbijt');
+
+// overzicht
+const dt = KH.dagTotalen(hist, new Date(2026, 11, 17), 7);
+is('dagTotalen lengte', dt.length, 7);
+is('dagTotalen laatste dag', dt[6], { datum: '2026-12-17', totaal: 106.8, heeft: true });
+is('dagTotalen lege dag', dt[0], { datum: '2026-12-11', totaal: 0, heeft: false });
+is('gemiddelde', KH.gemiddelde(dt), 93.5);
+is('gemiddelde leeg', KH.gemiddelde([{ totaal: 0, heeft: false }]), NaN);
+is('maandgrens', KH.dagTotalen([], new Date(2026, 2, 2), 3).map(x => x.datum), ['2026-02-28', '2026-03-01', '2026-03-02']);
+
+// gerecht
+is('gerecht', KH.gerechtDoc(' Ontbijt standaard ', rows), { naam: 'Ontbijt standaard', items: [{ pid: 'p1', naam: 'Testbrood', aantal: 2, eenheid: 'snee' }, { pid: 'p2', naam: 'Test-appel', aantal: 150, eenheid: 'g' }] });
+
+console.log(ok + ' goed, ' + fout + ' fout');
+// NEVO-zoeken op synoniem en ongewijzigde waarde
+const nv = KH.vanNevo({ code: 2107, naam: 'Frites bereid m vloeibaar vet', syn: 'Patat/friet gefrituurd in vlb vet/Frites snackbar', kh100: 28.04, basis: 'g' });
+is('nevo waarde ongewijzigd', nv.kh100, 28.04);
+is('nevo zoek op synoniem', KH.zoek([nv], 'patat').length, 1);
+console.log(ok + ' goed, ' + fout + ' fout (na NEVO-tests)');
+
+// bordfoto
+const bord = KH.vanBord({ is_eten: true, onderdelen: [
+  { naam: 'Witte rijst', zoekterm: 'rijst gekookt', gram: '150 g', zekerheid: 'middel' },
+  { naam: 'Kip', gram: 5000, zekerheid: 'zeker!' },
+  { naam: '' }, 'x'
+], opmerking: '' });
+is('bord aantal', bord.length, 2);
+is('bord gram uit tekst', bord[0].gram, 150);
+is('bord te zwaar wordt leeg', bord[1].gram, NaN);
+is('bord onbekende zekerheid', bord[1].zekerheid, 'laag');
+is('bord zoekterm valt terug op naam', bord[1].zoekterm, 'Kip');
+is('bord geen eten', KH.vanBord({ is_eten: false, onderdelen: [] }), null);
+is('bord leeg', KH.vanBord({ onderdelen: [] }), null);
+
+const nlijst = [
+  KH.vanNevo({ code: 1, naam: 'Rijst witte gekookt', kh100: 30.5, basis: 'g' }),
+  KH.vanNevo({ code: 2, naam: 'Rijst zilvervlies gekookt', kh100: 28, basis: 'g' }),
+  KH.vanNevo({ code: 3, naam: 'Aardappelen gekookt', kh100: 17, basis: 'g' }),
+  KH.vanNevo({ code: 4, naam: 'Frites bereid gem', syn: 'Patat/friet bereid gem', kh100: 28, basis: 'g' }),
+  { id: 'e1', naam: 'Rijst van mijn eigen merk gekookt', kh100: 31 }
+];
+is('kandidaat gekookte rijst', KH.kandidaten(nlijst, 'gekookte witte rijst')[0].id, 'nevo-1');
+is('kandidaat aardappel meervoud', KH.kandidaten(nlijst, 'aardappelen gekookt')[0].id, 'nevo-3');
+is('kandidaat via synoniem', KH.kandidaten(nlijst, 'patat')[0].id, 'nevo-4');
+is('kandidaat niets', KH.kandidaten(nlijst, 'broccoli').length, 0);
+is('kandidaat max n', KH.kandidaten(nlijst, 'gekookt', 2).length, 2);
+
+const schatRows = [{ naam: 'Rijst', pid: 'nevo-1', aantal: 150, eenheid: 'g', gram: 150, kh100: 30.5, kh: 45.75, schatting: true }, rows[0]];
+const sd = KH.maaltijdDoc(schatRows, d, 'Avondeten');
+is('maaltijd fotoschatting vlag', sd.fotoschatting, true);
+is('item schatting vlag', sd.items[0].schatting, true);
+is('item zonder schatting', 'schatting' in sd.items[1], false);
+is('gewone maaltijd geen vlag', 'fotoschatting' in KH.maaltijdDoc(rows, d), false);
+
+console.log(ok + ' goed, ' + fout + ' fout (alles)');
+
+// slimmer koppelen bij bordfoto
+const kip = [
+  KH.vanNevo({ code: 10, naam: 'Kipfilet rauw', kh100: 0 }), KH.vanNevo({ code: 11, naam: 'Kipfilet bereid', kh100: 0 }),
+  KH.vanNevo({ code: 12, naam: 'Aardappelen rauw', kh100: 19 }), KH.vanNevo({ code: 13, naam: 'Aardappelen gebakken', kh100: 16.5 }),
+  KH.vanNevo({ code: 14, naam: 'Doperwten m wortelen diepvries onbereid', kh100: 8 }), KH.vanNevo({ code: 15, naam: 'Doperwten gekookt', kh100: 11 })
+];
+is('gebakken kip vindt bereid', KH.kandidaten(kip, 'kipfilet gebakken')[0].naam, 'Kipfilet bereid');
+is('gegrilde kip vindt bereid', KH.kandidaten(kip, 'kipfilet gegrild')[0].naam, 'Kipfilet bereid');
+is('kip zonder bereiding niet rauw eerst', KH.kandidaten(kip, 'kipfilet')[0].naam, 'Kipfilet bereid');
+is('rauw gevraagd geeft rauw', KH.kandidaten(kip, 'kipfilet rauw')[0].naam, 'Kipfilet rauw');
+is('gebakken aardappelen', KH.kandidaten(kip, 'aardappelen gebakken')[0].naam, 'Aardappelen gebakken');
+is('doperwten niet onbereid eerst', KH.kandidaten(kip, 'doperwten')[0].naam, 'Doperwten gekookt');
+is('rauw blijft wel als keuze', KH.kandidaten(kip, 'kipfilet').length, 2);
+// momenten
+is('snack geldig', KH.maaltijdDoc(rows, d, 'Snack').moment, 'Snack');
+is('snoep geldig', KH.maaltijdDoc(rows, d, 'Snoep').moment, 'Snoep');
+
+console.log(ok + ' goed, ' + fout + ' fout (eindtotaal)');
+process.exit(fout ? 1 : 0);

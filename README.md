@@ -1,0 +1,77 @@
+# Koolhydraten teller
+
+Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de Omnipod 5.
+
+**De app telt alleen koolhydraten. Hij rekent geen insuline uit.** De insulinedosis bepaal je met de Omnipod 5 en je diabetesteam. Controleer waarden altijd met het etiket.
+
+## Wat de app doet
+
+- **Maaltijd samenstellen:** product zoeken, hoeveelheid kiezen in gram, ml of een eigen eenheid (snee, stuk, reepje). De app telt de koolhydraten op.
+- **Zoeken in NEVO:** 2328 algemene producten uit NEVO-online 2025/9.0 van het RIVM. Je kunt ook op de gewone naam zoeken: "patat" vindt "Frites bereid gem".
+- **Eigen producten:** zelf toevoegen of de streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
+- **Streepjescode scannen:** met de camera of een foto uit de galerij. Een code die je al hebt, wordt herkend.
+- **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
+- **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
+- **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
+
+De app werkt **zonder internet**. Alle gegevens staan op de telefoon.
+
+## Verschil met de versie in Claude
+
+De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functies in die Claude nodig hebben: etiket van een foto lezen, product online opzoeken en een bordfoto inschatten. In deze Android-app staan die knoppen uit, omdat er geen Claude bij is. Ze zitten nog wel in de code en worden alleen getoond als Claude beschikbaar is.
+
+## De app installeren
+
+1. Ga in deze repository naar **Actions** en open de laatste geslaagde run van "APK bouwen".
+2. Download onderaan bij **Artifacts** het bestand `koolhydraten-teller-apk` (een zip).
+3. Pak de zip uit op je telefoon en open `app-debug.apk`.
+4. Sta toe dat je browser of bestandsbeheerder apps mag installeren ("onbekende bronnen").
+
+Het is een *debug*-versie, ondertekend met een testsleutel. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg.**
+
+## Zo is het opgebouwd
+
+| Map / bestand | Wat |
+|---|---|
+| `src/index.html` | De app (scherm en werking) |
+| `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
+| `test/kh-core.test.js` | 118 controles op de rekenregels met nepdata (`npm test`) |
+| `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
+| `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
+| `scripts/maak-www.js` | Zet de app-bestanden klaar in `www/` (samen met de scanner ZXing) |
+| `android/` | Android-project (Capacitor 8) |
+| `.github/workflows/apk.yml` | GitHub bouwt bij elke wijziging de APK |
+
+Techniek: de app is HTML en JavaScript, verpakt met [Capacitor](https://capacitorjs.com) als Android-app. Streepjescodes worden gelezen met [ZXing](https://github.com/zxing-js/library), dat in de app zelf zit.
+
+## Werkwijze bij wijzigingen
+
+1. Eerst testen met nepdata: `npm test` moet slagen.
+2. GitHub bouwt de APK; installeer die en test met echte producten.
+3. Pas daarna de volgende stap.
+
+Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android SDK, dan `npm ci`, `npm run sync` en in `android/` het commando `./gradlew assembleDebug`.
+
+## Belangrijke keuzes
+
+- **Geen insulineberekening.** Een rekenfout in insuline kan gevaarlijk zijn. Daarvoor is de Omnipod 5 er.
+- **Koolhydraten rekent de app zelf uit**, nooit Claude. Ook bij de bordfoto noemt Claude alleen wat er op het bord ligt en hoeveel gram dat geschat is; de app rekent met NEVO.
+- **Alles gaat langs controle.** Nieuwe of gewijzigde producten via het scherm "Klopt dit?", een bordfoto pas na een vinkje. Schattingen blijven in historie en logboek als schatting zichtbaar.
+- **NEVO-waarden worden niet gewijzigd** (voorwaarde van het RIVM). Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
+
+## NEVO-online en bronvermelding
+
+Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven.
+
+De gegevens zijn gratis, maar alleen te gebruiken onder de voorwaarden van het RIVM: ongewijzigd, met bronvermelding en zonder er geld voor te vragen. Daarom is deze repository **privé**. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
+
+```
+python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
+```
+
+## Nog te doen (ideeën)
+
+- Back-up maken en terugzetten, zodat gegevens niet verloren gaan bij een nieuwe telefoon.
+- Live scannen (camera richten zonder foto te maken).
+- Eenheden zoals snee en stuk uit Portie-online van het RIVM.
+- Eigen app-icoon.

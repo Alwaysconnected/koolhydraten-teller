@@ -1,0 +1,48 @@
+# Bouwt bij elke push naar main de APK en zet die klaar als download (Actions > run > Artifacts).
+name: APK bouwen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Rekenregels testen
+        run: npm test
+
+      - name: App-bestanden klaarzetten en naar Android kopieren
+        run: npm run sync
+
+      - name: APK bouwen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK als download klaarzetten
+        uses: actions/upload-artifact@v4
+        with:
+          name: koolhydraten-teller-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
