@@ -20,7 +20,7 @@ input,select{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid t
 input:focus,select:focus{border-color:var(--acc);background:var(--card)}
 input::placeholder{color:var(--mut)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--chip);cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:break-word}
+button{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--chip);cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:normal;word-break:normal}
 button.hoofd{background:var(--acc);color:var(--opacc)}
 button:disabled{opacity:.4;cursor:default}
 button:active:not(:disabled){transform:scale(.98)}
@@ -45,7 +45,9 @@ section>h2:first-child,section>div>h2:first-child{margin-top:4px}
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px;border-radius:12px;background:var(--accz);font-weight:600;font-size:14px}
 .check input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--acc)}
 .acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.acties .hoofd{flex:1}
+.acties>*{flex:1 1 auto}
+.acties .hoofd{flex:2 1 auto}
+#f-form .acties .hoofd{flex-basis:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* kopbalk en tabs */
@@ -182,6 +184,17 @@ form .hint{font-weight:400}
 #s-kh{font-size:26px;font-weight:800;margin:12px 0 8px;color:var(--blauw)}
 #s-nevo,#sheet .klein{font-size:13px;color:var(--mut);margin:0 0 8px}
 #sheet .klein button,#s-nevo button{min-height:34px;padding:4px 12px;font-size:13px}
+#slot{position:fixed;inset:0;z-index:100;background:var(--navy);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+.slot-in img{border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.slot-in h2{margin:18px 0 4px;color:#fff}
+.slot-in p{margin:0 0 22px;opacity:.75}
+#slot-open{min-width:200px}
+#slot-fout{margin-top:14px!important;font-size:14px}
+.schakel{display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;font-size:14px}
+.schakel input{appearance:none;-webkit-appearance:none;width:48px;height:28px;min-height:0;flex:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;transition:background .15s}
+.schakel input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.schakel input:checked{background:var(--acc)}
+.schakel input:checked::after{left:23px}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{font-size:12px;color:var(--mut);padding:0 16px 40px}
 footer .waarschuw{margin:0 2px 8px;text-align:center}
@@ -211,7 +224,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 
 <section id="v-maaltijd">
   <header id="top">
-    <p class="lab">Deze maaltijd</p>
+    <p class="lab"><span id="groet"></span>Deze maaltijd</p>
     <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
     <p class="hint">Vul dit in bij je Omnipod 5. Deze app rekent geen insuline.</p>
     <div class="knoppen">
@@ -262,6 +275,12 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
   <h2>Mijn gerechten</h2>
   <ul class="lijst" id="g-lijst"></ul>
   <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar als gerecht.</p>
+  <h2>Profiel</h2>
+  <div class="kaart">
+    <label for="pr-naam" style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 2px 6px">Je naam <span style="font-weight:400">(mag leeg)</span></label>
+    <div class="rij"><input id="pr-naam" autocomplete="given-name" placeholder="bv. Pieter" maxlength="40"><button type="button" id="pr-bewaar">Bewaar</button></div>
+    <p class="leeg" style="margin:8px 0 0;font-size:13px">Alleen voor een persoonlijke begroeting. Je naam blijft op deze telefoon en gaat mee in je back-up.</p>
+  </div>
   <div id="bk-sectie">
     <h2>Back-up</h2>
     <div class="kaart">
@@ -280,6 +299,13 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
           <button type="button" id="bk-annuleer">Annuleren</button>
         </div>
       </div>
+    </div>
+  </div>
+  <div id="slot-sectie" hidden>
+    <h2>Beveiliging</h2>
+    <div class="kaart">
+      <label class="schakel"><span>Vergrendelen met vingerafdruk of pincode</span><input type="checkbox" id="slot-aan" role="switch"></label>
+      <p class="leeg" style="margin:8px 0 0;font-size:13px">Staat dit aan, dan vraagt de app om je vingerafdruk, gezicht of pincode van de telefoon als je hem opent, of na een minuut niet gebruiken. Uitzetten kan altijd hier.</p>
     </div>
   </div>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
@@ -374,6 +400,15 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
   </div>
 </div>
 <div id="melding" hidden role="status"></div>
+<div id="slot" hidden role="dialog" aria-labelledby="slot-titel">
+  <div class="slot-in">
+    <img src="icoon.png" alt="" width="96" height="96">
+    <h2 id="slot-titel">Koolhydraten teller</h2>
+    <p id="slot-groet">Vergrendeld</p>
+    <button type="button" class="hoofd" id="slot-open">Ontgrendelen</button>
+    <p id="slot-fout"></p>
+  </div>
+</div>
 <footer class="wrap">
   <p class="waarschuw">Telt alleen koolhydraten, rekent geen insuline.</p>
   <details class="over">
@@ -743,13 +778,14 @@ async function scan(input, klaar) {
   if (!code) { melding('Geen streepjescode gevonden. Probeer dichterbij en scherp.'); return; }
   klaar(code);
 }
-$('m-scan').addEventListener('change', e => scan(e.target, code => {
+function codeMaaltijd(code) {
   const p = producten.find(x => KH.zelfdeEan(x.ean, code));
   if (p) { kies(p); melding('Staat al in je lijst'); return; }
   vulForm(null); $('f-ean').value = code; bron = 'scan'; vanMaaltijd = true;
   location.hash = '#nieuw';
   naScan(laatsteFoto);
-}));
+}
+$('m-scan').addEventListener('change', e => scan(e.target, codeMaaltijd));
 // Bestaat deze streepjescode al (en is het niet het product dat je nu wijzigt)?
 function zoekBestaand(code) { return code ? producten.find(x => KH.zelfdeEan(x.ean, code) && x.id !== bewerkId) || null : null; }
 function toonBestaat(p) {
@@ -759,13 +795,43 @@ function toonBestaat(p) {
 $('f-bestaat-maaltijd').addEventListener('click', () => { const p = bestaand; if (!p) return; vulForm(null); location.hash = '#maaltijd'; kies(p); });
 $('f-bestaat-wijzig').addEventListener('click', () => { const p = bestaand; if (!p) return; vulForm(p); scrollTo(0, 0); });
 $('f-ean').addEventListener('change', () => toonBestaat(zoekBestaand($('f-ean').value.replace(/\D/g, ''))));
-$('f-scan').addEventListener('change', e => scan(e.target, code => {
+function codeFormulier(code) {
   $('f-ean').value = code;
   const p = zoekBestaand(code);
   if (p) { toonBestaat(p); return; }
   toonBestaat(null);
   if (!$('f-kh').value.trim()) naScan(laatsteFoto); else melding('Streepjescode ingevuld');
-}));
+}
+$('f-scan').addEventListener('change', e => scan(e.target, codeFormulier));
+
+// ---------- live scannen (Android) ----------
+// Gebruikt de scanner van Google Play-services: camera richten, geen foto nodig.
+// Is die niet beschikbaar, dan blijft de knop Scan gewoon een foto maken.
+let liveScanAan = false;
+const plugin = naam => { const C = window.Capacitor; return (C.Plugins && C.Plugins[naam]) || C.registerPlugin(naam); };
+async function liveScanKlaarzetten() {
+  if (!isApp) return;
+  try {
+    const BS = plugin('BarcodeScanner');
+    const {available} = await BS.isGoogleBarcodeScannerModuleAvailable();
+    if (!available) { BS.installGoogleBarcodeScannerModule().catch(() => {}); return; } // eenmalig op de achtergrond
+    liveScanAan = true;
+  } catch (e) { liveScanAan = false; }
+  for (const [id, naCode] of [['m-scan', codeMaaltijd], ['f-scan', codeFormulier]]) {
+    $(id).parentElement.addEventListener('click', async ev => {
+      if (!liveScanAan) return; // dan gewoon een foto maken
+      ev.preventDefault();
+      try {
+        const {barcodes} = await plugin('BarcodeScanner').scan({formats: ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E']});
+        const code = barcodes && barcodes[0] ? String(barcodes[0].rawValue || barcodes[0].displayValue || '').replace(/\D/g, '') : '';
+        if (code) { laatsteFoto = null; naCode(code); }
+      } catch (e) {
+        const t = String((e && e.message) || e);
+        if (!/cancel/i.test(t)) melding('Live scannen lukte niet. Gebruik Galerij of probeer opnieuw.');
+      }
+    });
+  }
+}
 
 // ---------- producten ----------
 function tekenProducten() {
@@ -1065,7 +1131,7 @@ function bkTekenLaatst() {
   $('bk-laatst').textContent = t ? 'Laatste back-up: ' + tijdLabel(t) + '.' : 'Nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
 }
 function verzamel() {
-  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g}))};
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}};
 }
 $('bk-maak').addEventListener('click', async () => {
   const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
@@ -1113,12 +1179,85 @@ $('bk-vervang').addEventListener('click', () => {
   lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
   const d = bkData.data;
   lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
+  if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
   bkData = null; $('bk-controle').hidden = true;
   lokaal();
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
   melding('Back-up teruggezet');
 });
 $('bk-annuleer').addEventListener('click', () => { bkData = null; $('bk-controle').hidden = true; });
+
+// ---------- profiel ----------
+const LS_PR = 'kh-profiel';
+const profielNaam = () => KH.schoneNaam((lsGet(LS_PR, {}) || {}).naam);
+function tekenProfiel() {
+  const n = profielNaam();
+  const u = new Date().getHours(), dagdeel = u < 6 ? 'Goedenacht' : u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond';
+  $('groet').textContent = n ? dagdeel + ', ' + n + ' · ' : '';
+  $('slot-groet').textContent = n ? 'Welkom terug, ' + n : 'Vergrendeld';
+  if (document.activeElement !== $('pr-naam')) $('pr-naam').value = n;
+}
+$('pr-bewaar').addEventListener('click', () => {
+  const n = KH.schoneNaam($('pr-naam').value);
+  lsSet(LS_PR, {naam: n}); tekenProfiel(); $('pr-naam').blur();
+  melding(n ? 'Hoi ' + n + '!' : 'Naam verwijderd');
+});
+$('pr-naam').addEventListener('keydown', e => { if (e.key === 'Enter') $('pr-bewaar').click(); });
+
+// ---------- vergrendeling (optioneel, standaard uit) ----------
+const LS_SLOT = 'kh-vergrendeling', SLOT_NA_MS = 60000;
+let wegSinds = 0, bezigMetOntgrendelen = false;
+const slotAan = () => lsGet(LS_SLOT, false) === true;
+async function bevestigMetTelefoon(reden) {
+  const B = plugin('BiometricAuthNative');
+  await B.internalAuthenticate({reason: reden, androidTitle: 'Koolhydraten teller', androidSubtitle: reden, cancelTitle: 'Annuleren', allowDeviceCredential: true, androidConfirmationRequired: false});
+}
+async function telefoonBeveiligd() {
+  try { const r = await plugin('BiometricAuthNative').checkBiometry(); return !!(r && (r.deviceIsSecure || r.isAvailable)); } catch (e) { return false; }
+}
+async function ontgrendel() {
+  if (bezigMetOntgrendelen) return;
+  bezigMetOntgrendelen = true; $('slot-fout').textContent = '';
+  try {
+    if (!(await telefoonBeveiligd())) {
+      // Telefoon heeft geen schermvergrendeling meer: niet buitensluiten, maar de vergrendeling uitzetten
+      lsSet(LS_SLOT, false); $('slot-aan').checked = false; $('slot').hidden = true;
+      melding('Je telefoon heeft geen schermvergrendeling; vergrendelen is uitgezet.'); return;
+    }
+    await bevestigMetTelefoon('Ontgrendel de app');
+    $('slot').hidden = true;
+  } catch (e) {
+    const c = e && e.code;
+    $('slot-fout').textContent = c === 'userCancel' || c === 'appCancel' || c === 'systemCancel' ? '' : 'Ontgrendelen lukte niet. Probeer het opnieuw.';
+  } finally { bezigMetOntgrendelen = false; }
+}
+function vergrendelAlsNodig() {
+  if (!isApp || !slotAan()) return;
+  $('slot').hidden = false; ontgrendel();
+}
+$('slot-open').addEventListener('click', ontgrendel);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { wegSinds = Date.now(); return; }
+  // Kort weg (scanner, camera, Drive) telt niet; pas na een minuut opnieuw vergrendelen
+  if (wegSinds && Date.now() - wegSinds > SLOT_NA_MS) vergrendelAlsNodig();
+  wegSinds = 0;
+});
+$('slot-aan').addEventListener('change', async () => {
+  const aan = $('slot-aan').checked;
+  $('slot-aan').checked = !aan; // pas omzetten na bevestiging
+  if (aan && !(await telefoonBeveiligd())) { melding('Stel eerst een schermvergrendeling in op je telefoon.'); return; }
+  try {
+    await bevestigMetTelefoon(aan ? 'Vergrendeling aanzetten' : 'Vergrendeling uitzetten');
+    lsSet(LS_SLOT, aan); $('slot-aan').checked = aan;
+    logboek(aan ? 'Vergrendeling aangezet' : 'Vergrendeling uitgezet', '');
+    melding(aan ? 'Vergrendeling staat aan' : 'Vergrendeling staat uit');
+  } catch (e) { /* geannuleerd: niets veranderen */ }
+});
+function slotKlaarzetten() {
+  if (!isApp) return;
+  $('slot-sectie').hidden = false; $('slot-aan').checked = slotAan();
+  vergrendelAlsNodig();
+}
 
 // ---------- laden ----------
 function status(t) { $('opslag').textContent = t; }
@@ -1208,7 +1347,7 @@ function cameraEnGalerij() {
 }
 
 function start(d) {
-  cameraEnGalerij(); bkTekenLaatst();
+  tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
   route(); vulForm(null); tekenMaaltijd();
   if (d && d.form) {
     const f = d.form; bewerkId = d.bewerkId || null; bron = d.bron || 'handmatig';

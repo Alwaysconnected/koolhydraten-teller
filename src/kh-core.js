@@ -247,9 +247,12 @@
     return {
       app: 'koolhydraten-teller', formaat: KH.BACKUP_FORMAAT, versie: versie || '', gemaakt: KH.lokaalVeld(nu),
       producten: d.producten || [], maaltijden: d.maaltijden || [], logboek: d.logboek || {},
-      favorieten: d.favorieten || [], gerechten: d.gerechten || []
+      favorieten: d.favorieten || [], gerechten: d.gerechten || [],
+      profiel: { naam: (d.profiel && typeof d.profiel.naam === 'string') ? d.profiel.naam : '' }
     };
   };
+  // Naam netjes maken: spaties weg, maximaal 40 tekens
+  KH.schoneNaam = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   // Back-uptekst controleren. Geeft {ok:false, fout} of {ok:true, data, overgeslagen}.
   // Onbruikbare regels worden overgeslagen en geteld, nooit stilletjes "gerepareerd".
   KH.leesBackup = function (tekst) {
@@ -281,7 +284,7 @@
     const favorieten = lijst(o.favorieten).filter(x => typeof x === 'string');
     return {
       ok: true, overgeslagen,
-      data: { producten, maaltijden, gerechten, logboek, favorieten },
+      data: { producten, maaltijden, gerechten, logboek, favorieten, profiel: { naam: KH.schoneNaam(o.profiel && o.profiel.naam) } },
       gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : ''
     };
   };

@@ -11,11 +11,13 @@ Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de O
 - **Maaltijd samenstellen:** product zoeken, hoeveelheid kiezen in gram, ml of een eigen eenheid (snee, stuk, reepje). De app telt de koolhydraten op.
 - **Zoeken in NEVO:** 2328 algemene producten uit NEVO-online 2025/9.0 van het RIVM. Je kunt ook op de gewone naam zoeken: "patat" vindt "Frites bereid gem".
 - **Eigen producten:** zelf toevoegen of de streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
-- **Streepjescode scannen:** met de camera of een foto uit de galerij. Een code die je al hebt, wordt herkend.
+- **Streepjescode scannen:** live met de camera (scanner van Google Play-services: richten, geen foto nodig) of met een foto uit de galerij. Is de live scanner er niet, dan maakt Scan een foto. Een code die je al hebt, wordt herkend.
 - **Opzoeken in Open Food Facts:** staat een gescande code nog niet in je lijst, dan zoekt de app het product op in [Open Food Facts](https://world.openfoodfacts.org), een gratis open database. Daarvoor is internet nodig. De gevonden waarden gaan langs het controlescherm.
 - **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
 - **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
 - **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
+- **Profiel:** optioneel je naam, voor een persoonlijke begroeting. Gaat mee in de back-up.
+- **Vergrendeling:** optioneel (standaard uit) met vingerafdruk, gezicht of pincode van de telefoon, bij openen en na een minuut niet gebruiken. Heeft de telefoon geen schermvergrendeling meer, dan zet de app de vergrendeling uit in plaats van je buiten te sluiten.
 - **Back-up:** onder Producten. *Back-up maken* opent het deelmenu van Android, zodat je het bestand bewaart waar je wilt (bijvoorbeeld Google Drive). *Terugzetten* leest zo'n bestand weer in, ook uit Drive. De app laat eerst zien wat erin zit en vervangt pas na bevestiging; de gegevens van dat moment worden eerst als veiligheidskopie op de telefoon bewaard.
 
 De app werkt **zonder internet**, behalve het opzoeken in Open Food Facts. Alle gegevens staan op de telefoon.
@@ -39,9 +41,11 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 140 controles op de rekenregels met nepdata (`npm test`) |
+| `test/kh-core.test.js` | 144 controles op de rekenregels met nepdata (`npm test`) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
+| `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
+| `assets/icoon-1024.png` | Het app-icoon in groot formaat |
 | `scripts/maak-www.js` | Zet de app-bestanden klaar in `www/` (samen met de scanner ZXing) |
 | `android/` | Android-project (Capacitor 8) |
 | `.github/workflows/apk.yml` | GitHub bouwt bij elke wijziging de APK |
@@ -83,6 +87,4 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 ## Nog te doen (ideeën)
 
-- Live scannen (camera richten zonder foto te maken).
 - Eenheden zoals snee en stuk uit Portie-online van het RIVM.
-- Eigen app-icoon.
