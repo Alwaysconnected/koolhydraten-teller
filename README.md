@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 144 controles op de rekenregels met nepdata (`npm test`) |
+| `test/kh-core.test.js` | 205 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.14 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -104,4 +104,10 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - Back-up terugzetten controleert elke maaltijdregel; een maaltijd die niet klopt wordt overgeslagen en geteld.
 - Vingerafdrukscherm zonder dubbele tekst.
 - **Geen automatische Android-back-up** (`allowBackup="false"`, `res/xml/geen_backup.xml`): gegevens blijven op de telefoon en gaan niet ongemerkt naar het Google-account. Back-up maak je zelf via Instellingen > Back-up in de app.
+
+## Nieuw in 1.14 (alleen verbeteringen, geen nieuwe functies)
+
+- **Dranken in historie en logboek in ml**: elke maaltijdregel bewaart nu of hij in gram of ml is. Historie, logboek en gerechten tonen de juiste eenheid. Oude maaltijden zonder deze informatie worden als gram getoond.
+- **Formulier schakelt mee met ml**: de uitleg bij eenheden, het invulveld per eenheid, de toelichting bij overige voedingswaarden en de foutmeldingen spreken over ml als je "g per 100 ml" kiest.
+- **Wisselen tussen gram en ml**: zijn er al eenheden ingevuld, dan vraagt de app die te controleren. De app rekent niet om, omdat gram en milliliter niet altijd gelijk zijn. Op het controlescherm staat dezelfde waarschuwing als de basis van een bestaand product verandert.
 

@@ -348,5 +348,20 @@ is('maaltijd datum past niet bij tijd', KH.maaltijdKlopt({ ...gm, datum: '2026-1
 is('maaltijd leeg mag', KH.maaltijdKlopt({ ...gm, items: [], totaal: 0 }), true);
 const bk2 = KH.leesBackup(JSON.stringify({ ...bk, maaltijden: [gm, { ...gm, id: 'm2', totaal: 99 }] }));
 is('backup slechte maaltijd overgeslagen', [bk2.data.maaltijden.length, bk2.overgeslagen], [1, 1]);
+// ---------- review 2: ml in historie, logboek en formulier ----------
+const mlRows = [{ pid: 'c', naam: 'Cola', aantal: 250, eenheid: 'g', gram: 250, kh100: 10.6, basis: 'ml', kh: 26.5 }, { pid: 'b', naam: 'Brood', aantal: 2, eenheid: 'snee', gram: 70, kh100: 40, basis: 'g', kh: 28 }];
+const mlDoc = KH.maaltijdDoc(mlRows, new Date(2026, 11, 17, 12, 0), 'Lunch');
+is('maaltijd bewaart ml', [mlDoc.items[0].basis, 'basis' in mlDoc.items[1]], ['ml', false]);
+is('hoeveelheid drank', KH.hoeveelheid(mlDoc.items[0]), '250 ml');
+is('hoeveelheid eenheid', KH.hoeveelheid(mlDoc.items[1]), '2 snee (70 g)');
+is('hoeveelheid oude regel zonder basis', KH.hoeveelheid({ aantal: 150, eenheid: 'g', gram: 150 }), '150 g');
+is('hoeveelheid fles ml', KH.hoeveelheid({ aantal: 1, eenheid: 'fles', gram: 500, basis: 'ml' }), '1 fles (500 ml)');
+is('hoeveelheid gerecht zonder gram', KH.hoeveelheid({ aantal: 1, eenheid: 'glas', basis: 'ml' }), '1 glas');
+is('gerecht bewaart ml', KH.gerechtDoc('Lunch', mlRows).items.map(i => i.basis), ['ml', undefined]);
+is('maaltijd met ml klopt voor back-up', KH.maaltijdKlopt({ ...mlDoc, id: 'x' }), true);
+is('valideer ml tekst', KH.valideer({ naam: 'Melk', kh100: 200, basis: 'ml', eenheden: [] })[0], 'Koolhydraten per 100 ml moet een getal tussen 0 en 100 zijn.');
+is('valideer ml eenheid', KH.valideer({ naam: 'Melk', kh100: 4.7, basis: 'ml', eenheden: [{ naam: 'glas', gram: NaN }] })[0], 'Vul bij "glas" de hoeveelheid in ml in.');
+is('valideer ml als eenheid', KH.valideer({ naam: 'Melk', kh100: 4.7, basis: 'ml', eenheden: [{ naam: 'ml', gram: 1 }] })[0], 'Milliliter zit er al standaard in.');
+is('verschil eenheden ml', KH.verschil(null, { naam: 'Cola', kh100: 10.6, basis: 'ml', eenheden: [{ naam: 'flesje', gram: 330 }] }).includes('Eenheden: flesje 330 ml'), true);
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

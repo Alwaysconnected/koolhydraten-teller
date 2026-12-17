@@ -67,16 +67,18 @@
   KH.valideer = function (p) {
     const f = [];
     if (!p.naam || !String(p.naam).trim()) f.push('Vul een naam in.');
-    if (!(p.kh100 >= 0 && p.kh100 <= 100)) f.push('Koolhydraten per 100 g moet een getal tussen 0 en 100 zijn.');
+    const b = p.basis === 'ml' ? 'ml' : 'g';
+    if (!(p.kh100 >= 0 && p.kh100 <= 100)) f.push('Koolhydraten per 100 ' + b + ' moet een getal tussen 0 en 100 zijn.');
     if (p.ean && !KH.eanGeldig(p.ean)) f.push('De streepjescode klopt niet. Controleer de cijfers.');
     const eh = p.eenheden || [];
     eh.forEach(e => {
       if (!e.naam || !String(e.naam).trim()) f.push('Elke eenheid heeft een naam nodig.');
-      else if (!(e.gram > 0 && e.gram <= 5000)) f.push('Vul bij "' + e.naam + '" een gewicht in gram in.');
+      else if (!(e.gram > 0 && e.gram <= 5000)) f.push(b === 'ml' ? 'Vul bij "' + e.naam + '" de hoeveelheid in ml in.' : 'Vul bij "' + e.naam + '" een gewicht in gram in.');
     });
     const namen = eh.map(e => KH.norm(e.naam)).filter(Boolean);
     if (new Set(namen).size !== namen.length) f.push('Twee eenheden hebben dezelfde naam.');
     if (namen.includes('g') || namen.includes('gram')) f.push('Gram zit er al standaard in.');
+    if (namen.includes('ml') || namen.includes('milliliter')) f.push('Milliliter zit er al standaard in.');
     return f;
   };
 
@@ -145,6 +147,7 @@
   KH.maaltijdDoc = function (rows, tijd, moment) {
     const items = rows.map(r => {
       const i = { naam: r.naam, pid: r.pid || '', aantal: r.aantal, eenheid: r.eenheid, gram: KH.rond(r.gram), kh100: r.kh100, kh: KH.rond(r.kh) };
+      if (r.basis === 'ml') i.basis = 'ml';
       if (r.schatting) i.schatting = true;
       return i;
     });
@@ -169,7 +172,16 @@
   KH.gemiddelde = dagen => { const m = dagen.filter(d => d.heeft); return m.length ? KH.rond(m.reduce((s, d) => s + d.totaal, 0) / m.length) : NaN; };
 
   // Gerecht: vaste combinatie van producten en hoeveelheden (zonder koolhydraten, die rekenen we opnieuw)
-  KH.gerechtDoc = (naam, rows) => ({ naam: String(naam).trim().slice(0, 60), items: rows.map(r => ({ pid: r.pid || '', naam: r.naam, aantal: r.aantal, eenheid: r.eenheid })) });
+  KH.gerechtDoc = (naam, rows) => ({ naam: String(naam).trim().slice(0, 60), items: rows.map(r => ({ pid: r.pid || '', naam: r.naam, aantal: r.aantal, eenheid: r.eenheid, ...(r.basis === 'ml' ? { basis: 'ml' } : {}) })) });
+
+  // Hoeveelheid van een maaltijd- of gerechtregel als tekst: "250 ml", "2 snee (70 g)".
+  // Regels zonder basis (oude maaltijden) zijn gram.
+  KH.hoeveelheid = function (i) {
+    const b = i && i.basis === 'ml' ? 'ml' : 'g';
+    const f = n => String(KH.rond(n)).replace('.', ',');
+    if (!i || i.eenheid === 'g' || i.eenheid === 'ml') return f(i ? i.aantal : 0) + ' ' + b;
+    return f(i.aantal) + ' ' + i.eenheid + (isFinite(i.gram) && i.gram !== null ? ' (' + f(i.gram) + ' ' + b + ')' : '');
+  };
 
   // Maaltijden groeperen per dag, nieuwste eerst
   KH.perDag = function (maaltijden) {
@@ -185,7 +197,7 @@
   };
 
   const tekst = x => (x === undefined || x === null || x === '' || (typeof x === 'number' && isNaN(x))) ? '(leeg)' : String(x).replace('.', ',');
-  const ehTekst = eh => (eh || []).map(e => e.naam + ' ' + tekst(e.gram) + ' g').join(', ') || '(geen)';
+  const ehTekst = (eh, b) => (eh || []).map(e => e.naam + ' ' + tekst(e.gram) + ' ' + (b || 'g')).join(', ') || '(geen)';
 
   // Wat is er veranderd aan een product? Voor het logboek.
   KH.verschil = function (oud, nieuw) {
@@ -195,12 +207,12 @@
     if (!oud) {
       velden.forEach(([k, l]) => { if (nieuw[k] !== '' && nieuw[k] !== undefined) r.push(l + ': ' + tekst(nieuw[k])); });
       if (b(nieuw) === 'ml') r.push('Basis: per 100 ml');
-      if ((nieuw.eenheden || []).length) r.push('Eenheden: ' + ehTekst(nieuw.eenheden));
+      if ((nieuw.eenheden || []).length) r.push('Eenheden: ' + ehTekst(nieuw.eenheden, b(nieuw)));
       return r;
     }
     velden.forEach(([k, l]) => { if (tekst(oud[k]) !== tekst(nieuw[k])) r.push(l + ': ' + tekst(oud[k]) + ' → ' + tekst(nieuw[k])); });
     if (b(oud) !== b(nieuw)) r.push('Basis: per 100 ' + b(oud) + ' → per 100 ' + b(nieuw));
-    if (ehTekst(oud.eenheden) !== ehTekst(nieuw.eenheden)) r.push('Eenheden: ' + ehTekst(oud.eenheden) + ' → ' + ehTekst(nieuw.eenheden));
+    if (ehTekst(oud.eenheden) !== ehTekst(nieuw.eenheden)) r.push('Eenheden: ' + ehTekst(oud.eenheden, b(oud)) + ' → ' + ehTekst(nieuw.eenheden, b(nieuw)));
     return r;
   };
 

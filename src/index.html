@@ -327,7 +327,8 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
       <input id="f-kh" inputmode="decimal" autocomplete="off" placeholder="bv. 41,5">
       <select id="f-basis" aria-label="Per 100 gram of per 100 milliliter" style="flex:0 0 auto;width:auto"><option value="g">g per 100 g</option><option value="ml">g per 100 ml</option></select>
     </div>
-    <label>Eenheden <span class="hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
+    <div class="melding-blok" id="f-basis-let" hidden>Je hebt al eenheden ingevuld. Controleer of de hoeveelheden nog kloppen bij de nieuwe basis. De app rekent niet om, want gram en milliliter zijn niet altijd gelijk.</div>
+    <label>Eenheden <span class="hint" id="f-eh-hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
     <div id="f-eenheden"></div>
     <button type="button" id="f-eplus">+ Eenheid toevoegen</button>
     <details id="f-extra" class="extrablok"><summary>Overige voedingswaarden <span class="hint">(mag leeg)</span></summary>
@@ -337,7 +338,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
         <label>Vet <span class="hint">g</span><input id="f-vet" inputmode="decimal" autocomplete="off"></label>
         <label>Vezels <span class="hint">g</span><input id="f-vezel" inputmode="decimal" autocomplete="off"></label>
       </div>
-      <p class="hint" style="margin:6px 0 0">Per 100 g, net als de koolhydraten.</p>
+      <p class="hint" style="margin:6px 0 0" id="f-extra-hint">Per 100 g, net als de koolhydraten.</p>
     </details>
     <p id="f-fout" role="alert"></p>
     <div class="acties">
@@ -618,13 +619,13 @@ $('g-bewaar').addEventListener('click', async () => {
   if (!meal.length) return;
   const doc = KH.gerechtDoc(naam, meal), id = nieuwId(refs.g);
   try { await zetGerecht(id, doc); } catch (e) { melding(dbFout(e)); return; }
-  logboek('Gerecht bewaard', doc.naam, doc.items.map(i => i.naam + ': ' + fmt(i.aantal) + ' ' + (i.eenheid === 'g' ? 'g' : i.eenheid)));
+  logboek('Gerecht bewaard', doc.naam, doc.items.map(i => i.naam + ': ' + KH.hoeveelheid(i)));
   $('g-naam').value = ''; $('g-maak').open = false; melding('Gerecht bewaard');
 });
 function tekenGerechten() {
   tekenSnel();
   $('g-leeg').hidden = gerechten.length > 0;
-  $('g-lijst').innerHTML = gerechten.slice().sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl')).map(g => `<li><div><b>${esc(g.naam)}</b><small>${esc((g.items || []).map(i => i.naam + ' ' + fmt(i.aantal) + ' ' + (i.eenheid === 'g' ? 'g' : i.eenheid)).join(', '))}</small></div><button type="button" data-gwis="${esc(g.id)}">Verwijderen</button></li>`).join('');
+  $('g-lijst').innerHTML = gerechten.slice().sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl')).map(g => `<li><div><b>${esc(g.naam)}</b><small>${esc((g.items || []).map(i => i.naam + ' ' + KH.hoeveelheid(i)).join(', '))}</small></div><button type="button" data-gwis="${esc(g.id)}">Verwijderen</button></li>`).join('');
 }
 $('g-lijst').addEventListener('click', async e => {
   const b = e.target.closest('[data-gwis]'); if (!b || !tweeTik(b)) return;
@@ -703,7 +704,7 @@ $('s-ok').addEventListener('click', () => {
 });
 $('s-overnemen').addEventListener('click', () => {
   const p = gekozen; sluitSheet();
-  vulForm(null); $('f-naam').value = p.naam; $('f-kh').value = String(p.kh100).replace('.', ','); $('f-basis').value = basis(p);
+  vulForm(null); $('f-naam').value = p.naam; $('f-kh').value = String(p.kh100).replace('.', ','); $('f-basis').value = basis(p); basisTeksten();
   bron = 'NEVO'; vanMaaltijd = true; eenheidRij(); location.hash = '#nieuw';
   melding('Vul een eenheid in, bijvoorbeeld 1 stuk = … gram');
 });
@@ -727,7 +728,7 @@ $('m-opslaan').addEventListener('click', async () => {
   try { await zetMaaltijd(id, doc); }
   catch (e) { melding(dbFout(e)); return; }
   finally { $('m-opslaan').disabled = false; }
-  logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g' + (i.schatting ? ' (fotoschatting, ' + fmt(i.gram) + ' g)' : '')));
+  logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + (i.schatting ? ' (fotoschatting)' : '') + ': ' + fmt(i.kh) + ' g'));
   meal = []; $('m-tijd').value = ''; tekenMaaltijd();
   melding('Maaltijd opgeslagen in historie');
 });
@@ -909,13 +910,26 @@ function tekenAlles() {
 // ---------- formulier ----------
 function eenheidRij(e = {}) {
   const r = document.createElement('div'); r.className = 'erij';
-  r.innerHTML = '<input class="e-naam" placeholder="bv. snee" aria-label="Naam eenheid" autocomplete="off"><input class="e-gram" inputmode="decimal" placeholder="gram" aria-label="Gram per eenheid" autocomplete="off"><button type="button" class="x" aria-label="Verwijder eenheid">×</button>';
+  r.innerHTML = `<input class="e-naam" placeholder="bv. snee" aria-label="Naam eenheid" autocomplete="off"><input class="e-gram" inputmode="decimal" placeholder="${$('f-basis').value === 'ml' ? 'ml' : 'gram'}" aria-label="${$('f-basis').value === 'ml' ? 'Milliliter' : 'Gram'} per eenheid" autocomplete="off"><button type="button" class="x" aria-label="Verwijder eenheid">×</button>`;
   r.querySelector('.e-naam').value = e.naam || '';
   r.querySelector('.e-gram').value = e.gram ? String(e.gram).replace('.', ',') : '';
   r.querySelector('.x').onclick = () => r.remove();
   $('f-eenheden').append(r);
 }
 $('f-kh').addEventListener('input', () => { berekend = false; });
+// Teksten in het formulier volgen de keuze per 100 g of per 100 ml
+function basisTeksten() {
+  const ml = $('f-basis').value === 'ml';
+  $('f-eh-hint').textContent = ml ? '(ml per glas, fles… ml zit er standaard in)' : '(gram per snee, stuk… gram zit er standaard in)';
+  $('f-extra-hint').textContent = ml ? 'Per 100 ml, net als de koolhydraten.' : 'Per 100 g, net als de koolhydraten.';
+  document.querySelectorAll('#f-eenheden .e-gram').forEach(i => { i.placeholder = ml ? 'ml' : 'gram'; i.setAttribute('aria-label', (ml ? 'Milliliter' : 'Gram') + ' per eenheid'); });
+}
+$('f-basis').addEventListener('change', () => {
+  basisTeksten();
+  // Bestaande eenheden niet omrekenen, wel laten controleren
+  const gevuld = [...document.querySelectorAll('#f-eenheden .erij')].some(r => r.querySelector('.e-naam').value.trim() || r.querySelector('.e-gram').value.trim());
+  $('f-basis-let').hidden = !gevuld;
+});
 $('f-eplus').addEventListener('click', () => { eenheidRij(); $('f-eenheden').lastChild.querySelector('input').focus(); });
 function toonControle(aan) { $('f-blok').hidden = aan; $('controle').hidden = !aan; if (!aan) controleDoc = null; }
 function vulForm(p) {
@@ -923,8 +937,8 @@ function vulForm(p) {
   $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   $('f-naam').value = p?.naam || ''; $('f-merk').value = p?.merk || ''; $('f-ean').value = p?.ean || '';
   $('f-kh').value = isFinite(p?.kh100) ? String(p.kh100).replace('.', ',') : '';
-  $('f-basis').value = p?.basis === 'ml' ? 'ml' : 'g';
-  $('f-eenheden').innerHTML = ''; (p?.eenheden || []).forEach(e => eenheidRij(e));
+  $('f-basis').value = p?.basis === 'ml' ? 'ml' : 'g'; $('f-basis-let').hidden = true;
+  $('f-eenheden').innerHTML = ''; (p?.eenheden || []).forEach(e => eenheidRij(e)); basisTeksten();
   let extraGevuld = false;
   for (const [k, veld] of KH.EXTRA) { const v = p?.[veld]; $('f-' + k).value = isFinite(v) && v !== null && v !== '' ? String(v).replace('.', ',') : ''; if ($('f-' + k).value) extraGevuld = true; }
   $('f-extra').open = extraGevuld;
@@ -969,6 +983,7 @@ $('f-form').addEventListener('submit', ev => {
   const zelfdeNaam = producten.find(x => x.id !== bewerkId && KH.norm(x.naam) === KH.norm(p.naam) && KH.norm(x.merk) === KH.norm(p.merk));
   $('c-waarsch').innerHTML = KH.waarschuwingen(p).concat(zelfdeNaam ? ['Je hebt al een product met deze naam' + (p.merk ? ' en dit merk' : '') + ' (' + fmt(zelfdeNaam.kh100) + ' g per 100 ' + basis(zelfdeNaam) + '). Sla je dit op, dan heb je het twee keer.'] : []).map(w => `<div class="melding-blok">${esc(w)}</div>`).join('');
   const oud = bewerkId && producten.find(x => x.id === bewerkId);
+  if (oud && basis(oud) !== basis(p) && p.eenheden.length) $('c-waarsch').insertAdjacentHTML('afterbegin', `<div class="melding-blok">${esc('De basis is veranderd van per 100 ' + basis(oud) + ' naar per 100 ' + basis(p) + '. Controleer of de eenheden (' + p.eenheden.map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ') + ') nog kloppen.')}</div>`);
   const wijz = oud ? KH.verschil(oud, p) : [];
   $('c-wijzblok').hidden = !oud;
   $('c-wijz').innerHTML = wijz.length ? wijz.map(w => `<li>${esc(w)}</li>`).join('') : '<li>Niets gewijzigd</li>';
@@ -1017,7 +1032,7 @@ function tekenHistorie() {
   tekenOverzicht();
   const dagen = KH.perDag(maaltijden.filter(m => m && m.datum && m.tijd && Array.isArray(m.items)));
   $('h-leeg').hidden = dagen.length > 0;
-  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(fmt(i.aantal))} ${i.eenheid === 'g' ? 'g' : esc(i.eenheid)}${i.eenheid !== 'g' ? ' (' + esc(fmt(i.gram)) + ' g)' : ''}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
+  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
 }
 function tekenOverzicht() {
   const n = periode === 'week' ? 7 : 30;
@@ -1080,7 +1095,7 @@ $('h-lijst').addEventListener('click', async e => {
     if (!tweeTik(w)) return;
     const m = maaltijden.find(x => x.id === w.dataset.hwis); if (!m) return;
     try { await wisMaaltijd(m.id); } catch (er) { melding(dbFout(er)); return; }
-    logboek('Maaltijd verwijderd', (m.moment ? m.moment + ' ' : '') + kortDatum(m.tijd) + ' · ' + fmt(m.totaal) + ' g', m.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g'));
+    logboek('Maaltijd verwijderd', (m.moment ? m.moment + ' ' : '') + kortDatum(m.tijd) + ' · ' + fmt(m.totaal) + ' g', m.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + ': ' + fmt(i.kh) + ' g'));
     melding('Maaltijd verwijderd');
   }
 });
@@ -1106,7 +1121,7 @@ function verwerkAI(o, soort, stil, geenRuw) {
   let extraNieuw = false;
   for (const [k, veld] of KH.EXTRA) if (veld in r && !$('f-' + k).value.trim()) { $('f-' + k).value = String(r[veld]).replace('.', ','); extraNieuw = true; }
   if (extraNieuw) $('f-extra').open = true;
-  $('f-basis').value = r.basis === 'ml' ? 'ml' : 'g';
+  $('f-basis').value = r.basis === 'ml' ? 'ml' : 'g'; basisTeksten();
   bron = soort; berekend = r.berekend;
   aiBericht('Ingevuld: ' + fmt(r.kh100) + ' g koolhydraten per 100 ' + (r.basis === 'ml' ? 'ml' : 'g') + (r.berekend ? ' (uitgerekend uit de waarde per ' + r.eenheden[0].naam + ')' : '') + '. Je controleert dit zo op het controlescherm.' + (r.opmerking ? ' Let op: ' + r.opmerking : ''));
   const bronnen = Array.isArray(o.bronnen) ? o.bronnen.filter(b => b && typeof b.url === 'string' && /^https:\/\//.test(b.url)).slice(0, 4) : [];
