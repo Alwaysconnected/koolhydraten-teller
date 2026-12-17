@@ -45,30 +45,66 @@
   // gemiddelde "gem" (+0,5), rauw/onbereid zonder dat je erom vraagt (-0,75).
   // Bij gelijke score: kortere naam eerst, dan alfabetisch.
   const woorden = t => KH.norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+  // Zoekvraag in gewone taal: "2 sneeen brood", "blikje cola", "opscheplepel rijst."
+  // Losse woorden zoals per/een/de en getallen tellen niet mee als zoekwoord; een getal wordt het aantal.
+  KH.STOPWOORDEN = new Set(['per', 'een', 'de', 'het', 'met', 'van', 'x', 'en', 'of', 'stuk', 'stuks']);
+  const TELWOORD = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, half: 0.5, halve: 0.5, anderhalf: 1.5 };
+  KH.leesVraag = function (q) {
+    const ruw = KH.norm(q).replace(/(\d),(\d)/g, '$1.$2').split(/[^a-z0-9.]+/).map(w => w.replace(/^\.+|\.+$/g, '')).filter(Boolean);
+    let aantal = null;
+    const woorden = [];
+    for (const w of ruw) {
+      // een getal is het aantal; lange getallen (streepjescode) blijven zoekwoord
+      if (/^\d{1,4}(\.\d+)?$/.test(w)) { if (aantal === null) aantal = Number(w); continue; }
+      if (w in TELWOORD) { if (aantal === null) aantal = TELWOORD[w]; continue; }
+      if (KH.STOPWOORDEN.has(w)) continue;
+      woorden.push(w);
+    }
+    return { woorden, aantal, stuk: ruw.some(w => w === 'stuk' || w === 'stuks') };
+  };
+  // Past een zoekwoord bij een maat van het product? ("sneeen" bij snee, "blikjes" bij blikje)
+  const maatPast = (x, y) => x === y || (x.length >= 3 && y.length >= 3 && (x.startsWith(y) || y.startsWith(x)));
   KH.zoekScore = function (p, q) {
     const n = KH.norm(q).trim();
     if (!n) return 0;
-    const w = n.split(/\s+/).filter(Boolean);
+    const { woorden: w } = KH.leesVraag(q);
+    if (!w.length) return -1;
     const naamW = woorden(p.naam), anderW = woorden((p.syn || '') + ' ' + (p.merk || ''));
+    // NEVO-namen: het product staat vooraan, na "m" (met), "v" (van/voor), "z" (zonder) of "obv" volgt een toelichting.
+    // "Tosti ham-kaas v bruin/volkoren brood" is een tosti, geen brood.
+    const knip = naamW.findIndex((y, i) => i > 0 && ['m', 'v', 'z', 'obv'].includes(y));
+    const kopW = knip > 0 ? naamW.slice(0, knip) : naamW;
+    const maatW = (p.eenheden || []).flatMap(e => woorden(e.naam));
     const alles = KH.norm(p.naam + ' ' + (p.merk || '') + ' ' + (p.ean || '') + ' ' + (p.syn || ''));
-    let totaal = 0;
+    let totaal = 0, product = 0;
+    const productW = [];
     for (const x of w) {
       let s = 0;
-      if (naamW.includes(x)) s = 4;
+      if (kopW.includes(x)) s = 4;
       else if (anderW.includes(x)) s = 3;
+      else if (naamW.includes(x)) s = 2;   // alleen in de toelichting van de naam
       // Nederlandse samenstellingen eindigen op het hoofdwoord: tarwebrood is brood, broodje is iets anders
-      else if (x.length >= 4 && naamW.some(y => y.endsWith(x))) s = 2.5;
-      else if (x.length >= 4 && anderW.some(y => y.endsWith(x))) s = 2;
+      // (alleen met een voorvoegsel van minstens 4 letters: tarwebrood wel, Nicola of chocola niet bij "cola")
+      else if (x.length >= 4 && naamW.some(y => y.endsWith(x) && y.length - x.length >= 4)) s = 2.5;
+      else if (x.length >= 4 && anderW.some(y => y.endsWith(x) && y.length - x.length >= 4)) s = 2;
       else if (naamW.some(y => y.startsWith(x))) s = 2;
       else if (anderW.some(y => y.startsWith(x))) s = 1.5;
       else if (alles.includes(x)) s = 0.5;
+      else if (maatW.some(y => maatPast(x, y))) { totaal += 1; continue; }  // woord is een maat van dit product
       else return -1;
-      totaal += s;
+      totaal += s; product++; productW.push(x);
     }
-    const naam = KH.norm(p.naam).trim();
-    if (naam === n) totaal += 5;
-    else if ((naam + ' ').startsWith(n + ' ')) totaal += 2;
+    if (!product) return -1;  // alleen een maat ("snee") is geen product
+    const naam = KH.norm(p.naam).trim(), kern = productW.join(' ');
+    if (naam === n || naam === kern) totaal += 5;
+    else if ((naam + ' ').startsWith(n + ' ') || (naam + ' ').startsWith(kern + ' ')) totaal += 2;
     if (!p.nevo) totaal += 1;
+    // Speciale varianten (glutenvrij, natriumarm…) alleen bovenaan als je daarom vraagt
+    if (naamW.some(y => /^(glutenvrij|natriumarm|lactosevrij|zoutarm|suikervrij)$/.test(y)) && !w.some(x => /vrij|arm/.test(x))) totaal -= 1;
+    // Light/zero/met zoetstof alleen bovenaan als je daarom vraagt: anders staat 0 g bovenaan terwijl je gewone cola bedoelt
+    if ([...naamW, ...anderW].some(y => /^(light|zero|zoetstof|sugarfree)$/.test(y)) && !w.some(x => /light|zero|zoet|sugar|suikervrij/.test(x))) totaal -= 1;
+    // Veelgebruikte producten hebben in Portie-online meer maten: klein voordeel (max 0,5)
+    totaal += Math.min((p.eenheden || []).filter(e => e.portie).length, 10) * 0.05;
     // Gemiddelde ("gem") is meestal de beste algemene keuze; rauw/onbereid alleen bovenaan als je daarom vraagt
     if (naamW.includes('gem')) totaal += 0.5;
     if (naamW.some(y => /^(rauwe?|onbereid|ongekookt)$/.test(y)) && !w.some(x => /^(rauw|onbereid|ongekookt)/.test(x))) totaal -= 0.75;
@@ -78,6 +114,7 @@
     const n = KH.norm(q);
     const opNaam = (a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl');
     if (!n.trim()) return lijst.slice().sort(opNaam);
+    if (!KH.leesVraag(q).woorden.length) return [];
     return lijst
       .map(p => ({ p, s: KH.zoekScore(p, q) }))
       .filter(x => x.s >= 0)
@@ -317,6 +354,23 @@
     }
     return p;
   };
+  // Maat en aantal die in de zoekvraag staan ("2 sneeen brood" -> snee, 2). null als er geen maat in staat.
+  KH.maatUitVraag = function (p, q) {
+    const { woorden: w, aantal } = KH.leesVraag(q);
+    const eh = ((p && p.eenheden) || []).filter(e => isFinite(KH.grammen(p, 1, e.naam)));
+    const tekst = KH.norm(p.naam + ' ' + (p.syn || '') + ' ' + (p.merk || ''));
+    for (const x of w) {
+      if (tekst.includes(x)) continue;  // woord hoort bij het product zelf (brood in tarwebrood), niet bij de maat
+      const pas = eh.filter(e => woorden(e.naam).some(y => maatPast(x, y)));
+      if (!pas.length) continue;
+      // liefst de maat die precies zo heet (snee, niet "snee casinobrood"), anders de kortste naam
+      const exact = pas.find(e => woorden(e.naam).length === 1 && maatPast(x, woorden(e.naam)[0]));
+      const e = exact || pas.slice().sort((a, b) => a.naam.length - b.naam.length)[0];
+      return { eenheid: e.naam, aantal: aantal > 0 ? aantal : 1 };
+    }
+    return aantal > 0 ? { eenheid: null, aantal } : null;
+  };
+
   // Welke maat staat voorgeselecteerd: een gewone maat (snee, stuks…), anders ml bij dranken, anders gram
   KH.standaardEenheid = function (p) {
     const eh = (p && p.eenheden) || [];

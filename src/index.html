@@ -653,7 +653,7 @@ function tekenZoek() {
 $('m-zoek').addEventListener('input', () => { tekenZoek(); tekenSnel(); });
 $('m-res').addEventListener('click', e => {
   const b = e.target.closest('[data-kies]'); if (!b) return;
-  const p = zoekProduct(b.dataset.kies); if (p) kies(p);
+  const p = zoekProduct(b.dataset.kies); if (p) kies(p, $('m-zoek').value);
 });
 $('m-nieuw').addEventListener('click', () => { vulForm(null); $('f-naam').value = $('m-zoek').value.trim(); vanMaaltijd = true; location.hash = '#nieuw'; });
 $('m-online').addEventListener('click', () => {
@@ -661,7 +661,7 @@ $('m-online').addEventListener('click', () => {
   vulForm(null); $('f-naam').value = q; vanMaaltijd = true; location.hash = '#nieuw'; scrollTo(0, 0); zoekOnline();
 });
 
-function kies(p) {
+function kies(p, vraag) {
   gekozen = p;
   $('s-naam').textContent = p.naam;
   const eh = Array.isArray(p.eenheden) ? p.eenheden : [];
@@ -671,6 +671,12 @@ function kies(p) {
   const st = KH.standaardEenheid(p);
   $('s-eenheid').value = st;
   $('s-aantal').value = st === 'g' || st === 'ml' ? '100' : '1';
+  // Stond er een maat of aantal in de zoekvraag ("2 sneeen brood", "blikje cola")? Dan die alvast kiezen.
+  const uitVraag = vraag ? KH.maatUitVraag(p, vraag) : null;
+  if (uitVraag) {
+    if (uitVraag.eenheid) $('s-eenheid').value = uitVraag.eenheid;
+    $('s-aantal').value = String(uitVraag.aantal).replace('.', ',');
+  }
   $('s-nevo').hidden = !p.nevo;
   const rw = KH.rauwWaarschuwing(p);
   $('s-rauw-tekst').textContent = rw; $('s-rauw').hidden = !rw;

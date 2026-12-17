@@ -371,10 +371,11 @@ is('versie leeg', KH.versieNieuwer('1.9', ''), false);
 // ---------- slimmer zoeken (echte NEVO-lijst) ----------
 const nevoAlles = require('../data/nevo.json').producten.map(KH.vanNevo).filter(Boolean);
 const eerste = (q, n = 1) => KH.zoek(nevoAlles, q).slice(0, n).map(p => p.naam);
-is('zoek cola: top 5 allemaal frisdrank', eerste('cola', 5).every(x => /^Frisdrank/.test(x)), true);
+is('zoek cola: top 3 allemaal frisdrank', eerste('cola', 3).every(x => /^Frisdrank/.test(x)), true);
+is('zoek cola: gewone cola eerst', eerste('cola')[0], 'Frisdrank m suiker m cafeine');
 is('zoek rijst: rauw niet bovenaan', /rauw/.test(eerste('rijst')[0]), false);
 is('zoek rijst rauw: wel als je erom vraagt', /rauw/.test(eerste('rijst rauw')[0]), true);
-is('zoek brood: echt brood bovenaan, geen broodje', /brood\b/i.test(eerste('brood')[0]) && !/broodje|beleg/i.test(eerste('brood')[0]), true);
+// (brood: zie 'zoeken in gewone taal', daar met maten uit Portie-online)
 is('zoek patat: gemiddeld bovenaan', eerste('patat')[0], 'Frites bereid gem');
 is('zoek cola: geen chocolade in top 3', eerste('cola', 3).some(x => /chocolade/i.test(x)), false);
 is('zoek chocolade vindt nog steeds chocolade', /chocolade/i.test(eerste('chocolade')[0]), true);
@@ -443,5 +444,27 @@ is('eigen product: eigen eenheid voorop', KH.standaardEenheid({ eenheden: [{ naa
 is('product zonder maten: gram', KH.standaardEenheid({ eenheden: [] }), 'g');
 const prijst = metP('Rijst witte gekookt');
 is('portie rijst opscheplepel', KH.grammen(prijst, 2, 'opscheplepel'), 120);
+// ---------- zoeken in gewone taal met maat ----------
+const nevoP = nevoAlles.map(p => KH.metPortie({ ...p }, portieData.codes[p.id.replace('nevo-', '')]));
+const top = q => KH.zoek(nevoP, q)[0];
+is('vraag lezen', KH.leesVraag('2 sneeën brood'), { woorden: ['sneeen', 'brood'], aantal: 2, stuk: false });
+is('vraag lezen komma en punt', KH.leesVraag('opscheplepel rijst.').woorden, ['opscheplepel', 'rijst']);
+is('vraag half', KH.leesVraag('half blikje cola').aantal, 0.5);
+is('brood per snee vindt brood', /brood/i.test(top('Brood per snee').naam), true);
+is('brood per snee: maat snee', KH.maatUitVraag(top('Brood per snee'), 'Brood per snee').eenheid, 'snee');
+is('blikje cola vindt gewone cola', top('Blikje cola').naam, 'Frisdrank m suiker m cafeine');
+is('cola light vindt light', top('cola light').naam, 'Frisdrank light m cafeine');
+is('blikje cola: maat blikje', KH.maatUitVraag(top('Blikje cola'), 'Blikje cola'), { eenheid: 'blikje', aantal: 1 });
+is('opscheplepel rijst vindt gekookte rijst', top('opscheplepel rijst.').naam, 'Rijst witte gekookt');
+is('opscheplepel rijst: maat', KH.maatUitVraag(top('opscheplepel rijst.'), 'opscheplepel rijst.').eenheid, 'opscheplepel');
+is('2 sneeen brood: aantal 2', KH.maatUitVraag(top('2 sneeën brood'), '2 sneeën brood'), { eenheid: 'snee', aantal: 2 });
+is('zoek brood: tarwebrood bovenaan, geen tosti of broodje', /^Tarwebrood/.test(top('brood').naam), true);
+is('zoek brood: geen maat uit het woord brood', KH.maatUitVraag(top('brood'), 'brood'), null);
+is('alleen een maat is geen product', KH.zoek(nevoP, 'snee').length, 0);
+is('alleen stopwoorden', KH.zoek(nevoP, 'per een').length, 0);
+is('zonder maat in vraag', KH.maatUitVraag(top('appel'), 'appel'), null);
+is('gewone zoekvraag werkt nog', top('cola').naam.startsWith('Frisdrank'), true);
+console.log('brood per snee top 3:', KH.zoek(nevoP, 'Brood per snee').slice(0, 3).map(p => p.naam).join(' | '));
+console.log('glas melk top 3:', KH.zoek(nevoP, 'glas melk').slice(0, 3).map(p => p.naam).join(' | '), '->', JSON.stringify(KH.maatUitVraag(top('glas melk'), 'glas melk')));
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 265 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.17 |
+| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.18 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -137,4 +137,9 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - **Maten uit Portie-online (RIVM)**: bij 2111 NEVO-producten kies je nu een maat zoals snee, stuks, blikje, glas of eetlepel. De app kiest vooraf een gewone maat (bijvoorbeeld snee) en toont hoeveel gram dat is.
 - **Dichtheid van het RIVM**: voor ml gebruikt de app nu de dichtheid uit Portie-online (bijvoorbeeld cola 1,00, melk 1,03). Alleen als het RIVM er geen heeft, gebruikt de app nog de eigen schatting, en dat staat er dan bij.
 - **Overnemen als eigen product** neemt de maten in gram uit Portie-online alvast mee.
+
+## Nieuw in 1.18
+
+- **Zoeken in gewone taal**: "brood per snee", "blikje cola", "opscheplepel rijst" of "2 sneeën volkorenbrood" werken nu. Woorden als per/een/de tellen niet mee, een getal wordt het aantal, en een woord dat een maat van het product is (snee, blikje, glas, opscheplepel) wordt in het keuzescherm alvast gekozen. Uitleg bij `KH.leesVraag`, `KH.zoekScore` en `KH.maatUitVraag` in `src/kh-core.js`.
+- **Betere volgorde**: het product vooraan in de NEVO-naam telt zwaarder dan de toelichting erachter ("Tosti … v volkoren brood" is geen brood). Light/zero en speciale varianten (glutenvrij, natriumarm) komen pas bovenaan als je daar zelf om vraagt, zodat bij "cola" gewone cola bovenaan staat en niet 0 g.
 
