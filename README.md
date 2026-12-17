@@ -16,9 +16,10 @@ Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de O
 - **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
 - **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
 - **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
+- **Instellingen** (tandwiel rechtsboven): profiel, vergrendeling, back-up en over deze app.
 - **Profiel:** optioneel je naam, voor een persoonlijke begroeting. Gaat mee in de back-up.
 - **Vergrendeling:** optioneel (standaard uit) met vingerafdruk, gezicht of pincode van de telefoon, bij openen en na een minuut niet gebruiken. Heeft de telefoon geen schermvergrendeling meer, dan zet de app de vergrendeling uit in plaats van je buiten te sluiten.
-- **Back-up:** onder Producten. *Back-up maken* opent het deelmenu van Android, zodat je het bestand bewaart waar je wilt (bijvoorbeeld Google Drive). *Terugzetten* leest zo'n bestand weer in, ook uit Drive. De app laat eerst zien wat erin zit en vervangt pas na bevestiging; de gegevens van dat moment worden eerst als veiligheidskopie op de telefoon bewaard.
+- **Back-up:** bij Instellingen. *Back-up maken* opent het deelmenu van Android, zodat je het bestand bewaart waar je wilt (bijvoorbeeld Google Drive). *Terugzetten* leest zo'n bestand weer in, ook uit Drive. De app laat eerst zien wat erin zit en vervangt pas na bevestiging; de gegevens van dat moment worden eerst als veiligheidskopie op de telefoon bewaard.
 
 De app werkt **zonder internet**, behalve het opzoeken in Open Food Facts. Alle gegevens staan op de telefoon.
 

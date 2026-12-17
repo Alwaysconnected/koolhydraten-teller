@@ -55,6 +55,11 @@ section>h2:first-child,section>div>h2:first-child{margin-top:4px}
 .appbalk .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .appbalk h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .appbalk .versie{font-size:12px;opacity:.65;font-variant-numeric:tabular-nums}
+.appbalk .rechts{display:flex;align-items:center;gap:10px}
+#naar-inst{color:#fff;opacity:.85;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:50%}
+#naar-inst[aria-current=page]{opacity:1;background:rgba(255,255,255,.14)}
+#v-instellingen h3.kop{margin-top:18px}
+#v-instellingen .kaart+h3.kop,#v-instellingen div+h3.kop{margin-top:20px}
 nav{position:sticky;top:0;z-index:5;background:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.15)}
 nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0 6px}
 nav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:10px 2px 9px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
@@ -210,7 +215,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 </head>
 <body>
 
-<div class="appbalk"><div class="wrap"><h1>Koolhydraten teller</h1><span class="versie">v__VERSIE__</span></div></div>
+<div class="appbalk"><div class="wrap"><h1>Koolhydraten teller</h1><span class="rechts"><span class="versie">v__VERSIE__</span><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd">Maaltijd</a>
@@ -275,39 +280,6 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
   <h2>Mijn gerechten</h2>
   <ul class="lijst" id="g-lijst"></ul>
   <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar als gerecht.</p>
-  <h2>Profiel</h2>
-  <div class="kaart">
-    <label for="pr-naam" style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 2px 6px">Je naam <span style="font-weight:400">(mag leeg)</span></label>
-    <div class="rij"><input id="pr-naam" autocomplete="given-name" placeholder="bv. Pieter" maxlength="40"><button type="button" id="pr-bewaar">Bewaar</button></div>
-    <p class="leeg" style="margin:8px 0 0;font-size:13px">Alleen voor een persoonlijke begroeting. Je naam blijft op deze telefoon en gaat mee in je back-up.</p>
-  </div>
-  <div id="bk-sectie">
-    <h2>Back-up</h2>
-    <div class="kaart">
-      <p class="leeg" style="margin:0 0 12px" id="bk-laatst"></p>
-      <div class="knoppen">
-        <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
-        <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" aria-label="Back-upbestand kiezen"></label>
-      </div>
-      <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand weer, ook uit Drive.</p>
-      <p id="bk-fout" style="color:var(--err);font-weight:600;font-size:14px;margin:10px 0 0"></p>
-      <div id="bk-controle" hidden>
-        <div class="melding-blok" id="bk-samenvatting"></div>
-        <p style="font-size:14px;margin:0 0 4px" id="bk-nu"></p>
-        <div class="acties" style="margin-top:10px">
-          <button type="button" class="hoofd" id="bk-vervang">Vervangen door back-up</button>
-          <button type="button" id="bk-annuleer">Annuleren</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div id="slot-sectie" hidden>
-    <h2>Beveiliging</h2>
-    <div class="kaart">
-      <label class="schakel"><span>Vergrendelen met vingerafdruk of pincode</span><input type="checkbox" id="slot-aan" role="switch"></label>
-      <p class="leeg" style="margin:8px 0 0;font-size:13px">Staat dit aan, dan vraagt de app om je vingerafdruk, gezicht of pincode van de telefoon als je hem opent, of na een minuut niet gebruiken. Uitzetten kan altijd hier.</p>
-    </div>
-  </div>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
   <p class="status" id="nevo-status" hidden></p>
 </section>
@@ -381,6 +353,53 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
   <p class="leeg" id="h-logleeg">Nog niets gebeurd.</p>
 </section>
 
+<section id="v-instellingen" hidden>
+  <h2>Instellingen</h2>
+  <h3 class="kop">Profiel</h3>
+  <div class="kaart">
+    <label for="pr-naam" style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 2px 6px">Je naam <span style="font-weight:400">(mag leeg)</span></label>
+    <div class="rij"><input id="pr-naam" autocomplete="given-name" placeholder="bv. Pieter" maxlength="40"><button type="button" id="pr-bewaar">Bewaar</button></div>
+    <p class="leeg" style="margin:8px 0 0;font-size:13px">Alleen voor een persoonlijke begroeting. Je naam blijft op deze telefoon en gaat mee in je back-up.</p>
+  </div>
+  <div id="slot-sectie" hidden>
+    <h3 class="kop">Beveiliging</h3>
+    <div class="kaart">
+      <label class="schakel"><span>Vergrendelen met vingerafdruk of pincode</span><input type="checkbox" id="slot-aan" role="switch"></label>
+      <p class="leeg" style="margin:8px 0 0;font-size:13px">Staat dit aan, dan vraagt de app om je vingerafdruk, gezicht of pincode van de telefoon als je hem opent, of na een minuut niet gebruiken. Uitzetten kan altijd hier bij Instellingen.</p>
+    </div>
+  </div>
+  <div id="bk-sectie">
+    <h3 class="kop">Back-up</h3>
+    <div class="kaart">
+      <p class="leeg" style="margin:0 0 12px" id="bk-laatst"></p>
+      <div class="knoppen">
+        <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
+        <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" aria-label="Back-upbestand kiezen"></label>
+      </div>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand weer, ook uit Drive.</p>
+      <p id="bk-fout" style="color:var(--err);font-weight:600;font-size:14px;margin:10px 0 0"></p>
+      <div id="bk-controle" hidden>
+        <div class="melding-blok" id="bk-samenvatting"></div>
+        <p style="font-size:14px;margin:0 0 4px" id="bk-nu"></p>
+        <div class="acties" style="margin-top:10px">
+          <button type="button" class="hoofd" id="bk-vervang">Vervangen door back-up</button>
+          <button type="button" id="bk-annuleer">Annuleren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+  <details class="over" open>
+    <summary><span>Over deze app</span><span>v__VERSIE__</span></summary>
+    <dl>
+      <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
+      <dt>Versie</dt><dd>__VERSIE__</dd>
+      <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</dd>
+      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
+    </dl>
+  </details>
+</section>
+
 </main>
 
 <div id="sheet" hidden role="dialog" aria-labelledby="s-naam">
@@ -411,15 +430,6 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 </div>
 <footer class="wrap">
   <p class="waarschuw">Telt alleen koolhydraten, rekent geen insuline.</p>
-  <details class="over">
-    <summary><span>Over deze app</span><span>v__VERSIE__</span></summary>
-    <dl>
-      <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
-      <dt>Versie</dt><dd>__VERSIE__</dd>
-      <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</dd>
-      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
-    </dl>
-  </details>
 </footer>
 
 <script src="kh-core.js"></script>
@@ -453,9 +463,9 @@ const zoekProduct = id => alleProducten().find(x => x.id === id);
 // ---------- routes ----------
 function route() {
   const r = (location.hash || '#maaltijd').slice(1);
-  const v = ['maaltijd', 'producten', 'nieuw', 'historie'].includes(r) ? r : 'maaltijd';
+  const v = ['maaltijd', 'producten', 'nieuw', 'historie', 'instellingen'].includes(r) ? r : 'maaltijd';
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
-  for (const a of document.querySelectorAll('nav a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  for (const a of document.querySelectorAll('nav a, #naar-inst')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
 }
 addEventListener('hashchange', route);
 
