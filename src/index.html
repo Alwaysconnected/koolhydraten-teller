@@ -1132,7 +1132,7 @@ async function leesEtiketTelefoon(file, stil) {
   try {
     await FS.writeFile({path: naam, data: await naarBase64(await verklein(file)), directory: 'CACHE'});
     const {uri} = await FS.getUri({path: naam, directory: 'CACHE'});
-    const res = await plugin('TextRecognition').processImage({path: uri});
+    const res = await plugin('TextRecognition').processImage({path: uri, script: 'LATIN'});
     const regels = (res.blocks || []).flatMap(b => (b.lines || []).map(l => {
       const bb = l.boundingBox || {};
       return {tekst: l.text, x: bb.left, y: bb.top, w: (bb.right - bb.left) || 0, h: (bb.bottom - bb.top) || 10};

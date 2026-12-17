@@ -53,6 +53,12 @@ repositories {
     }
 }
 
+// Alleen Latijns schrift nodig voor Nederlandse etiketten: de modellen voor Chinees, Japans,
+// Koreaans en Devanagari weglaten (scheelt tientallen MB). De app vraagt altijd script LATIN.
+configurations.all {
+    ['chinese', 'devanagari', 'japanese', 'korean'].each { exclude group: 'com.google.mlkit', module: "text-recognition-$it" }
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
