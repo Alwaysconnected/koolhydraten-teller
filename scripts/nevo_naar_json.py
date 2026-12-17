@@ -77,9 +77,14 @@ def main(invoer, uitvoer, versie):
     if len(set(codes)) != len(codes):
         raise SystemExit('Dubbele NEVO-codes gevonden')
     data = {
-        # Bronvermelding zoals het RIVM die vraagt (licentie CC BY 4.0), met de aanpassing door deze app
+        # Bronvermelding: voldoet aan beide documenten van het RIVM.
+        # - "Copyright & disclaimer NEVO 2025" (in de download, versie 11-12-2026): licentie CC BY 4.0
+        # - "Voorwaarden voor gebruik NEVO-online 2025 databestand" (rivm.nl): NEVO-waarden niet wijzigen,
+        #   vermelding "Gebaseerd op gegevens van NEVO-online versie ..., RIVM, Bilthoven en andere gegevens"
+        # De app wijzigt geen NEVO-waarden; de ml-omrekening is een eigen aanvulling ("andere gegevens").
         'bron': f'Nederlands Voedingsstoffenbestand, NEVO-online versie {versie}, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0. '
-                'Aanpassing door deze app: dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (geen RIVM-gegevens).',
+                f'Gebaseerd op gegevens van NEVO-online versie {versie}, RIVM, Bilthoven en andere gegevens. '
+                'Aanvulling door deze app (geen RIVM-gegevens): dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht. De NEVO-waarden zelf zijn niet gewijzigd.',
         'versie': versie,
         'aantal': len(producten),
         'producten': producten,

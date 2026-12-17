@@ -80,9 +80,11 @@ Gegevens van Open Food Facts worden door gebruikers bijgehouden en kunnen fouten
 
 Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.
 
-Aanpassing door deze app: dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (geen RIVM-gegevens).
+Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven en andere gegevens.
 
-Volgens het bestand "Copyright & disclaimer NEVO 2025" van het RIVM vallen de gegevens onder **CC BY 4.0**: gebruiken en aanpassen mag, met de bronvermelding hierboven en met vermelding van wat er is aangepast. De repository is privé; dat is een eigen keuze, geen eis van het RIVM. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
+Aanvulling door deze app (geen RIVM-gegevens): dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht. De NEVO-waarden zelf zijn niet gewijzigd.
+
+**Twee voorwaardendocumenten van het RIVM.** In de download zit "Copyright & disclaimer NEVO 2025" (versie 11 december 2026): licentie **CC BY 4.0**. Op rivm.nl staat ook "Voorwaarden voor gebruik NEVO-online 2025 databestand": NEVO-waarden niet wijzigen, aanvullingen alleen als duidelijk is dat het aanvullingen zijn, bronvermelding "Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven en andere gegevens", en geen geld vragen voor de gegevens. De app voldoet aan allebei: de NEVO-waarden blijven ongewijzigd, de ml-omrekening staat los en is als eigen aanvulling vermeld, en beide bronvermeldingen staan erin. De repository is privé. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
 
 ```
 python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
