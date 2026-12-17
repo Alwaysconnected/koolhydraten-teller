@@ -363,5 +363,10 @@ is('valideer ml tekst', KH.valideer({ naam: 'Melk', kh100: 200, basis: 'ml', een
 is('valideer ml eenheid', KH.valideer({ naam: 'Melk', kh100: 4.7, basis: 'ml', eenheden: [{ naam: 'glas', gram: NaN }] })[0], 'Vul bij "glas" de hoeveelheid in ml in.');
 is('valideer ml als eenheid', KH.valideer({ naam: 'Melk', kh100: 4.7, basis: 'ml', eenheden: [{ naam: 'ml', gram: 1 }] })[0], 'Milliliter zit er al standaard in.');
 is('verschil eenheden ml', KH.verschil(null, { naam: 'Cola', kh100: 10.6, basis: 'ml', eenheden: [{ naam: 'flesje', gram: 330 }] }).includes('Eenheden: flesje 330 ml'), true);
+is('versie 1.14 nieuwer dan 1.9', KH.versieNieuwer('1.14', '1.9'), true);
+is('versie 1.6 niet nieuwer dan 1.9', KH.versieNieuwer('1.6', '1.9'), false);
+is('versie gelijk', KH.versieNieuwer('1.14', '1.14.0'), false);
+is('versie onleesbaar', KH.versieNieuwer('__VERSIE__', '1.9'), false);
+is('versie leeg', KH.versieNieuwer('1.9', ''), false);
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

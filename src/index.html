@@ -237,6 +237,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 
 <main class="wrap">
 
+<div class="melding-blok" id="oud-versie" hidden role="alert" style="margin:0 0 12px"></div>
 <section id="v-maaltijd">
   <header id="top">
     <p class="lab"><span id="groet"></span>Deze maaltijd</p>
@@ -1287,7 +1288,8 @@ $('bk-bestand').addEventListener('change', async ev => {
   if (!r.ok) { $('bk-fout').textContent = r.fout + ' Gekozen bestand: ' + (f.name || 'onbekend') + '.' + hulp; return; }
   bkData = r; const d = r.data;
   $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten.` +
-    (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '');
+    (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '') +
+    (KH.versieNieuwer(r.versie, '__VERSIE__') ? `<br><b>Let op:</b> deze back-up is gemaakt met een nieuwere versie (${esc(r.versie)}) dan deze app (__VERSIE__). Installeer eerst de nieuwste versie en zet de back-up daarna terug.` : '');
   $('bk-nu').textContent = `Nu op deze telefoon: ${producten.length} producten en ${maaltijden.length} maaltijden. Die worden vervangen door de back-up.`;
   $('bk-controle').hidden = false;
 });
@@ -1466,7 +1468,18 @@ function cameraEnGalerij() {
   });
 }
 
+// Oudere versie over een nieuwere geïnstalleerd? Dan waarschuwen en de hoogste versie onthouden.
+const LS_VERSIE = 'kh-hoogste-versie';
+function versieControle() {
+  const nu = '__VERSIE__', hoogste = lsGet(LS_VERSIE, '');
+  if (KH.versieNieuwer(hoogste, nu)) {
+    $('oud-versie').textContent = 'Let op: dit is versie ' + nu + ', maar op deze telefoon is al versie ' + hoogste + ' gebruikt. Installeer de nieuwste versie (' + hoogste + ' of hoger). Pas tot die tijd geen producten aan, want deze oudere versie kent niet alle gegevens.';
+    $('oud-versie').hidden = false;
+    logboek('Oudere versie gestart', 'versie ' + nu + ' na ' + hoogste);
+  } else if (hoogste !== nu) lsSet(LS_VERSIE, nu);
+}
 function start(d) {
+  versieControle();
   tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
   route(); vulForm(null); tekenMaaltijd();
   if (d && d.form) {

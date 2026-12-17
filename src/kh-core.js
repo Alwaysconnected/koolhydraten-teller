@@ -289,6 +289,16 @@
     return Math.abs(som - m.totaal) <= 0.1 * Math.max(1, m.items.length);
   };
 
+  // ---------- versies ----------
+  // Is versie a nieuwer dan versie b? ("1.14" tegen "1.9": 14 is meer dan 9, dus ja). Onleesbaar telt als niet nieuwer.
+  KH.versieNieuwer = function (a, b) {
+    const d = v => /^\d+(\.\d+){0,2}$/.test(String(v || '').trim()) ? String(v).trim().split('.').map(Number) : null;
+    const x = d(a), y = d(b);
+    if (!x || !y) return false;
+    for (let i = 0; i < 3; i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; }
+    return false;
+  };
+
   // ---------- back-up ----------
   // Formaat van het back-upbestand. Verhoog FORMAAT als de opbouw verandert.
   KH.BACKUP_FORMAAT = 1;
