@@ -10,15 +10,16 @@ Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de O
 - **Zoeken in NEVO:** 2328 algemene producten uit NEVO-online 2025/9.0 van het RIVM. Je kunt ook op de gewone naam zoeken: "patat" vindt "Frites bereid gem".
 - **Eigen producten:** zelf toevoegen of de streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
 - **Streepjescode scannen:** met de camera of een foto uit de galerij. Een code die je al hebt, wordt herkend.
+- **Opzoeken in Open Food Facts:** staat een gescande code nog niet in je lijst, dan zoekt de app het product op in [Open Food Facts](https://world.openfoodfacts.org), een gratis open database. Daarvoor is internet nodig. De gevonden waarden gaan langs het controlescherm.
 - **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
 - **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
 - **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
 
-De app werkt **zonder internet**. Alle gegevens staan op de telefoon.
+De app werkt **zonder internet**, behalve het opzoeken in Open Food Facts. Alle gegevens staan op de telefoon.
 
 ## Verschil met de versie in Claude
 
-De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functies in die Claude nodig hebben: etiket van een foto lezen, product online opzoeken en een bordfoto inschatten. In deze Android-app staan die knoppen uit, omdat er geen Claude bij is. Ze zitten nog wel in de code en worden alleen getoond als Claude beschikbaar is.
+De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functies in die Claude nodig hebben: etiket van een foto lezen, product online opzoeken en een bordfoto inschatten. In deze Android-app staan die knoppen uit, omdat er geen Claude bij is (via de betaalde Claude-API zou het kunnen, maar dat is bewust niet gedaan). Online opzoeken gaat in de app via Open Food Facts. Ze zitten nog wel in de code en worden alleen getoond als Claude beschikbaar is.
 
 ## De app installeren
 
@@ -35,7 +36,7 @@ Het is een *debug*-versie, ondertekend met een testsleutel. Voor eigen gebruik i
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 118 controles op de rekenregels met nepdata (`npm test`) |
+| `test/kh-core.test.js` | 131 controles op de rekenregels met nepdata (`npm test`) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-www.js` | Zet de app-bestanden klaar in `www/` (samen met de scanner ZXing) |
@@ -58,6 +59,10 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 - **Koolhydraten rekent de app zelf uit**, nooit Claude. Ook bij de bordfoto noemt Claude alleen wat er op het bord ligt en hoeveel gram dat geschat is; de app rekent met NEVO.
 - **Alles gaat langs controle.** Nieuwe of gewijzigde producten via het scherm "Klopt dit?", een bordfoto pas na een vinkje. Schattingen blijven in historie en logboek als schatting zichtbaar.
 - **NEVO-waarden worden niet gewijzigd** (voorwaarde van het RIVM). Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
+
+## Open Food Facts
+
+Gegevens van Open Food Facts worden door gebruikers bijgehouden en kunnen fouten bevatten. Daarom gaat elk gevonden product langs het controlescherm met de melding waar de waarden vandaan komen. De app vraagt alleen het product op dat je scant (API v2, met een eigen User-Agent zoals Open Food Facts vraagt). Bij dranken geeft Open Food Facts meestal de waarde per 100 ml; de app meldt dat dan.
 
 ## NEVO-online en bronvermelding
 

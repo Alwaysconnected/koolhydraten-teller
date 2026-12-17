@@ -204,4 +204,26 @@ is('snack geldig', KH.maaltijdDoc(rows, d, 'Snack').moment, 'Snack');
 is('snoep geldig', KH.maaltijdDoc(rows, d, 'Snoep').moment, 'Snoep');
 
 console.log(ok + ' goed, ' + fout + ' fout (eindtotaal)');
+
+// Open Food Facts (voorbeeldantwoorden in de vorm van de API v2)
+const offReep = { status: 1, product: { product_name: 'Boterkoekreepjes', brands: 'AH, Albert Heijn', quantity: '228 g', serving_size: '1 reepje (38 g)', serving_quantity: 38, nutriments: { carbohydrates_100g: 57, carbohydrates_unit: 'g' } } };
+const or1 = KH.vanOFF(offReep, '8718907552899');
+is('off naam', or1.naam, 'Boterkoekreepjes');
+is('off eerste merk', or1.merk, 'AH');
+is('off bron link', or1.bronnen[0].url, 'https://world.openfoodfacts.org/product/8718907552899');
+const or1k = KH.vanAI(or1);
+is('off via vanAI kh', or1k.kh100, 57);
+is('off portie eenheid', or1k.eenheden, [{ naam: 'portie', gram: 38 }]);
+is('off nl naam gaat voor', KH.vanOFF({ status: 1, product: { product_name: 'Butter bars', product_name_nl: 'Boterreepjes', nutriments: { carbohydrates_100g: 50 } } }, '1').naam, 'Boterreepjes');
+is('off niet gevonden', KH.vanOFF({ status: 0, status_verbose: 'product not found' }, '1'), null);
+is('off leeg antwoord', KH.vanOFF(null, '1'), null);
+const offZonderKh = KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: {} } }, '1');
+is('off zonder koolhydraten geeft geen waarde', KH.vanAI(offZonderKh), null);
+is('off andere eenheid niet overnemen', KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: { carbohydrates_100g: 500, carbohydrates_unit: 'mg' } } }, '1')), null);
+const offCola = KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: '10.6' } } }, '1');
+is('off drank opmerking', offCola.opmerking.includes('100 ml'), true);
+is('off drank geen portie in gram', offCola.eenheden.length, 0);
+is('off kh als tekst', KH.vanAI(offCola).kh100, 10.6);
+
+console.log(ok + ' goed, ' + fout + ' fout (met Open Food Facts)');
 process.exit(fout ? 1 : 0);

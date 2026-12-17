@@ -215,6 +215,31 @@
     return { id: 'nevo-' + r.code, naam: String(r.naam), syn: r.syn ? String(r.syn) : '', merk: '', ean: '', kh100: kh, eenheden: [], basis: r.basis === 'ml' ? 'ml' : 'g', bron: 'NEVO', nevo: true };
   };
 
+  // ---------- Open Food Facts ----------
+  // Antwoord van de Open Food Facts API (v2, product op streepjescode) omzetten naar dezelfde vorm
+  // als een Claude-antwoord, zodat KH.vanAI en het controlescherm het verder afhandelen.
+  // Geeft null als het product niet bekend is.
+  KH.vanOFF = function (j, code) {
+    if (!j || j.status !== 1 || !j.product || typeof j.product !== 'object') return null;
+    const p = j.product, n = p.nutriments || {};
+    const tekst = v => (typeof v === 'string' ? v : '').trim();
+    const eenheid = tekst(n.carbohydrates_unit).toLowerCase();
+    const o = {
+      gevonden: true,
+      naam: tekst(p.product_name_nl) || tekst(p.product_name),
+      merk: tekst(p.brands).split(',')[0].trim(),
+      // Alleen een waarde in gram per 100 g/ml overnemen; geen eenheid opgegeven betekent bij OFF gram
+      koolhydraten_per_100g: (eenheid === '' || eenheid === 'g') ? (n.carbohydrates_100g ?? null) : null,
+      eenheden: [],
+      opmerking: '',
+      bronnen: [{ titel: 'Open Food Facts', url: 'https://world.openfoodfacts.org/product/' + encodeURIComponent(code) }]
+    };
+    const portie = tekst(p.serving_size), pGr = KH.getalUit(p.serving_quantity);
+    if (pGr > 0 && pGr <= 2000 && !/\b(ml|cl|l)\b/i.test(portie)) o.eenheden.push({ naam: 'portie', gram: pGr });
+    if (/\d\s*(ml|cl|l)\b/i.test(tekst(p.quantity))) o.opmerking = 'Dit lijkt een drank. Open Food Facts geeft dan meestal de waarde per 100 ml.';
+    return o;
+  };
+
   // ---------- bordfoto ----------
   // Antwoord van Claude over een bord omzetten. Claude geeft alleen onderdelen en gewicht, geen koolhydraten.
   KH.ZEKERHEID = ['laag', 'middel', 'hoog'];

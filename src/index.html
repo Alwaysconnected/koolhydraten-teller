@@ -733,7 +733,7 @@ function leesForm() {
 }
 function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
 
-const BRONTEKST = {etiket: 'Deze waarden zijn door Claude van een foto van het etiket gelezen.', online: 'Deze waarden zijn door Claude online opgezocht.', NEVO: 'Koolhydraten overgenomen uit NEVO-online (RIVM).', scan: 'De streepjescode is gescand.'};
+const BRONTEKST = {off: 'Deze waarden komen uit Open Food Facts, een open database die door gebruikers wordt bijgehouden.', etiket: 'Deze waarden zijn door Claude van een foto van het etiket gelezen.', online: 'Deze waarden zijn door Claude online opgezocht.', NEVO: 'Koolhydraten overgenomen uit NEVO-online (RIVM).', scan: 'De streepjescode is gescand.'};
 $('f-form').addEventListener('submit', ev => {
   ev.preventDefault();
   const p = leesForm(), f = KH.valideer(p);
@@ -897,7 +897,41 @@ async function leesEtiket(file, stil) {
 $('ai-foto').addEventListener('change', ev => {
   const file = ev.target.files[0]; ev.target.value = ''; if (file) leesEtiket(file, false);
 });
+// Open Food Facts: product opzoeken op streepjescode (alleen in de Android-app; de webversie mag geen andere sites benaderen)
+const OFF_VELDEN = 'code,product_name,product_name_nl,brands,quantity,serving_size,serving_quantity,nutriments';
+async function offHaal(code) {
+  const url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + OFF_VELDEN;
+  const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (http) {
+    // Via Android zelf, zodat de app zich netjes kan voorstellen (Open Food Facts vraagt om een eigen User-Agent)
+    const r = await http.request({url, method: 'GET', headers: {'User-Agent': 'KoolhydratenTeller/1.1 (Android; prive gebruik)', 'Accept': 'application/json'}, connectTimeout: 10000, readTimeout: 10000});
+    if (r.status === 404) return {status: 0};
+    if (r.status !== 200) throw new Error('status ' + r.status);
+    return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  }
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(url, {signal: ctrl.signal, headers: {'Accept': 'application/json'}});
+    if (r.status === 404) return {status: 0};
+    if (!r.ok) throw new Error('status ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function zoekOFF() {
+  const ean = $('f-ean').value.replace(/\D/g, '');
+  $('ai-blok').hidden = false;
+  if (!ean) { aiBericht('Vul eerst de streepjescode in of scan hem.', true); return; }
+  aiKnoppen(true); aiBericht('Opzoeken in Open Food Facts…'); $('f-bronnen').innerHTML = '';
+  try {
+    const o = KH.vanOFF(await offHaal(ean), ean);
+    if (!o) { aiBericht('Dit product staat niet in Open Food Facts. Vul de waarden in vanaf het etiket.', true); return; }
+    if (!verwerkAI(o, 'off')) aiBericht('Open Food Facts kent dit product, maar zonder bruikbare koolhydraten. Vul ze in vanaf het etiket.', true);
+  } catch (e) {
+    aiBericht('Opzoeken lukte niet. Heb je internet? (' + (e && e.message ? e.message : 'onbekende fout') + ')', true);
+  } finally { aiKnoppen(false); }
+}
 async function zoekOnline() {
+  if (isApp) return zoekOFF();
   if (!sample || !limieten.webSearch) { aiBericht('Online opzoeken werkt hier niet. Vul de waarden in vanaf het etiket.', true); $('ai-blok').hidden = false; return; }
   const ean = $('f-ean').value.replace(/\D/g, ''), naam = $('f-naam').value.trim(), merk = $('f-merk').value.trim();
   if (!ean && !naam) { aiBericht('Vul eerst een naam of streepjescode in.', true); return; }
@@ -914,6 +948,7 @@ $('ai-online').addEventListener('click', zoekOnline);
 // Na een scan van een onbekend product meteen online zoeken
 async function naScan(file) {
   scrollTo(0, 0);
+  if (isApp) { zoekOFF(); return; }
   // Eerst het etiket op dezelfde foto lezen, dan pas online zoeken
   if (file && await leesEtiket(file, true)) return;
   if (sample && limieten.webSearch) zoekOnline();
@@ -974,6 +1009,11 @@ async function laadNevo() {
   } catch (e) {}
 }
 async function startAI() {
+  if (isApp) {
+    $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').textContent = 'Zoek in Open Food Facts';
+    $('ai-blok').querySelector('p').textContent = 'Heb je de streepjescode? Dan zoekt de app het product op in Open Food Facts (internet nodig). Je controleert de waarden daarna zelf.';
+    return;
+  }
   const use = window.claude?.use; if (!use) return;
   sample = await use('sample').catch(() => null); if (!sample) return;
   let l = {}; try { l = await sample.limits() || {}; } catch (e) {}
