@@ -97,3 +97,11 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - **Rauw of bereid**: waarschuwing bij rauwe/droge zetmeelproducten, met een knop om de bereide variant te zoeken.
 - **Per moment**: gemiddelde koolhydraten per ontbijt, lunch, avondeten enz. over week of maand.
 - **Eigen logo** als app-icoon (bron: `assets/logo-bron.png`, opnieuw maken met `python3 scripts/maak-icoon.py`).
+
+## Nieuw in 1.12 en 1.13
+
+- Dranken worden per 100 ml bijgehouden (etiket, Open Food Facts en formulier); het controlescherm toont dan ml.
+- Back-up terugzetten controleert elke maaltijdregel; een maaltijd die niet klopt wordt overgeslagen en geteld.
+- Vingerafdrukscherm zonder dubbele tekst.
+- **Geen automatische Android-back-up** (`allowBackup="false"`, `res/xml/geen_backup.xml`): gegevens blijven op de telefoon en gaan niet ongemerkt naar het Google-account. Back-up maak je zelf via Instellingen > Back-up in de app.
+
