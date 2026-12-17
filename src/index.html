@@ -118,7 +118,7 @@ form .hint{font-weight:400}
 #ai-bericht.fout{color:var(--err)}
 #f-bronnen{margin:6px 0 0;padding-left:18px;font-size:13px}
 #f-fout,#c-fout{color:var(--err);font-weight:600;margin:12px 2px 0;font-size:14px}
-#f-fout:empty,#c-fout:empty{display:none}
+#f-fout:empty,#c-fout:empty,#bk-fout:empty{display:none}
 #f-eplus{margin-top:8px;background:none;color:var(--acc);padding-left:2px}
 #controle{background:var(--card);border-radius:18px;box-shadow:var(--sch);padding:16px;border-top:4px solid var(--navy)}
 #controle h3{margin:0 0 2px;font-size:20px}
@@ -262,6 +262,26 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
   <h2>Mijn gerechten</h2>
   <ul class="lijst" id="g-lijst"></ul>
   <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar als gerecht.</p>
+  <div id="bk-sectie">
+    <h2>Back-up</h2>
+    <div class="kaart">
+      <p class="leeg" style="margin:0 0 12px" id="bk-laatst"></p>
+      <div class="knoppen">
+        <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
+        <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" aria-label="Back-upbestand kiezen"></label>
+      </div>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand weer, ook uit Drive.</p>
+      <p id="bk-fout" style="color:var(--err);font-weight:600;font-size:14px;margin:10px 0 0"></p>
+      <div id="bk-controle" hidden>
+        <div class="melding-blok" id="bk-samenvatting"></div>
+        <p style="font-size:14px;margin:0 0 4px" id="bk-nu"></p>
+        <div class="acties" style="margin-top:10px">
+          <button type="button" class="hoofd" id="bk-vervang">Vervangen door back-up</button>
+          <button type="button" id="bk-annuleer">Annuleren</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
   <p class="status" id="nevo-status" hidden></p>
 </section>
@@ -1038,6 +1058,68 @@ async function naScan(file) {
   else melding('Code ingevuld. Vul de rest in vanaf het etiket.');
 }
 
+// ---------- back-up ----------
+const LS_BK = 'kh-laatste-backup';
+function bkTekenLaatst() {
+  const t = lsGet(LS_BK, '');
+  $('bk-laatst').textContent = t ? 'Laatste back-up: ' + tijdLabel(t) + '.' : 'Nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
+}
+function verzamel() {
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g}))};
+}
+$('bk-maak').addEventListener('click', async () => {
+  const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
+  const naam = 'koolhydraten-teller-backup-' + KH.datum(nu) + '.json';
+  $('bk-fout').textContent = '';
+  try {
+    if (isApp) {
+      const C = window.Capacitor;
+      const FS = (C.Plugins && C.Plugins.Filesystem) || C.registerPlugin('Filesystem');
+      const SH = (C.Plugins && C.Plugins.Share) || C.registerPlugin('Share');
+      await FS.writeFile({path: naam, data: json, directory: 'CACHE', encoding: 'utf8'});
+      const {uri} = await FS.getUri({path: naam, directory: 'CACHE'});
+      await SH.share({title: 'Back-up Koolhydraten teller', files: [uri], dialogTitle: 'Waar wil je de back-up bewaren?'});
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'})); a.download = naam; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+  } catch (e) {
+    const t = String((e && e.message) || e);
+    if (/cancel/i.test(t)) { melding('Back-up niet bewaard'); return; }
+    $('bk-fout').textContent = 'Back-up maken lukte niet (' + t + ').'; return;
+  }
+  lsSet(LS_BK, KH.lokaalVeld(nu)); bkTekenLaatst();
+  logboek('Back-up gemaakt', naam, [producten.length + ' producten', maaltijden.length + ' maaltijden', gerechten.length + ' gerechten']);
+  melding('Back-up gemaakt');
+});
+let bkData = null;
+$('bk-bestand').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  $('bk-fout').textContent = ''; $('bk-controle').hidden = true; bkData = null;
+  let tekst = '';
+  try { tekst = await f.text(); } catch (e) { $('bk-fout').textContent = 'Het bestand kon niet worden gelezen.'; return; }
+  const r = KH.leesBackup(tekst);
+  if (!r.ok) { $('bk-fout').textContent = r.fout; return; }
+  bkData = r; const d = r.data;
+  $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten.` +
+    (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '');
+  $('bk-nu').textContent = `Nu op deze telefoon: ${producten.length} producten en ${maaltijden.length} maaltijden. Die worden vervangen door de back-up.`;
+  $('bk-controle').hidden = false;
+});
+$('bk-vervang').addEventListener('click', () => {
+  if (!bkData || !tweeTik($('bk-vervang'))) return;
+  // Eerst een veiligheidskopie van wat er nu staat, voor het geval dat
+  lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
+  const d = bkData.data;
+  lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
+  bkData = null; $('bk-controle').hidden = true;
+  lokaal();
+  logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
+  melding('Back-up teruggezet');
+});
+$('bk-annuleer').addEventListener('click', () => { bkData = null; $('bk-controle').hidden = true; });
+
 // ---------- laden ----------
 function status(t) { $('opslag').textContent = t; }
 const isApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1056,6 +1138,7 @@ async function startOpslag() {
   const [d, u] = await Promise.all([use('db').catch(() => null), use('user').catch(() => null)]);
   const id = u ? await u.id().catch(() => null) : null;
   if (!d || !id) { lokaal(); return; }
+  $('bk-sectie').hidden = true; // opslag in het Claude-account; back-up hoort bij de telefoon-app
   const basisPad = 'data/users/' + id;
   refs.p = d.collection(basisPad);
   const lijsten = d.doc(basisPad + '/lists');
@@ -1108,7 +1191,7 @@ async function startAI() {
 // Daarom krijgt elke fotoknop een tweede knop "Galerij" die de foto doorgeeft aan dezelfde verwerking.
 function cameraEnGalerij() {
   if (!isApp) return;
-  document.querySelectorAll('label.scanlab > input[type=file]').forEach(orig => {
+  document.querySelectorAll('label.scanlab > input[type=file][accept^="image"]').forEach(orig => {
     orig.setAttribute('capture', 'environment');
     const lab = document.createElement('label');
     lab.className = 'scanlab'; lab.textContent = 'Galerij';
@@ -1125,7 +1208,7 @@ function cameraEnGalerij() {
 }
 
 function start(d) {
-  cameraEnGalerij();
+  cameraEnGalerij(); bkTekenLaatst();
   route(); vulForm(null); tekenMaaltijd();
   if (d && d.form) {
     const f = d.form; bewerkId = d.bewerkId || null; bron = d.bron || 'handmatig';

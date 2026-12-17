@@ -240,6 +240,52 @@
     return o;
   };
 
+  // ---------- back-up ----------
+  // Formaat van het back-upbestand. Verhoog FORMAAT als de opbouw verandert.
+  KH.BACKUP_FORMAAT = 1;
+  KH.maakBackup = function (d, nu, versie) {
+    return {
+      app: 'koolhydraten-teller', formaat: KH.BACKUP_FORMAAT, versie: versie || '', gemaakt: KH.lokaalVeld(nu),
+      producten: d.producten || [], maaltijden: d.maaltijden || [], logboek: d.logboek || {},
+      favorieten: d.favorieten || [], gerechten: d.gerechten || []
+    };
+  };
+  // Back-uptekst controleren. Geeft {ok:false, fout} of {ok:true, data, overgeslagen}.
+  // Onbruikbare regels worden overgeslagen en geteld, nooit stilletjes "gerepareerd".
+  KH.leesBackup = function (tekst) {
+    let o;
+    try { o = JSON.parse(tekst); } catch (e) { return { ok: false, fout: 'Dit is geen leesbaar back-upbestand.' }; }
+    if (!o || typeof o !== 'object' || o.app !== 'koolhydraten-teller') return { ok: false, fout: 'Dit bestand is geen back-up van de Koolhydraten teller.' };
+    if (o.formaat !== KH.BACKUP_FORMAAT) return { ok: false, fout: 'Deze back-up heeft een onbekend formaat (' + o.formaat + '). Werk de app eerst bij.' };
+    const lijst = x => Array.isArray(x) ? x : [];
+    let overgeslagen = 0;
+    const producten = lijst(o.producten).filter(p => {
+      const goed = p && typeof p === 'object' && typeof p.id === 'string' && p.id && KH.valideer({ ...p, kh100: Number(p.kh100) }).length === 0;
+      if (!goed) overgeslagen++;
+      return goed;
+    });
+    const maaltijden = lijst(o.maaltijden).filter(m => {
+      const goed = m && typeof m === 'object' && typeof m.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.datum) && Array.isArray(m.items) && isFinite(m.totaal);
+      if (!goed) overgeslagen++;
+      return goed;
+    });
+    const gerechten = lijst(o.gerechten).filter(g => {
+      const goed = g && typeof g === 'object' && typeof g.id === 'string' && typeof g.naam === 'string' && Array.isArray(g.items);
+      if (!goed) overgeslagen++;
+      return goed;
+    });
+    const logboek = {};
+    if (o.logboek && typeof o.logboek === 'object' && !Array.isArray(o.logboek)) {
+      Object.keys(o.logboek).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o.logboek[k])) logboek[k] = o.logboek[k]; });
+    }
+    const favorieten = lijst(o.favorieten).filter(x => typeof x === 'string');
+    return {
+      ok: true, overgeslagen,
+      data: { producten, maaltijden, gerechten, logboek, favorieten },
+      gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : ''
+    };
+  };
+
   // ---------- bordfoto ----------
   // Antwoord van Claude over een bord omzetten. Claude geeft alleen onderdelen en gewicht, geen koolhydraten.
   KH.ZEKERHEID = ['laag', 'middel', 'hoog'];

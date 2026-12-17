@@ -16,6 +16,7 @@ Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de O
 - **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
 - **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
 - **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
+- **Back-up:** onder Producten. *Back-up maken* opent het deelmenu van Android, zodat je het bestand bewaart waar je wilt (bijvoorbeeld Google Drive). *Terugzetten* leest zo'n bestand weer in, ook uit Drive. De app laat eerst zien wat erin zit en vervangt pas na bevestiging; de gegevens van dat moment worden eerst als veiligheidskopie op de telefoon bewaard.
 
 De app werkt **zonder internet**, behalve het opzoeken in Open Food Facts. Alle gegevens staan op de telefoon.
 
@@ -30,7 +31,7 @@ De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functi
 3. Pak de zip uit op je telefoon en open `app-debug.apk`.
 4. Sta toe dat je browser of bestandsbeheerder apps mag installeren ("onbekende bronnen").
 
-Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sleutel (geheimen `KS_BASE64` en `KS_PASS` in de repository), zodat een update over de vorige versie heen gaat. Bewaar het sleutelbestand en het wachtwoord ook zelf, bijvoorbeeld in je wachtwoordmanager: zonder die sleutel kan een nieuwe versie niet meer over de oude heen. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg.**
+Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sleutel (geheimen `KS_BASE64` en `KS_PASS` in de repository), zodat een update over de vorige versie heen gaat. Bewaar het sleutelbestand en het wachtwoord ook zelf, bijvoorbeeld in je wachtwoordmanager: zonder die sleutel kan een nieuwe versie niet meer over de oude heen. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg**, tenzij je een back-up hebt gemaakt.
 
 ## Zo is het opgebouwd
 
@@ -38,7 +39,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 131 controles op de rekenregels met nepdata (`npm test`) |
+| `test/kh-core.test.js` | 140 controles op de rekenregels met nepdata (`npm test`) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-www.js` | Zet de app-bestanden klaar in `www/` (samen met de scanner ZXing) |
@@ -82,7 +83,6 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 ## Nog te doen (ideeën)
 
-- Back-up maken en terugzetten, zodat gegevens niet verloren gaan bij een nieuwe telefoon.
 - Live scannen (camera richten zonder foto te maken).
 - Eenheden zoals snee en stuk uit Portie-online van het RIVM.
 - Eigen app-icoon.

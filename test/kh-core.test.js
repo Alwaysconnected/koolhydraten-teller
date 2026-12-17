@@ -226,4 +226,26 @@ is('off drank geen portie in gram', offCola.eenheden.length, 0);
 is('off kh als tekst', KH.vanAI(offCola).kh100, 10.6);
 
 console.log(ok + ' goed, ' + fout + ' fout (met Open Food Facts)');
+
+// back-up
+const bdata = {
+  producten: [{ ...brood }, { ...appel }],
+  maaltijden: [{ id: 'm1', tijd: '2026-12-17T08:05', datum: '2026-12-17', moment: 'Ontbijt', items: [{ naam: 'Testbrood', kh: 28 }], totaal: 28 }],
+  logboek: { '2026-12-17': [{ tijd: '2026-12-17T08:05', soort: 'Maaltijd opgeslagen', naam: 'x' }] },
+  favorieten: ['p1'], gerechten: [{ id: 'g1', naam: 'Ontbijt', items: [] }]
+};
+const bk = KH.maakBackup(bdata, new Date(2026, 11, 17, 21, 20), '1.7');
+is('backup kop', [bk.app, bk.formaat, bk.versie, bk.gemaakt], ['koolhydraten-teller', 1, '1.7', '2026-12-17T21:20']);
+const terug = KH.leesBackup(JSON.stringify(bk));
+is('backup terug ok', terug.ok, true);
+is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'] });
+is('backup niets overgeslagen', terug.overgeslagen, 0);
+is('backup geen json', KH.leesBackup('hallo').ok, false);
+is('backup ander bestand', KH.leesBackup('{"a":1}').fout, 'Dit bestand is geen back-up van de Koolhydraten teller.');
+is('backup onbekend formaat', KH.leesBackup(JSON.stringify({ ...bk, formaat: 9 })).ok, false);
+const kapot = KH.leesBackup(JSON.stringify({ ...bk, producten: [brood, { id: 'x', naam: 'Fout', kh100: 500 }, { naam: 'zonder id', kh100: 5 }], maaltijden: [{ id: 'm', datum: 'gisteren', items: [], totaal: 1 }] }));
+is('backup kapotte regels overgeslagen', [kapot.data.producten.length, kapot.data.maaltijden.length, kapot.overgeslagen], [1, 0, 3]);
+is('backup logboek rare sleutel weg', Object.keys(KH.leesBackup(JSON.stringify({ ...bk, logboek: { 'x': [], '2026-12-01': [] } })).data.logboek), ['2026-12-01']);
+
+console.log(ok + ' goed, ' + fout + ' fout (met back-up)');
 process.exit(fout ? 1 : 0);
