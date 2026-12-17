@@ -96,7 +96,7 @@
     const r = {
       naam: typeof o.naam === 'string' ? o.naam.trim().slice(0, 80) : '',
       merk: typeof o.merk === 'string' ? o.merk.trim().slice(0, 60) : '',
-      kh100: NaN, eenheden: [], berekend: false,
+      kh100: NaN, eenheden: [], berekend: false, basis: o.basis === 'ml' ? 'ml' : 'g',
       opmerking: typeof o.opmerking === 'string' ? o.opmerking.trim().slice(0, 300) : ''
     };
     // Alleen per portie bekend? Dan zelf per 100 g uitrekenen (niet door Claude laten rekenen)
@@ -190,13 +190,16 @@
   // Wat is er veranderd aan een product? Voor het logboek.
   KH.verschil = function (oud, nieuw) {
     const r = [];
-    const velden = [['naam', 'Naam'], ['merk', 'Merk'], ['ean', 'Streepjescode'], ['kh100', 'Koolhydraten per 100 g']];
+    const b = x => x && x.basis === 'ml' ? 'ml' : 'g';
+    const velden = [['naam', 'Naam'], ['merk', 'Merk'], ['ean', 'Streepjescode'], ['kh100', 'Koolhydraten per 100 ' + b(nieuw)]];
     if (!oud) {
       velden.forEach(([k, l]) => { if (nieuw[k] !== '' && nieuw[k] !== undefined) r.push(l + ': ' + tekst(nieuw[k])); });
+      if (b(nieuw) === 'ml') r.push('Basis: per 100 ml');
       if ((nieuw.eenheden || []).length) r.push('Eenheden: ' + ehTekst(nieuw.eenheden));
       return r;
     }
     velden.forEach(([k, l]) => { if (tekst(oud[k]) !== tekst(nieuw[k])) r.push(l + ': ' + tekst(oud[k]) + ' → ' + tekst(nieuw[k])); });
+    if (b(oud) !== b(nieuw)) r.push('Basis: per 100 ' + b(oud) + ' → per 100 ' + b(nieuw));
     if (ehTekst(oud.eenheden) !== ehTekst(nieuw.eenheden)) r.push('Eenheden: ' + ehTekst(oud.eenheden) + ' → ' + ehTekst(nieuw.eenheden));
     return r;
   };
@@ -204,10 +207,10 @@
   // Waarschuwingen op het controlescherm: niet blokkeren, wel laten nadenken
   KH.waarschuwingen = function (p) {
     const w = [];
-    if (p.kh100 >= 90) w.push('Meer dan 90 g koolhydraten per 100 g is zeldzaam (bijvoorbeeld suiker of snoep). Klopt dit?');
+    if (p.kh100 >= 90) w.push('Meer dan 90 g koolhydraten per 100 ' + (p.basis === 'ml' ? 'ml' : 'g') + ' is zeldzaam (bijvoorbeeld suiker of snoep). Klopt dit?');
     if (p.kh100 === 0) w.push('0 g koolhydraten. Klopt dit, of is het veld vergeten?');
     (p.eenheden || []).forEach(e => {
-      if (e.gram > 500) w.push('1 ' + e.naam + ' weegt meer dan 500 g. Klopt dit?');
+      if (e.gram > 500) w.push('1 ' + e.naam + (p.basis === 'ml' ? ' is meer dan 500 ml.' : ' weegt meer dan 500 g.') + ' Klopt dit?');
     });
     return w;
   };
@@ -252,9 +255,26 @@
       bronnen: [{ titel: 'Open Food Facts', url: 'https://world.openfoodfacts.org/product/' + encodeURIComponent(code) }]
     };
     const portie = tekst(p.serving_size), pGr = KH.getalUit(p.serving_quantity);
-    if (pGr > 0 && pGr <= 2000 && !/\b(ml|cl|l)\b/i.test(portie)) o.eenheden.push({ naam: 'portie', gram: pGr });
-    if (/\d\s*(ml|cl|l)\b/i.test(tekst(p.quantity))) o.opmerking = 'Dit lijkt een drank. Open Food Facts geeft dan meestal de waarde per 100 ml.';
+    const hoeveel = tekst(p.quantity);
+    const drank = hoeveel ? /\d\s*(ml|cl|l)\b/i.test(hoeveel) : /\d\s*(ml|cl)\b/i.test(portie);
+    const portieMl = /\b(ml|cl|l)\b/i.test(portie);
+    // Portie alleen overnemen als de eenheid past bij de basis (gram bij vast, ml bij drank)
+    if (pGr > 0 && pGr <= 2000 && portieMl === drank && !/\b(cl|l)\b/i.test(portie)) o.eenheden.push({ naam: 'portie', gram: pGr });
+    if (drank) { o.basis = 'ml'; o.opmerking = 'Dit is een drank. Open Food Facts geeft dan de waarde per 100 ml; het product wordt in ml bijgehouden.'; }
     return o;
+  };
+
+  // Een opgeslagen maaltijd: elke regel heeft een naam en geldige getallen, en het totaal is de som van de regels
+  KH.maaltijdKlopt = function (m) {
+    if (!m || !Array.isArray(m.items) || !(typeof m.totaal === 'number' && isFinite(m.totaal) && m.totaal >= 0)) return false;
+    if (typeof m.tijd !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(m.tijd) || m.tijd.slice(0, 10) !== m.datum) return false;
+    const getal = v => typeof v === 'number' && isFinite(v) && v >= 0;
+    const regelsOk = m.items.every(i => i && typeof i === 'object' && typeof i.naam === 'string' && i.naam.trim() &&
+      getal(i.kh) && i.kh <= 2000 && getal(i.gram) && i.gram <= 20000 && getal(i.aantal) && typeof i.eenheid === 'string' && i.eenheid &&
+      (i.kh100 === undefined || (getal(i.kh100) && i.kh100 <= 100)));
+    if (!regelsOk) return false;
+    const som = m.items.reduce((t, i) => t + i.kh, 0);
+    return Math.abs(som - m.totaal) <= 0.1 * Math.max(1, m.items.length);
   };
 
   // ---------- back-up ----------
@@ -287,7 +307,7 @@
       return goed;
     });
     const maaltijden = lijst(o.maaltijden).filter(m => {
-      const goed = m && typeof m === 'object' && typeof m.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.datum) && Array.isArray(m.items) && isFinite(m.totaal);
+      const goed = m && typeof m === 'object' && typeof m.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.datum) && Array.isArray(m.items) && isFinite(m.totaal) && KH.maaltijdKlopt(m);
       if (!goed) overgeslagen++;
       return goed;
     });
@@ -394,6 +414,7 @@
     let h100 = null, hPort = null, ml = false;
     R.forEach(r => {
       if (/100\s*(g|gr|gram|ml)\b/.test(r.n) && !h100) { h100 = r; ml = /100\s*ml/.test(r.n); }
+      if (/per\s+100\s*ml\b/.test(r.n)) ml = true;
       const pm = /(?:per\s+)?([a-z]+)?\s*\(\s*(\d{1,4}(?:[.,]\d)?)\s*(g|ml)\s*\)/.exec(r.n) || /per\s+([a-z]+)\s+(\d{1,4}(?:[.,]\d)?)\s*(g|ml)\b/.exec(r.n);
       if (pm && KH.getal(pm[2]) !== 100 && !hPort) {
         const woord = pm[1] && !/^(per|van|een|1)$/.test(pm[1]) ? pm[1] : 'portie';
@@ -430,7 +451,7 @@
     }
     const o = { gevonden: true, koolhydraten_per_100g: isFinite(v100) ? v100 : null, koolhydraten_per_portie: null, portie_gram: null, portie_naam: '', opmerking: '' };
     if (isFinite(vPort) && hPort) { o.koolhydraten_per_portie = vPort; o.portie_gram = hPort.gram; o.portie_naam = hPort.naam; }
-    if (ml) o.opmerking = 'Op het etiket staat per 100 ml.';
+    if (ml) { o.basis = 'ml'; o.opmerking = 'Op het etiket staat per 100 ml. Het product wordt in ml bijgehouden.'; }
     if (isFinite(v100) && isFinite(vPort) && hPort) {
       const verwacht = v100 * hPort.gram / 100;
       if (Math.abs(verwacht - vPort) > Math.max(1.5, verwacht * 0.12)) o.opmerking = (o.opmerking + ' Per 100 g en per portie passen niet goed bij elkaar; controleer extra goed.').trim();

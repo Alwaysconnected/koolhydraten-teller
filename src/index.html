@@ -322,8 +322,11 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
     </div>
     <div class="melding-blok" id="f-bestaat" hidden><b>Dit product staat al in je lijst:</b> <span id="f-bestaat-naam"></span>
       <div class="knoppen" style="margin-top:8px"><button type="button" class="hoofd" id="f-bestaat-maaltijd">Toevoegen aan maaltijd</button><button type="button" id="f-bestaat-wijzig">Wijzigen</button></div></div>
-    <label for="f-kh">Koolhydraten per 100 g <span class="hint">(niet "waarvan suikers")</span></label>
-    <input id="f-kh" inputmode="decimal" autocomplete="off" placeholder="bv. 41,5">
+    <label for="f-kh">Koolhydraten <span class="hint">(niet "waarvan suikers")</span></label>
+    <div class="rij">
+      <input id="f-kh" inputmode="decimal" autocomplete="off" placeholder="bv. 41,5">
+      <select id="f-basis" aria-label="Per 100 gram of per 100 milliliter" style="flex:0 0 auto;width:auto"><option value="g">g per 100 g</option><option value="ml">g per 100 ml</option></select>
+    </div>
     <label>Eenheden <span class="hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
     <div id="f-eenheden"></div>
     <button type="button" id="f-eplus">+ Eenheid toevoegen</button>
@@ -700,7 +703,7 @@ $('s-ok').addEventListener('click', () => {
 });
 $('s-overnemen').addEventListener('click', () => {
   const p = gekozen; sluitSheet();
-  vulForm(null); $('f-naam').value = p.naam; $('f-kh').value = String(p.kh100).replace('.', ',');
+  vulForm(null); $('f-naam').value = p.naam; $('f-kh').value = String(p.kh100).replace('.', ','); $('f-basis').value = basis(p);
   bron = 'NEVO'; vanMaaltijd = true; eenheidRij(); location.hash = '#nieuw';
   melding('Vul een eenheid in, bijvoorbeeld 1 stuk = … gram');
 });
@@ -843,7 +846,7 @@ $('m-scan').addEventListener('change', e => scan(e.target, codeMaaltijd));
 function zoekBestaand(code) { return code ? producten.find(x => KH.zelfdeEan(x.ean, code) && x.id !== bewerkId) || null : null; }
 function toonBestaat(p) {
   bestaand = p; $('f-bestaat').hidden = !p;
-  if (p) { $('f-bestaat-naam').textContent = p.naam + (p.merk ? ' (' + p.merk + ')' : '') + ', ' + fmt(p.kh100) + ' g per 100 g'; $('f-bestaat').scrollIntoView({block: 'center'}); }
+  if (p) { $('f-bestaat-naam').textContent = p.naam + (p.merk ? ' (' + p.merk + ')' : '') + ', ' + fmt(p.kh100) + ' g per 100 ' + basis(p); $('f-bestaat').scrollIntoView({block: 'center'}); }
 }
 $('f-bestaat-maaltijd').addEventListener('click', () => { const p = bestaand; if (!p) return; vulForm(null); location.hash = '#maaltijd'; kies(p); });
 $('f-bestaat-wijzig').addEventListener('click', () => { const p = bestaand; if (!p) return; vulForm(p); scrollTo(0, 0); });
@@ -890,7 +893,7 @@ async function liveScanKlaarzetten() {
 function tekenProducten() {
   const lijst = KH.zoek(producten, $('p-zoek').value);
   $('p-leeg').hidden = producten.length > 0;
-  $('p-lijst').innerHTML = lijst.map(p => `<li><div><b>${esc(p.naam)}</b><small>${[p.merk, (p.eenheden || []).map(e => e.naam + ' ' + fmt(e.gram) + ' g').join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div><span class="kh">${esc(fmt(p.kh100))}<small>per 100 g</small></span><button type="button" data-bewerk="${esc(p.id)}">Wijzig</button></li>`).join('');
+  $('p-lijst').innerHTML = lijst.map(p => `<li><div><b>${esc(p.naam)}</b><small>${[p.merk, (p.eenheden || []).map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div><span class="kh">${esc(fmt(p.kh100))}<small>per 100 ${basis(p)}</small></span><button type="button" data-bewerk="${esc(p.id)}">Wijzig</button></li>`).join('');
 }
 $('p-zoek').addEventListener('input', tekenProducten);
 $('p-lijst').addEventListener('click', e => {
@@ -920,6 +923,7 @@ function vulForm(p) {
   $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   $('f-naam').value = p?.naam || ''; $('f-merk').value = p?.merk || ''; $('f-ean').value = p?.ean || '';
   $('f-kh').value = isFinite(p?.kh100) ? String(p.kh100).replace('.', ',') : '';
+  $('f-basis').value = p?.basis === 'ml' ? 'ml' : 'g';
   $('f-eenheden').innerHTML = ''; (p?.eenheden || []).forEach(e => eenheidRij(e));
   let extraGevuld = false;
   for (const [k, veld] of KH.EXTRA) { const v = p?.[veld]; $('f-' + k).value = isFinite(v) && v !== null && v !== '' ? String(v).replace('.', ',') : ''; if ($('f-' + k).value) extraGevuld = true; }
@@ -932,12 +936,12 @@ function vulForm(p) {
 function leesForm() {
   return {
     naam: $('f-naam').value.trim(), merk: $('f-merk').value.trim(),
-    ean: $('f-ean').value.replace(/\D/g, ''), kh100: KH.getal($('f-kh').value),
+    ean: $('f-ean').value.replace(/\D/g, ''), kh100: KH.getal($('f-kh').value), basis: $('f-basis').value === 'ml' ? 'ml' : 'g',
     eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value.trim(), gram: KH.getal(r.querySelector('.e-gram').value)})).filter(e => e.naam || isFinite(e.gram)),
     ...Object.fromEntries(KH.EXTRA.filter(([k]) => $('f-' + k).value.trim()).map(([k, veld]) => [veld, KH.getal($('f-' + k).value)]))
   };
 }
-function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
+function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, basis: $('f-basis').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
 
 const BRONTEKST = {off: 'Deze waarden komen uit Open Food Facts, een open database die door gebruikers wordt bijgehouden.', etiket: 'Deze waarden zijn door Claude van een foto van het etiket gelezen.', etiketApp: 'Deze waarden zijn op je telefoon van de foto van het etiket gelezen. Tekstherkenning kan zich vergissen.', online: 'Deze waarden zijn door Claude online opgezocht.', NEVO: 'Koolhydraten overgenomen uit NEVO-online (RIVM).', scan: 'De streepjescode is gescand.'};
 $('f-form').addEventListener('submit', ev => {
@@ -951,19 +955,19 @@ $('f-form').addEventListener('submit', ev => {
   KH.EXTRA.forEach(([, veld]) => { if (veld in p) p[veld] = KH.rond(p[veld]); });
   controleDoc = p;
   // Controlescherm vullen
-  const rij = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
+  const rij = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`, b = p.basis === 'ml' ? 'ml' : 'g';
   $('c-lijst').innerHTML =
     rij('Naam', esc(p.naam)) +
     (p.merk ? rij('Merk', esc(p.merk)) : '') +
     (p.ean ? rij('Streepjescode', esc(p.ean)) : '') +
-    rij('Koolhydraten', `<span id="c-kh">${esc(fmt(p.kh100))} g</span> per 100 g`) +
-    p.eenheden.map(e => rij('1 ' + e.naam, esc(fmt(e.gram)) + ' g = <b>' + esc(fmt(KH.kh(p, 1, e.naam))) + ' g koolhydraten</b>')).join('') +
-    KH.EXTRA.filter(([, veld]) => veld in p).map(([k, veld]) => rij(k === 'kcal' ? 'Energie' : k === 'vezel' ? 'Vezels' : k[0].toUpperCase() + k.slice(1), esc(fmt(p[veld])) + (k === 'kcal' ? ' kcal' : ' g') + ' per 100 g')).join('');
+    rij('Koolhydraten', `<span id="c-kh">${esc(fmt(p.kh100))} g</span> per 100 ${b}` + (b === 'ml' ? ' <span class="tag">drank, in ml</span>' : '')) +
+    p.eenheden.map(e => rij('1 ' + e.naam, esc(fmt(e.gram)) + ' ' + b + ' = <b>' + esc(fmt(KH.kh(p, 1, e.naam))) + ' g koolhydraten</b>')).join('') +
+    KH.EXTRA.filter(([, veld]) => veld in p).map(([k, veld]) => rij(k === 'kcal' ? 'Energie' : k === 'vezel' ? 'Vezels' : k[0].toUpperCase() + k.slice(1), esc(fmt(p[veld])) + (k === 'kcal' ? ' kcal' : ' g') + ' per 100 ' + b)).join('');
   const bronTekst = BRONTEKST[bron === 'etiket' && isApp ? 'etiketApp' : bron];
   $('c-bron').innerHTML = (bronTekst ? `<div class="melding-blok">${esc(bronTekst)} Kijk extra goed of het klopt met de verpakking.</div>` : '') +
-    (berekend ? '<div class="melding-blok">Op de foto stond alleen de waarde per portie. De app heeft de koolhydraten per 100 g daaruit uitgerekend. Staat er op de verpakking een kolom per 100 g, vul dan dat getal in.</div>' : '');
+    (berekend ? '<div class="melding-blok">Op de foto stond alleen de waarde per portie. De app heeft de koolhydraten per 100 ' + b + ' daaruit uitgerekend. Staat er op de verpakking een kolom per 100 ' + b + ', vul dan dat getal in.</div>' : '');
   const zelfdeNaam = producten.find(x => x.id !== bewerkId && KH.norm(x.naam) === KH.norm(p.naam) && KH.norm(x.merk) === KH.norm(p.merk));
-  $('c-waarsch').innerHTML = KH.waarschuwingen(p).concat(zelfdeNaam ? ['Je hebt al een product met deze naam' + (p.merk ? ' en dit merk' : '') + ' (' + fmt(zelfdeNaam.kh100) + ' g per 100 g). Sla je dit op, dan heb je het twee keer.'] : []).map(w => `<div class="melding-blok">${esc(w)}</div>`).join('');
+  $('c-waarsch').innerHTML = KH.waarschuwingen(p).concat(zelfdeNaam ? ['Je hebt al een product met deze naam' + (p.merk ? ' en dit merk' : '') + ' (' + fmt(zelfdeNaam.kh100) + ' g per 100 ' + basis(zelfdeNaam) + '). Sla je dit op, dan heb je het twee keer.'] : []).map(w => `<div class="melding-blok">${esc(w)}</div>`).join('');
   const oud = bewerkId && producten.find(x => x.id === bewerkId);
   const wijz = oud ? KH.verschil(oud, p) : [];
   $('c-wijzblok').hidden = !oud;
@@ -978,6 +982,7 @@ $('c-ok').addEventListener('click', async () => {
   const nu = new Date().toISOString();
   const doc = {naam: p.naam, merk: p.merk, ean: p.ean, kh100: p.kh100, eenheden: p.eenheden, bron, gecontroleerd: nu, bijgewerkt: nu};
   KH.EXTRA.forEach(([, veld]) => { if (veld in p) doc[veld] = p[veld]; });
+  if (p.basis === 'ml') doc.basis = 'ml';
   const oud = bewerkId && producten.find(x => x.id === bewerkId);
   const id = bewerkId || nieuwId(refs.p);
   $('c-ok').disabled = true;
@@ -1101,8 +1106,9 @@ function verwerkAI(o, soort, stil, geenRuw) {
   let extraNieuw = false;
   for (const [k, veld] of KH.EXTRA) if (veld in r && !$('f-' + k).value.trim()) { $('f-' + k).value = String(r[veld]).replace('.', ','); extraNieuw = true; }
   if (extraNieuw) $('f-extra').open = true;
+  $('f-basis').value = r.basis === 'ml' ? 'ml' : 'g';
   bron = soort; berekend = r.berekend;
-  aiBericht('Ingevuld: ' + fmt(r.kh100) + ' g koolhydraten per 100 g' + (r.berekend ? ' (uitgerekend uit de waarde per ' + r.eenheden[0].naam + ')' : '') + '. Je controleert dit zo op het controlescherm.' + (r.opmerking ? ' Let op: ' + r.opmerking : ''));
+  aiBericht('Ingevuld: ' + fmt(r.kh100) + ' g koolhydraten per 100 ' + (r.basis === 'ml' ? 'ml' : 'g') + (r.berekend ? ' (uitgerekend uit de waarde per ' + r.eenheden[0].naam + ')' : '') + '. Je controleert dit zo op het controlescherm.' + (r.opmerking ? ' Let op: ' + r.opmerking : ''));
   const bronnen = Array.isArray(o.bronnen) ? o.bronnen.filter(b => b && typeof b.url === 'string' && /^https:\/\//.test(b.url)).slice(0, 4) : [];
   $('f-bronnen').innerHTML = bronnen.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.titel || b.url)}</a></li>`).join('');
   // Meteen naar het controlescherm; lukt de controle niet, dan blijft het formulier staan met de melding
@@ -1307,7 +1313,8 @@ let wegSinds = 0, bezigMetOntgrendelen = false;
 const slotAan = () => lsGet(LS_SLOT, false) === true;
 async function bevestigMetTelefoon(reden) {
   const B = plugin('BiometricAuthNative');
-  await B.internalAuthenticate({reason: reden, androidTitle: 'Koolhydraten teller', androidSubtitle: reden, cancelTitle: 'Annuleren', allowDeviceCredential: true, androidConfirmationRequired: false});
+  // Android zet de appnaam er zelf al boven; alleen de reden als titel, geen ondertitel of omschrijving
+  await B.internalAuthenticate({androidTitle: reden, cancelTitle: 'Annuleren', allowDeviceCredential: true, androidConfirmationRequired: false});
 }
 async function telefoonBeveiligd() {
   try { const r = await plugin('BiometricAuthNative').checkBiometry(); return !!(r && (r.deviceIsSecure || r.isAvailable)); } catch (e) { return false; }

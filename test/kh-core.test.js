@@ -63,7 +63,7 @@ is('eenheid gram', KH.valideer({ naam: 'x', kh100: 10, eenheden: [{ naam: 'gram'
 
 // AI-antwoord
 is('ai normaal', KH.vanAI({ gevonden: true, naam: 'Brood', merk: 'Nep', koolhydraten_per_100g: '41,3', eenheden: [{ naam: 'snee', gram: 35 }], opmerking: '' }),
-  { naam: 'Brood', merk: 'Nep', kh100: 41.3, eenheden: [{ naam: 'snee', gram: 35 }], berekend: false, opmerking: '' });
+  { naam: 'Brood', merk: 'Nep', kh100: 41.3, eenheden: [{ naam: 'snee', gram: 35 }], berekend: false, basis: 'g', opmerking: '' });
 is('getalUit eenheid', KH.getalUit('57 g'), 57);
 is('getalUit komma', KH.getalUit('ca. 21,5g'), 21.5);
 is('getalUit niks', KH.getalUit('onbekend'), NaN);
@@ -222,7 +222,7 @@ is('off zonder koolhydraten geeft geen waarde', KH.vanAI(offZonderKh), null);
 is('off andere eenheid niet overnemen', KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: { carbohydrates_100g: 500, carbohydrates_unit: 'mg' } } }, '1')), null);
 const offCola = KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: '10.6' } } }, '1');
 is('off drank opmerking', offCola.opmerking.includes('100 ml'), true);
-is('off drank geen portie in gram', offCola.eenheden.length, 0);
+is('off drank portie in ml', offCola.eenheden, [{ naam: 'portie', gram: 250 }]);
 is('off kh als tekst', KH.vanAI(offCola).kh100, 10.6);
 
 console.log(ok + ' goed, ' + fout + ' fout (met Open Food Facts)');
@@ -230,7 +230,7 @@ console.log(ok + ' goed, ' + fout + ' fout (met Open Food Facts)');
 // back-up
 const bdata = {
   producten: [{ ...brood }, { ...appel }],
-  maaltijden: [{ id: 'm1', tijd: '2026-12-17T08:05', datum: '2026-12-17', moment: 'Ontbijt', items: [{ naam: 'Testbrood', kh: 28 }], totaal: 28 }],
+  maaltijden: [{ id: 'm1', tijd: '2026-12-17T08:05', datum: '2026-12-17', moment: 'Ontbijt', items: [{ naam: 'Testbrood', aantal: 70, eenheid: 'g', gram: 70, kh: 28 }], totaal: 28 }],
   logboek: { '2026-12-17': [{ tijd: '2026-12-17T08:05', soort: 'Maaltijd opgeslagen', naam: 'x' }] },
   favorieten: ['p1'], gerechten: [{ id: 'g1', naam: 'Ontbijt', items: [] }]
 };
@@ -273,7 +273,7 @@ is('etiket op één regel', KH.uitEtiket([regel('Voedingswaarde per 100 g per po
   { gevonden: true, koolhydraten_per_100g: 65, koolhydraten_per_portie: 19.5, portie_gram: 30, portie_naam: 'portie', opmerking: '' });
 // alleen per 100 ml
 is('etiket per 100 ml', KH.uitEtiket([regel('Gemiddelde voedingswaarde per 100 ml', 0, 0, 300), regel('Koolhydraten 10,6 g', 0, 30, 200)]),
-  { gevonden: true, koolhydraten_per_100g: 10.6, koolhydraten_per_portie: null, portie_gram: null, portie_naam: '', opmerking: 'Op het etiket staat per 100 ml.' });
+  { gevonden: true, koolhydraten_per_100g: 10.6, koolhydraten_per_portie: null, portie_gram: null, portie_naam: '', opmerking: 'Op het etiket staat per 100 ml. Het product wordt in ml bijgehouden.', basis: 'ml' });
 // suikers mogen nooit als koolhydraten tellen
 is('etiket alleen suikers', KH.uitEtiket([regel('per 100 g', 0, 0), regel('waarvan suikers 12 g', 0, 30, 200)]), null);
 // één getal zonder kolomkop: niet gokken
@@ -327,5 +327,26 @@ const offx = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Koek', nu
 is('off extra', [offx.kcal100, offx.eiwit100, offx.vet100, offx.vezel100], [455, 6.5, 21, undefined]);
 is('ai extra onzin weg', KH.vanAI({ koolhydraten_per_100g: 10, kcal100: 5000, eiwit100: 'x' }).kcal100, undefined);
 console.log(ok + ' goed, ' + fout + ' fout (1.11)');
+// ---------- review: ml en back-up ----------
+const drankEt = KH.uitEtiket([regel('Voedingswaarde per 100 ml', 0, 0, 300), regel('Koolhydraten 4,7 g', 0, 30, 200)]);
+is('etiket ml basis', drankEt.basis, 'ml');
+is('etiket ml blijft ml na vanAI', KH.vanAI(drankEt).basis, 'ml');
+is('etiket g basis', KH.vanAI(KH.uitEtiket(tabel)).basis, 'g');
+const cola = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: 10.6 } } }, '1'));
+is('off drank ml met portie', [cola.basis, cola.kh100, cola.eenheden], ['ml', 10.6, [{ naam: 'portie', gram: 250 }]]);
+const koekOff = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Koek', quantity: '300 g', serving_size: '25 ml', serving_quantity: 25, nutriments: { carbohydrates_100g: 60 } } }, '1'));
+is('off vast met ml-portie: portie niet overnemen', [koekOff.basis, koekOff.eenheden.length], ['g', 0]);
+is('verschil basis', KH.verschil({ naam: 'a', kh100: 1, eenheden: [] }, { naam: 'a', kh100: 1, eenheden: [], basis: 'ml' }), ['Basis: per 100 g → per 100 ml']);
+is('verschil nieuw ml', KH.verschil(null, { naam: 'Melk', kh100: 4.7, basis: 'ml', eenheden: [] }).includes('Basis: per 100 ml'), true);
+const gm = { id: 'm1', tijd: '2026-12-17T08:05', datum: '2026-12-17', moment: 'Ontbijt', items: [{ naam: 'Brood', aantal: 2, eenheid: 'snee', gram: 70, kh100: 40, kh: 28 }, { naam: 'Melk', aantal: 200, eenheid: 'g', gram: 200, kh: 9.4 }], totaal: 37.4 };
+is('maaltijd klopt', KH.maaltijdKlopt(gm), true);
+is('maaltijd totaal klopt niet', KH.maaltijdKlopt({ ...gm, totaal: 80 }), false);
+is('maaltijd regel zonder naam', KH.maaltijdKlopt({ ...gm, items: [{ ...gm.items[0], naam: '' }, gm.items[1]] }), false);
+is('maaltijd regel tekst-kh', KH.maaltijdKlopt({ ...gm, items: [{ ...gm.items[0], kh: '28' }, gm.items[1]], totaal: 37.4 }), false);
+is('maaltijd negatief', KH.maaltijdKlopt({ ...gm, items: [{ ...gm.items[0], kh: -5 }], totaal: -5 }), false);
+is('maaltijd datum past niet bij tijd', KH.maaltijdKlopt({ ...gm, datum: '2026-12-18' }), false);
+is('maaltijd leeg mag', KH.maaltijdKlopt({ ...gm, items: [], totaal: 0 }), true);
+const bk2 = KH.leesBackup(JSON.stringify({ ...bk, maaltijden: [gm, { ...gm, id: 'm2', totaal: 99 }] }));
+is('backup slechte maaltijd overgeslagen', [bk2.data.maaltijden.length, bk2.overgeslagen], [1, 1]);
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);
