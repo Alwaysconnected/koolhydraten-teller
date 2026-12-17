@@ -2,6 +2,8 @@
 
 Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de Omnipod 5.
 
+© 2026 ƒ€€r$oƒt · AlwaysConnected
+
 **De app telt alleen koolhydraten. Hij rekent geen insuline uit.** De insulinedosis bepaal je met de Omnipod 5 en je diabetesteam. Controleer waarden altijd met het etiket.
 
 ## Wat de app doet

@@ -182,8 +182,16 @@ form .hint{font-weight:400}
 #s-nevo,#sheet .klein{font-size:13px;color:var(--mut);margin:0 0 8px}
 #sheet .klein button,#s-nevo button{min-height:34px;padding:4px 12px;font-size:13px}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-footer{font-size:12px;color:var(--mut);padding:0 0 40px}
-footer p{margin:0 0 6px}
+footer{font-size:12px;color:var(--mut);padding:0 16px 40px}
+footer .waarschuw{margin:0 2px 8px;text-align:center}
+.over{background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.over summary{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--ink)}
+.over summary::-webkit-details-marker{display:none}
+.over summary span:last-child{color:var(--mut);font-weight:400}
+.over[open] summary{border-bottom:1px solid var(--line)}
+.over dl{margin:0;padding:4px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr)}
+.over dt{font-size:11px;font-weight:600;color:var(--mut);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
+.over dd{margin:2px 0 0;font-size:13px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -346,9 +354,16 @@ footer p{margin:0 0 6px}
 </div>
 <div id="melding" hidden role="status"></div>
 <footer class="wrap">
-  <p>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</p>
-  <p id="nevo-bron" hidden></p>
-  <p>Versie __VERSIE__</p>
+  <p class="waarschuw">Telt alleen koolhydraten, rekent geen insuline.</p>
+  <details class="over">
+    <summary><span>Over deze app</span><span>v__VERSIE__</span></summary>
+    <dl>
+      <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
+      <dt>Versie</dt><dd>__VERSIE__</dd>
+      <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</dd>
+      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
+    </dl>
+  </details>
 </footer>
 
 <script src="kh-core.js"></script>
