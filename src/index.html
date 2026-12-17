@@ -374,9 +374,9 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
       <p class="leeg" style="margin:0 0 12px" id="bk-laatst"></p>
       <div class="knoppen">
         <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
-        <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" aria-label="Back-upbestand kiezen"></label>
+        <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" accept="application/json,text/json,text/plain,application/octet-stream,.json" aria-label="Back-upbestand kiezen"></label>
       </div>
-      <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand weer, ook uit Drive.</p>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand dat begint met <b>koolhydraten-teller-backup</b>. Staat het in Drive, open dan in de bestandskiezer het menu (☰) en kies Drive.</p>
       <p id="bk-fout" style="color:var(--err);font-weight:600;font-size:14px;margin:10px 0 0"></p>
       <div id="bk-controle" hidden>
         <div class="melding-blok" id="bk-samenvatting"></div>
@@ -1173,10 +1173,12 @@ let bkData = null;
 $('bk-bestand').addEventListener('change', async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   $('bk-fout').textContent = ''; $('bk-controle').hidden = true; bkData = null;
+  const hulp = ' Kies het bestand dat begint met koolhydraten-teller-backup (in Drive: menu ☰ > Drive).';
+  if (f.size > 20 * 1024 * 1024) { $('bk-fout').textContent = 'Dit bestand is te groot voor een back-up (' + f.name + ').' + hulp; return; }
   let tekst = '';
-  try { tekst = await f.text(); } catch (e) { $('bk-fout').textContent = 'Het bestand kon niet worden gelezen.'; return; }
+  try { tekst = await f.text(); } catch (e) { $('bk-fout').textContent = 'Het bestand kon niet worden gelezen (' + f.name + ').' + hulp; return; }
   const r = KH.leesBackup(tekst);
-  if (!r.ok) { $('bk-fout').textContent = r.fout; return; }
+  if (!r.ok) { $('bk-fout').textContent = r.fout + ' Gekozen bestand: ' + (f.name || 'onbekend') + '.' + hulp; return; }
   bkData = r; const d = r.data;
   $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten.` +
     (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '');

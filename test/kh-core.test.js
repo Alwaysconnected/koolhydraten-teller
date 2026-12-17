@@ -252,4 +252,9 @@ is('backup kapotte regels overgeslagen', [kapot.data.producten.length, kapot.dat
 is('backup logboek rare sleutel weg', Object.keys(KH.leesBackup(JSON.stringify({ ...bk, logboek: { 'x': [], '2026-12-01': [] } })).data.logboek), ['2026-12-01']);
 
 console.log(ok + ' goed, ' + fout + ' fout (met back-up)');
+
+// back-up via Drive: BOM en witruimte
+is('backup met BOM', KH.leesBackup('\uFEFF' + JSON.stringify(bk) + '\n').ok, true);
+is('backup lege tekst', KH.leesBackup('').ok, false);
+console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

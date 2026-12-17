@@ -257,7 +257,9 @@
   // Onbruikbare regels worden overgeslagen en geteld, nooit stilletjes "gerepareerd".
   KH.leesBackup = function (tekst) {
     let o;
-    try { o = JSON.parse(tekst); } catch (e) { return { ok: false, fout: 'Dit is geen leesbaar back-upbestand.' }; }
+    // Een onzichtbaar BOM-teken of witruimte aan het begin (kan gebeuren via Drive of mail) is geen probleem
+    const schoon = String(tekst || '').replace(/^\uFEFF/, '').trim();
+    try { o = JSON.parse(schoon); } catch (e) { return { ok: false, fout: 'Dit is geen leesbaar back-upbestand.' }; }
     if (!o || typeof o !== 'object' || o.app !== 'koolhydraten-teller') return { ok: false, fout: 'Dit bestand is geen back-up van de Koolhydraten teller.' };
     if (o.formaat !== KH.BACKUP_FORMAAT) return { ok: false, fout: 'Deze back-up heeft een onbekend formaat (' + o.formaat + '). Werk de app eerst bij.' };
     const lijst = x => Array.isArray(x) ? x : [];
