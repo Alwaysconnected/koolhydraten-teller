@@ -22,6 +22,7 @@
     // ml bij een product dat per 100 g is: omrekenen met het soortelijk gewicht (alleen NEVO-dranken hebben dat)
     if (eenheid === 'ml' && p.basis !== 'ml') return p.gPerMl > 0 ? aantal * p.gPerMl : NaN;
     const e = (p.eenheden || []).find(x => x.naam === eenheid);
+    if (e && e.ml > 0) return p.gPerMl > 0 ? aantal * e.ml * p.gPerMl : NaN;  // maat in ml (Portie-online)
     return e && e.gram > 0 ? aantal * e.gram : NaN;
   };
 
@@ -293,6 +294,36 @@
       return v;
     }
     return null;
+  };
+
+  // Maten en dichtheid uit Portie-online (RIVM) toevoegen aan een NEVO-product.
+  // entry: {e: [[naam, gram] of [naam, ml, 'ml']], d: dichtheid in g per ml}. Waarden ongewijzigd.
+  // Dichtheid van Portie-online gaat voor de eigen schatting van de app.
+  // Maten in ml komen alleen mee als er een dichtheid is (anders zijn ze niet om te rekenen).
+  KH.STANDAARDMAAT = ['snee', 'stuks', 'stuk', 'portie', 'broodje/bolletje', 'glas'];
+  KH.metPortie = function (p, entry) {
+    if (!p || !entry || !Array.isArray(entry.e)) return p;
+    if (entry.d > 0 && entry.d < 3) { p.gPerMl = entry.d; p.dichtheidBron = 'RIVM'; }
+    else if (p.gPerMl) p.dichtheidBron = 'app';
+    const gezien = new Set();
+    p.eenheden = [];
+    for (const r of entry.e) {
+      if (!Array.isArray(r) || typeof r[0] !== 'string' || !(r[1] > 0)) continue;
+      const naam = r[0].trim().slice(0, 60), k = KH.norm(naam);
+      if (!naam || gezien.has(k) || ['g', 'gram', 'ml'].includes(k)) continue;
+      if (r[2] === 'ml') { if (!(p.gPerMl > 0)) continue; p.eenheden.push({ naam, ml: r[1], portie: true }); }
+      else p.eenheden.push({ naam, gram: r[1], portie: true });
+      gezien.add(k);
+    }
+    return p;
+  };
+  // Welke maat staat voorgeselecteerd: een gewone maat (snee, stuks…), anders ml bij dranken, anders gram
+  KH.standaardEenheid = function (p) {
+    const eh = (p && p.eenheden) || [];
+    if (eh.length && !eh.some(e => e.portie)) return eh[0].naam;        // eigen product: eerste eigen eenheid
+    for (const m of KH.STANDAARDMAAT) { const e = eh.find(x => KH.norm(x.naam) === m && isFinite(KH.grammen(p, 1, x.naam))); if (e) return e.naam; }
+    if (p && p.drank && p.gPerMl) return 'ml';
+    return 'g';
   };
 
   // NEVO-regel naar product (alleen-lezen); geeft null bij onbruikbare regel

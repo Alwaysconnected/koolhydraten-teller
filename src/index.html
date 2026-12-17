@@ -421,7 +421,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
       <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
       <dt>Versie</dt><dd>__VERSIE__</dd>
       <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</dd>
-      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
+      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> <span id="portie-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
     </dl>
   </details>
 </section>
@@ -438,7 +438,7 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
     <div id="s-kh"></div>
     <div class="melding-blok" id="s-rauw" hidden><span id="s-rauw-tekst"></span> <button type="button" id="s-bereid">Zoek bereide variant</button></div>
     <p class="klein" id="s-ml" hidden></p>
-    <p id="s-nevo" hidden>Uit NEVO. <button type="button" id="s-overnemen">Eenheden toevoegen</button></p>
+    <p id="s-nevo" hidden>Uit NEVO. <button type="button" id="s-overnemen">Overnemen als eigen product</button></p>
     <p class="klein"><button type="button" id="s-fav">Zet in favorieten</button></p>
     <div class="acties" style="margin-top:4px">
       <button type="button" class="hoofd" id="s-ok">Toevoegen</button>
@@ -665,11 +665,12 @@ function kies(p) {
   gekozen = p;
   $('s-naam').textContent = p.naam;
   const eh = Array.isArray(p.eenheden) ? p.eenheden : [];
-  $('s-eenheid').innerHTML = eh.map(e => `<option value="${esc(e.naam)}">${esc(e.naam)} (${esc(fmt(e.gram))} ${basis(p)})</option>`).join('') +
+  $('s-eenheid').innerHTML = eh.map(e => `<option value="${esc(e.naam)}">${esc(e.naam)} (${e.ml ? esc(fmt(e.ml)) + ' ml' : esc(fmt(e.gram)) + ' ' + basis(p)})</option>`).join('') +
     (p.gPerMl ? '<option value="ml">ml</option>' : '') + `<option value="g">${basis(p) === 'ml' ? 'ml' : 'gram'}</option>`;
-  // Drank uit NEVO: standaard in ml (NEVO geeft per 100 g; de app rekent om met een eigen schatting)
-  $('s-eenheid').value = eh[0] ? eh[0].naam : p.gPerMl ? 'ml' : 'g';
-  $('s-aantal').value = eh[0] ? '1' : '100';
+  // Voorkeur: gewone maat (snee, stuks…), anders ml bij dranken, anders gram
+  const st = KH.standaardEenheid(p);
+  $('s-eenheid').value = st;
+  $('s-aantal').value = st === 'g' || st === 'ml' ? '100' : '1';
   $('s-nevo').hidden = !p.nevo;
   const rw = KH.rauwWaarschuwing(p);
   $('s-rauw-tekst').textContent = rw; $('s-rauw').hidden = !rw;
@@ -680,9 +681,15 @@ function kies(p) {
 }
 function rekenSheet() {
   if (!gekozen) return;
-  const ml = $('s-eenheid').value === 'ml' && gekozen.gPerMl;
-  $('s-ml').textContent = ml ? '1 ml ≈ ' + gekozen.gPerMl.toFixed(2).replace('.', ',') + ' g. Schatting van deze app; NEVO geeft dranken per 100 g.' + (isFinite(KH.getal($('s-aantal').value)) ? ' ' + fmt(KH.getal($('s-aantal').value)) + ' ml ≈ ' + fmt(KH.rond(KH.grammen(gekozen, KH.getal($('s-aantal').value), 'ml'))) + ' g.' : '') : '';
-  $('s-ml').hidden = !ml;
+  // Uitleg bij ml: welke dichtheid en van wie; bij een maat: hoeveel gram dat is
+  const eNaam = $('s-eenheid').value, a = KH.getal($('s-aantal').value);
+  const em = (gekozen.eenheden || []).find(x => x.naam === eNaam);
+  const inMl = (eNaam === 'ml' || (em && em.ml)) && gekozen.gPerMl;
+  const gr = KH.grammen(gekozen, a, eNaam);
+  let uitleg = '';
+  if (inMl) uitleg = '1 ml = ' + gekozen.gPerMl.toFixed(2).replace('.', ',') + ' g (' + (gekozen.dichtheidBron === 'RIVM' ? 'dichtheid uit Portie-online, RIVM' : 'schatting van deze app, geen RIVM-gegevens') + ').' + (isFinite(gr) ? ' Dat is ' + fmt(KH.rond(gr)) + ' g.' : '');
+  else if (em && em.portie && isFinite(gr)) uitleg = 'Maat uit Portie-online (RIVM): ' + fmt(KH.rond(gr)) + ' g.';
+  $('s-ml').textContent = uitleg; $('s-ml').hidden = !uitleg;
   const kh = KH.kh(gekozen, KH.getal($('s-aantal').value), $('s-eenheid').value);
   $('s-kh').textContent = isFinite(kh) ? fmt(kh) + ' g koolhydraten' : 'Vul een aantal in';
   $('s-ok').disabled = !isFinite(kh);
@@ -713,8 +720,10 @@ $('s-ok').addEventListener('click', () => {
 $('s-overnemen').addEventListener('click', () => {
   const p = gekozen; sluitSheet();
   vulForm(null); $('f-naam').value = p.naam; $('f-kh').value = String(p.kh100).replace('.', ','); $('f-basis').value = basis(p); basisTeksten();
-  bron = 'NEVO'; vanMaaltijd = true; eenheidRij(); location.hash = '#nieuw';
-  melding('Vul een eenheid in, bijvoorbeeld 1 stuk = … gram');
+  // Maten in gram uit Portie-online alvast overnemen (maten in ml niet: die vragen een dichtheid)
+  const gm = (p.eenheden || []).filter(e => e.gram > 0).slice(0, 6);
+  bron = 'NEVO'; vanMaaltijd = true; if (gm.length) gm.forEach(e => eenheidRij({naam: e.naam, gram: e.gram})); else eenheidRij(); location.hash = '#nieuw';
+  melding(gm.length ? 'Maten uit Portie-online ingevuld. Pas aan of vul aan.' : 'Vul een eenheid in, bijvoorbeeld 1 stuk = … gram');
 });
 $('s-aantal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('s-ok').disabled) $('s-ok').click(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) sluitSheet(); });
@@ -1435,7 +1444,14 @@ async function laadNevo() {
     const j = await r.json();
     nevo = (Array.isArray(j.producten) ? j.producten : []).map(KH.vanNevo).filter(Boolean);
     if (!nevo.length) return;
-    $('nevo-status').textContent = nevo.length + ' algemene producten uit NEVO-online (RIVM) doorzoekbaar bij Maaltijd. Deze waarden kun je niet wijzigen. Dranken kun je ook in ml invullen; de app rekent dan om met een eigen schatting van het gewicht per ml. Wil je eenheden toevoegen, neem het product dan over in je eigen lijst.'; $('nevo-status').hidden = false;
+    // Maten (snee, glas…) en dichtheid uit Portie-online erbij
+    let pj = null;
+    try { const rp = await fetch('portie.json'); if (rp.ok) pj = await rp.json(); } catch (e) {}
+    let metMaten = 0;
+    if (pj && pj.codes) nevo.forEach(p => { const en = pj.codes[p.id.replace('nevo-', '')]; if (en) { KH.metPortie(p, en); if (p.eenheden.length) metMaten++; } else if (p.gPerMl) p.dichtheidBron = 'app'; });
+    else nevo.forEach(p => { if (p.gPerMl) p.dichtheidBron = 'app'; });
+    $('nevo-status').textContent = nevo.length + ' algemene producten uit NEVO-online (RIVM) doorzoekbaar bij Maaltijd' + (metMaten ? ', waarvan ' + metMaten + ' met maten zoals snee of glas uit Portie-online (RIVM)' : '') + '. Deze waarden kun je niet wijzigen. Wil je eigen eenheden, neem het product dan over in je eigen lijst.'; $('nevo-status').hidden = false;
+    if (pj && pj.bron) { $('portie-bron').textContent = String(pj.bron) + ' Maten en dichtheden ongewijzigd overgenomen.'; $('portie-bron').hidden = false; }
     $('nevo-bron').textContent = String(j.bron || 'Nederlands Voedingsstoffenbestand, NEVO-online, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.'); $('nevo-bron').hidden = false;
     tekenZoek(); tekenSnel();
   } catch (e) {}

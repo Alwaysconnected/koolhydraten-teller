@@ -13,5 +13,6 @@ fs.writeFileSync(path.join(www, 'index.html'), fs.readFileSync(path.join(root, '
 console.log('src/index.html -> www/index.html (versie ' + versie + ')');
 kopie('src/kh-core.js', 'kh-core.js');
 kopie('data/nevo.json', 'nevo.json');
+kopie('data/portie.json', 'portie.json');
 kopie('assets/logo-512.png', 'icoon.png');
 kopie('node_modules/@zxing/library/umd/index.min.js', 'zxing.min.js');

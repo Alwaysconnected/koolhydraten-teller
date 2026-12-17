@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 250 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.16 |
+| `test/kh-core.test.js` | 265 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.17 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -76,6 +76,14 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 
 Gegevens van Open Food Facts worden door gebruikers bijgehouden en kunnen fouten bevatten. Daarom gaat elk gevonden product langs het controlescherm met de melding waar de waarden vandaan komen. De app vraagt alleen het product op dat je scant (API v2, met een eigen User-Agent zoals Open Food Facts vraagt). Bij dranken geeft Open Food Facts meestal de waarde per 100 ml; de app meldt dat dan.
 
+## Portie-online (maten)
+
+Portie-online versie 2.1 (01-12-2026), RIVM, Bilthoven.
+
+Maten zoals snee, stuks, glas en eetlepel komen uit Portie-online van het RIVM, gekoppeld aan NEVO via de NEVO-code (2112 NEVO-producten, 8350 maten). Ook de dichtheid (gram per ml) komt daaruit; die gaat voor de eigen schatting van de app. Volgens de voorwaarden van het RIVM mag Portie-online alleen ongewijzigd en met bron en versienummer gebruikt worden: de hoeveelheden staan ongewijzigd in `data/portie.json`. Maten zonder NEVO-code (1846) zijn niet te koppelen en vallen weg.
+
+Bijwerken: `python3 scripts/portie_ophalen.py data/portie-bron` (haalt per voedingsmiddelengroep de lijsten Maten en Dichtheid op, zoals "Download deze lijst" op de site) en daarna `python3 scripts/portie_naar_json.py data/portie-bron data/portie.json "<versie>"`.
+
 ## NEVO-online en bronvermelding
 
 Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.
@@ -92,7 +100,6 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 ## Nog te doen (ideeën)
 
-- Eenheden zoals snee en stuk uit Portie-online van het RIVM.
 
 ## Nieuw in 1.11
 
@@ -124,4 +131,10 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 - **Dranken uit NEVO in ml**: kies bij een NEVO-drank "ml". De app rekent om naar gram met een eigen schatting van het gewicht per ml (zie hierboven bij NEVO-waarden). In het keuzescherm staat de schatting erbij, bijvoorbeeld "250 ml ≈ 260 g". Historie en logboek tonen beide: "250 ml (260 g)".
 - **Bronvermelding NEVO** zoals het RIVM die vraagt (CC BY 4.0), met de aanpassing door deze app.
+
+## Nieuw in 1.17
+
+- **Maten uit Portie-online (RIVM)**: bij 2111 NEVO-producten kies je nu een maat zoals snee, stuks, blikje, glas of eetlepel. De app kiest vooraf een gewone maat (bijvoorbeeld snee) en toont hoeveel gram dat is.
+- **Dichtheid van het RIVM**: voor ml gebruikt de app nu de dichtheid uit Portie-online (bijvoorbeeld cola 1,00, melk 1,03). Alleen als het RIVM er geen heeft, gebruikt de app nog de eigen schatting, en dat staat er dan bij.
+- **Overnemen als eigen product** neemt de maten in gram uit Portie-online alvast mee.
 

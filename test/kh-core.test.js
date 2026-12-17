@@ -421,5 +421,27 @@ is('ml bij eigen ml-product blijft gewoon', KH.grammen({ basis: 'ml', kh100: 10 
 is('hoeveelheid ml bij gram-product', KH.hoeveelheid({ aantal: 250, eenheid: 'ml', gram: 260 }), '250 ml (260 g)');
 is('hoeveelheid ml-product', KH.hoeveelheid({ aantal: 250, eenheid: 'g', gram: 250, basis: 'ml' }), '250 ml');
 is('nevo bron CC BY', /Licentie: CC BY 4\.0/.test(require('../data/nevo.json').bron), true);
+// ---------- Portie-online (maten en dichtheid van het RIVM) ----------
+const portieData = require('../data/portie.json');
+const metP = naam => { const p = { ...nevoNaam(naam) }; const code = p.id.replace('nevo-', ''); return KH.metPortie(p, portieData.codes[code]); };
+is('portie bron', /^Portie-online versie .*RIVM, Bilthoven\.$/.test(portieData.bron), true);
+const tarwe = metP('Tarwebrood bruin');
+is('portie snee brood', tarwe.eenheden.find(e => e.naam === 'snee').gram, 35);
+is('portie standaard snee', KH.standaardEenheid(tarwe), 'snee');
+is('portie kh 2 sneeen', KH.rond(KH.kh(tarwe, 2, 'snee')), KH.rond(70 * tarwe.kh100 / 100));
+const pcola = metP('Frisdrank m suiker m cafeine');
+is('portie cola dichtheid RIVM', [pcola.gPerMl, pcola.dichtheidBron], [1, 'RIVM']);
+is('portie blikje cola in gram', KH.grammen(pcola, 1, 'blikje'), 330);
+is('portie blikje cola kh', KH.rond(KH.kh(pcola, 1, 'blikje')), KH.rond(330 * 10.4 / 100));
+is('portie cola standaard ml', KH.standaardEenheid(pcola), 'ml');
+const pwater = metP('Water gem');
+is('portie water: dichtheid van de app als RIVM er geen heeft', [pwater.gPerMl, pwater.dichtheidBron], [1, 'app']);
+is('portie ml-maat zonder dichtheid valt weg', KH.metPortie({ naam: 'x', kh100: 1 }, { e: [['glas', 200, 'ml'], ['stuk', 50]] }).eenheden.map(e => e.naam), ['stuk']);
+is('portie onzin overgeslagen', KH.metPortie({ naam: 'x', kh100: 1 }, { e: [['', 5], ['gram', 1], ['stuk', -1], 'x', ['stuk', 50], ['Stuk', 60]] }).eenheden, [{ naam: 'stuk', gram: 50, portie: true }]);
+is('portie geen gegevens: product blijft gelijk', KH.metPortie({ naam: 'x', eenheden: [] }, undefined).eenheden, []);
+is('eigen product: eigen eenheid voorop', KH.standaardEenheid({ eenheden: [{ naam: 'plak', gram: 20 }] }), 'plak');
+is('product zonder maten: gram', KH.standaardEenheid({ eenheden: [] }), 'g');
+const prijst = metP('Rijst witte gekookt');
+is('portie rijst opscheplepel', KH.grammen(prijst, 2, 'opscheplepel'), 120);
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);
