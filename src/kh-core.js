@@ -116,6 +116,11 @@
       });
     }
     if (!isFinite(r.kh100)) return null;
+    // Overige voedingswaarden per 100 g (optioneel): alleen redelijke getallen overnemen
+    [['kcal100', 900], ['eiwit100', 100], ['vet100', 100], ['vezel100', 100]].forEach(([veld, max]) => {
+      const v = KH.getalUit(o[veld]);
+      if (o[veld] !== undefined && o[veld] !== null && o[veld] !== '' && v >= 0 && v <= max) r[veld] = KH.rond(v);
+    });
     return r;
   };
 
@@ -212,7 +217,9 @@
     const kh = KH.getal(r.kh100);
     if (!r || !r.naam || !(kh >= 0 && kh <= 100)) return null;
     // Waarde ongewijzigd laten (voorwaarden RIVM): niet afronden
-    return { id: 'nevo-' + r.code, naam: String(r.naam), syn: r.syn ? String(r.syn) : '', merk: '', ean: '', kh100: kh, eenheden: [], basis: r.basis === 'ml' ? 'ml' : 'g', bron: 'NEVO', nevo: true };
+    const p = { id: 'nevo-' + r.code, naam: String(r.naam), syn: r.syn ? String(r.syn) : '', merk: '', ean: '', kh100: kh, eenheden: [], basis: r.basis === 'ml' ? 'ml' : 'g', bron: 'NEVO', nevo: true };
+    KH.EXTRA.forEach(([, veld]) => { const v = Number(r[veld]); if (r[veld] !== undefined && r[veld] !== null && isFinite(v) && v >= 0) p[veld] = v; });
+    return p;
   };
 
   // ---------- Open Food Facts ----------
@@ -232,6 +239,16 @@
       koolhydraten_per_100g: (eenheid === '' || eenheid === 'g') ? (n.carbohydrates_100g ?? null) : null,
       eenheden: [],
       opmerking: '',
+      ...(() => {
+        // Overige waarden alleen als ze per 100 g in gram (kcal voor energie) opgegeven zijn
+        const e = {}, w = (v) => { const g = KH.getalUit(v); return isFinite(g) && g >= 0 ? g : null; };
+        const kcal = w(n['energy-kcal_100g']); if (kcal !== null) e.kcal100 = kcal;
+        [['eiwit100', 'proteins'], ['vet100', 'fat'], ['vezel100', 'fiber']].forEach(([veld, k]) => {
+          const u = tekst(n[k + '_unit']).toLowerCase(), v = w(n[k + '_100g']);
+          if (v !== null && (u === '' || u === 'g')) e[veld] = v;
+        });
+        return e;
+      })(),
       bronnen: [{ titel: 'Open Food Facts', url: 'https://world.openfoodfacts.org/product/' + encodeURIComponent(code) }]
     };
     const portie = tekst(p.serving_size), pGr = KH.getalUit(p.serving_quantity);
@@ -289,6 +306,151 @@
       data: { producten, maaltijden, gerechten, logboek, favorieten, profiel: { naam: KH.schoneNaam(o.profiel && o.profiel.naam) } },
       gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : ''
     };
+  };
+
+  // ---------- overige voedingswaarden ----------
+  // Optioneel per product: kcal100, eiwit100, vet100, vezel100 (per 100 g of ml).
+  KH.EXTRA = [['kcal', 'kcal100', 900], ['eiwit', 'eiwit100', 100], ['vet', 'vet100', 100], ['vezel', 'vezel100', 100]];
+  KH.voeding = function (p, gram) {
+    const r = {};
+    KH.EXTRA.forEach(([k, veld]) => { const v = Number(p && p[veld]); r[k] = (p && p[veld] !== undefined && p[veld] !== null && p[veld] !== '' && isFinite(v) && gram > 0) ? v * gram / 100 : NaN; });
+    return r;
+  };
+  // Totaal van de regels; 'onvolledig' telt regels waarvan een waarde ontbreekt
+  KH.extraTotaal = function (rows) {
+    const t = { kcal: 0, eiwit: 0, vet: 0, vezel: 0, onvolledig: 0, bekend: 0 };
+    rows.forEach(r => {
+      const e = r.extra || {};
+      let mist = false;
+      KH.EXTRA.forEach(([k]) => { if (isFinite(e[k])) t[k] += e[k]; else mist = true; });
+      if (mist) t.onvolledig++; else t.bekend++;
+    });
+    KH.EXTRA.forEach(([k]) => { t[k] = KH.rond(t[k]); });
+    return t;
+  };
+  KH.valideerExtra = function (p) {
+    const f = [];
+    KH.EXTRA.forEach(([k, veld, max]) => {
+      if (p[veld] === undefined || p[veld] === null || p[veld] === '') return;
+      const v = Number(p[veld]);
+      if (!(isFinite(v) && v >= 0 && v <= max)) f.push('De waarde voor ' + (k === 'vezel' ? 'vezels' : k) + ' klopt niet (0 tot ' + max + ').');
+    });
+    return f;
+  };
+
+  // ---------- rauw of bereid ----------
+  // Waarschuwing als een zetmeelrijk product rauw/ongekookt is: per 100 g zit daar veel meer koolhydraat in
+  KH.RAUW = /\b(rauw|onbereid|ongekookt|droog)\b/i;
+  KH.rauwWaarschuwing = function (p) {
+    if (!p || !KH.RAUW.test(String(p.naam || '')) || !(p.kh100 >= 15)) return '';
+    return 'Let op: dit is het gewicht van het ongekookte product. Weeg je het gekookt of bereid, kies dan de gekookte of bereide variant.';
+  };
+  KH.bereidZoekterm = naam => String(naam || '').replace(/\b(rauw|onbereid|ongekookt|droog|gem)\b/gi, ' ').replace(/[^\p{L}\s-]/gu, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+
+  // ---------- statistieken per moment ----------
+  KH.perMoment = function (maaltijden, eind, n) {
+    const dagen = new Set(KH.dagTotalen([], eind, n).map(d => d.datum));
+    const m = {};
+    maaltijden.forEach(x => {
+      if (!x || !dagen.has(x.datum)) return;
+      const k = KH.MOMENTEN.includes(x.moment) ? x.moment : 'Tussendoor';
+      (m[k] ||= { moment: k, aantal: 0, totaal: 0 });
+      m[k].aantal++; m[k].totaal += x.totaal || 0;
+    });
+    return KH.MOMENTEN.filter(k => m[k]).map(k => ({ ...m[k], totaal: KH.rond(m[k].totaal), gemiddeld: KH.rond(m[k].totaal / m[k].aantal) }));
+  };
+
+  // ---------- etiket uitlezen (tekstherkenning op de telefoon) ----------
+  // Invoer: regels zoals de tekstherkenning ze geeft: {tekst, x, y, w, h} (linksboven, breedte, hoogte).
+  // Uitvoer: {koolhydraten_per_100g, koolhydraten_per_portie, portie_gram, portie_naam, opmerking} of null.
+  // Bewust voorzichtig: bij twijfel liever niets dan een verkeerde waarde.
+  const grammen = s => {
+    const r = [];
+    const re = /(?:^|[^\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:g|gr|gram)\b/gi;
+    let m;
+    while ((m = re.exec(s))) r.push(KH.getal(m[1]));
+    return r.filter(v => isFinite(v));
+  };
+  KH.uitEtiket = function (regels) {
+    if (!Array.isArray(regels)) return null;
+    const R = regels.filter(r => r && typeof r.tekst === 'string' && r.tekst.trim()).map(r => {
+      const x = +r.x || 0, y = +r.y || 0, w = +r.w || 0, h = +r.h || 10;
+      return { t: r.tekst, n: KH.norm(r.tekst).replace(/\s+/g, ' '), x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+    });
+    if (!R.length) return null;
+    const isKh = n => /kool\s*-?\s*hydra|koolhydr|carbohydr/.test(n) && !/waarvan|suiker|of which|sugar/.test(n);
+    // Label "Koolhydraten" zoeken, ook als het over twee regels staat ("KOOL-" en "HYDRATEN")
+    let lab = R.find(r => isKh(r.n));
+    if (!lab) {
+      const kool = R.find(r => /(^|\s)kool\s*-?$/.test(r.n));
+      const hyd = kool && R.filter(r => /^hydra/.test(r.n) && r.y > kool.y && r.y - kool.y < kool.h * 2.5 && Math.abs(r.cx - kool.cx) < Math.max(r.w, kool.w)).sort((a, b) => a.y - b.y)[0];
+      if (kool && hyd) {
+        const x = Math.min(kool.x, hyd.x), y = kool.y, w = Math.max(kool.x + kool.w, hyd.x + hyd.w) - x, h = hyd.y + hyd.h - y;
+        lab = { t: kool.t + hyd.t, n: 'koolhydraten', x, y, w, h, cx: x + w / 2, cy: y + h / 2, gesplitst: true };
+      }
+    }
+    if (!lab) return null;
+    // Kolomkoppen: per 100 g/ml en per portie (bv. "per reepje (38 g)")
+    let h100 = null, hPort = null, ml = false;
+    R.forEach(r => {
+      if (/100\s*(g|gr|gram|ml)\b/.test(r.n) && !h100) { h100 = r; ml = /100\s*ml/.test(r.n); }
+      const pm = /(?:per\s+)?([a-z]+)?\s*\(\s*(\d{1,4}(?:[.,]\d)?)\s*(g|ml)\s*\)/.exec(r.n) || /per\s+([a-z]+)\s+(\d{1,4}(?:[.,]\d)?)\s*(g|ml)\b/.exec(r.n);
+      if (pm && KH.getal(pm[2]) !== 100 && !hPort) {
+        const woord = pm[1] && !/^(per|van|een|1)$/.test(pm[1]) ? pm[1] : 'portie';
+        hPort = { r, naam: woord, gram: KH.getal(pm[2]) };
+      }
+    });
+    // Twee koppen op één regel: volgorde in de tekst bepaalt de kolomvolgorde
+    const zelfdeRegel = h100 && hPort && h100 === hPort.r;
+    let v100 = NaN, vPort = NaN;
+    // a) getallen in de labelregel zelf (na het woord koolhydraten)
+    const naLabel = lab.t.replace(/^.*?(kool\s*-?\s*hydra\w*|carbohydr\w*)/i, '');
+    const inline = lab.gesplitst ? [] : grammen(naLabel);
+    // b) losse regels op dezelfde hoogte, rechts van het label
+    const rij = R.filter(r => r !== lab && Math.abs(r.cy - lab.cy) < Math.max(lab.h, r.h) * 0.6 && r.x > lab.x + lab.w * 0.5)
+      .flatMap(r => grammen(r.t).map(v => ({ v, cx: r.cx }))).sort((a, b) => a.cx - b.cx);
+    if (rij.length && h100 && hPort && !zelfdeRegel) {
+      const dichtst = cx => rij.slice().sort((a, b) => Math.abs(a.cx - cx) - Math.abs(b.cx - cx))[0];
+      v100 = dichtst(h100.cx).v; const p = dichtst(hPort.r.cx); if (p.v !== v100 || rij.length === 1) vPort = rij.length > 1 ? p.v : NaN;
+      if (rij.length === 1) { const d100 = Math.abs(rij[0].cx - h100.cx), dP = Math.abs(rij[0].cx - hPort.r.cx); if (dP < d100) { vPort = v100; v100 = NaN; } }
+    } else {
+      const reeks = inline.length ? inline : rij.map(a => a.v);
+      if (reeks.length >= 2) { v100 = reeks[0]; vPort = reeks[1]; }
+      else if (reeks.length === 1) {
+        if (h100 && !hPort) v100 = reeks[0];
+        else if (hPort && !h100) vPort = reeks[0];
+        else return null; // één getal en twee (of geen) kolommen: niet te zeggen welke
+      } else {
+        // c) GDA-blokje: waarde onder het label (meestal per portie)
+        const onder = R.filter(r => r.y > lab.y + lab.h * 0.5 && r.y - (lab.y + lab.h) < lab.h * 4 && Math.abs(r.cx - lab.cx) < Math.max(lab.w, r.w) * 0.8)
+          .sort((a, b) => a.y - b.y).map(r => grammen(r.t)).find(g => g.length);
+        if (!onder) return null;
+        if (hPort) vPort = onder[0]; else if (h100) v100 = onder[0]; else return null;
+      }
+    }
+    const o = { gevonden: true, koolhydraten_per_100g: isFinite(v100) ? v100 : null, koolhydraten_per_portie: null, portie_gram: null, portie_naam: '', opmerking: '' };
+    if (isFinite(vPort) && hPort) { o.koolhydraten_per_portie = vPort; o.portie_gram = hPort.gram; o.portie_naam = hPort.naam; }
+    if (ml) o.opmerking = 'Op het etiket staat per 100 ml.';
+    if (isFinite(v100) && isFinite(vPort) && hPort) {
+      const verwacht = v100 * hPort.gram / 100;
+      if (Math.abs(verwacht - vPort) > Math.max(1.5, verwacht * 0.12)) o.opmerking = (o.opmerking + ' Per 100 g en per portie passen niet goed bij elkaar; controleer extra goed.').trim();
+    }
+    if (o.koolhydraten_per_100g === null && o.koolhydraten_per_portie === null) return null;
+    // Overige waarden per 100 g: alleen als er een kolom per 100 g is en die vooraan staat (eerste getal)
+    if (h100 && (!hPort || zelfdeRegel || h100.cx < hPort.r.cx)) {
+      const eerste = (re, metG) => {
+        const r = R.find(x => re.test(x.n) && !/waarvan|of which/.test(x.n));
+        if (!r) return null;
+        const zelf = r.t.replace(/^\D*/, '');
+        const naast = R.filter(q => q !== r && Math.abs(q.cy - r.cy) < Math.max(r.h, q.h) * 0.6 && q.x > r.x).sort((a, b) => a.x - b.x).map(q => q.t).join(' ');
+        const t = (zelf + ' ' + naast);
+        if (!metG) { const m = /(\d{1,4}(?:[.,]\d)?)\s*kcal/i.exec(t); return m ? KH.getal(m[1]) : null; }
+        const g = grammen(t); return g.length ? g[0] : null;
+      };
+      const e = { kcal100: eerste(/energie|energy/, false), eiwit100: eerste(/eiwit|protein/, true), vet100: eerste(/^vet|^fat|vetten/, true), vezel100: eerste(/vezel|fibre|fiber/, true) };
+      Object.keys(e).forEach(k => { if (e[k] !== null && isFinite(e[k])) o[k] = e[k]; });
+    }
+    return o;
   };
 
   // ---------- bordfoto ----------

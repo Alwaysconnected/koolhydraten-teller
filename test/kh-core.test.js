@@ -256,5 +256,76 @@ console.log(ok + ' goed, ' + fout + ' fout (met back-up)');
 // back-up via Drive: BOM en witruimte
 is('backup met BOM', KH.leesBackup('\uFEFF' + JSON.stringify(bk) + '\n').ok, true);
 is('backup lege tekst', KH.leesBackup('').ok, false);
+
+// ---------- etiket uitlezen ----------
+const regel = (tekst, x, y, w = 120, h = 20) => ({ tekst, x, y, w, h });
+// tabel met drie kolommen: label | per 100 g | per reepje (38 g)
+const tabel = [
+  regel('Voedingswaarde', 10, 0, 160), regel('per 100 g', 200, 0, 90), regel('per reepje (38 g)', 320, 0, 150),
+  regel('Energie', 10, 30), regel('1900 kJ / 455 kcal', 200, 30, 110), regel('722 kJ / 173 kcal', 320, 30, 110),
+  regel('Koolhydraten', 10, 60), regel('57 g', 210, 60, 50), regel('22 g', 330, 60, 50),
+  regel('waarvan suikers', 10, 90), regel('30 g', 210, 90, 50), regel('11 g', 330, 90, 50)
+];
+is('etiket tabel', KH.uitEtiket(tabel), { gevonden: true, koolhydraten_per_100g: 57, koolhydraten_per_portie: 22, portie_gram: 38, portie_naam: 'reepje', opmerking: '', kcal100: 455 });
+is('etiket echte ocr', KH.uitEtiket(require('./etiket-ocr.json')), { gevonden: true, koolhydraten_per_100g: 57, koolhydraten_per_portie: 22, portie_gram: 38, portie_naam: 'reepje', opmerking: '', kcal100: 455, eiwit100: 6.5, vet100: 21 });
+// alles op één regel (zo leest tekstherkenning soms een tabel)
+is('etiket op één regel', KH.uitEtiket([regel('Voedingswaarde per 100 g per portie (30 g)', 0, 0, 400), regel('Koolhydraten 65 g 19,5 g', 0, 30, 400)]),
+  { gevonden: true, koolhydraten_per_100g: 65, koolhydraten_per_portie: 19.5, portie_gram: 30, portie_naam: 'portie', opmerking: '' });
+// alleen per 100 ml
+is('etiket per 100 ml', KH.uitEtiket([regel('Gemiddelde voedingswaarde per 100 ml', 0, 0, 300), regel('Koolhydraten 10,6 g', 0, 30, 200)]),
+  { gevonden: true, koolhydraten_per_100g: 10.6, koolhydraten_per_portie: null, portie_gram: null, portie_naam: '', opmerking: 'Op het etiket staat per 100 ml.' });
+// suikers mogen nooit als koolhydraten tellen
+is('etiket alleen suikers', KH.uitEtiket([regel('per 100 g', 0, 0), regel('waarvan suikers 12 g', 0, 30, 200)]), null);
+// één getal zonder kolomkop: niet gokken
+is('etiket twijfel', KH.uitEtiket([regel('Koolhydraten 12 g', 0, 0, 200)]), null);
+// label over twee regels gesplitst
+is('etiket gesplitst label', KH.uitEtiket([regel('per 100 g', 200, 0, 90), regel('Kool-', 10, 40, 60, 18), regel('hydraten', 10, 60, 80, 18), regel('48 g', 210, 50, 50, 20)]).koolhydraten_per_100g, 48);
+// per 100 g en portie passen niet: extra waarschuwing
+is('etiket past niet', /controleer extra goed/.test(KH.uitEtiket([regel('per 100 g per portie (50 g)', 0, 0, 300), regel('Koolhydraten 60 g 10 g', 0, 30, 300)]).opmerking), true);
+is('etiket leeg', KH.uitEtiket([]), null);
+is('etiket geen lijst', KH.uitEtiket('tekst'), null);
+// Engelse etiketten
+is('etiket Engels', KH.uitEtiket([regel('per 100g', 0, 0), regel('Carbohydrate 72g', 0, 30, 200)]).koolhydraten_per_100g, 72);
+// komma en punt
+is('etiket punt', KH.uitEtiket([regel('per 100 g', 0, 0), regel('Koolhydraten 3.4 g', 0, 30, 200)]).koolhydraten_per_100g, 3.4);
+// kJ-getallen in de kolom mogen niet meetellen
+is('etiket kcal genegeerd', KH.uitEtiket([regel('per 100 g', 0, 0), regel('Koolhydraten', 0, 30), regel('1900 kJ', 200, 30, 60), regel('57 g', 300, 30, 50)]).koolhydraten_per_100g, 57);
+
+// ---------- overige voedingswaarden ----------
+const vp = { naam: 'Testbrood', kh100: 40, kcal100: 250, eiwit100: 9, vet100: 3.5, vezel100: 6 };
+is('voeding 50 g', KH.voeding(vp, 50), { kcal: 125, eiwit: 4.5, vet: 1.75, vezel: 3 });
+is('voeding onbekend', Number.isNaN(KH.voeding({ kh100: 10 }, 50).kcal), true);
+is('voeding 0', KH.voeding({ kcal100: 0 }, 100).kcal, 0);
+is('extra totaal', KH.extraTotaal([{ extra: KH.voeding(vp, 100) }, { extra: KH.voeding({ kh100: 5 }, 100) }]), { kcal: 250, eiwit: 9, vet: 3.5, vezel: 6, onvolledig: 1, bekend: 1 });
+is('extra valideer goed', KH.valideerExtra(vp), []);
+is('extra valideer fout', KH.valideerExtra({ kcal100: 1200, vezel100: -1 }).length, 2);
+is('extra valideer leeg mag', KH.valideerExtra({ kcal100: '' }), []);
+
+// ---------- rauw of bereid ----------
+is('rauw rijst', KH.rauwWaarschuwing({ naam: 'Rijst witte rauw', kh100: 78 }) !== '', true);
+is('rauw kip geen waarschuwing', KH.rauwWaarschuwing({ naam: 'Kipfilet rauw', kh100: 0 }), '');
+is('gekookt geen waarschuwing', KH.rauwWaarschuwing({ naam: 'Rijst witte gekookt', kh100: 28 }), '');
+is('droog pasta', KH.rauwWaarschuwing({ naam: 'Macaroni droog', kh100: 70 }) !== '', true);
+is('bereid zoekterm', KH.bereidZoekterm('Rijst witte rauw'), 'Rijst witte');
+is('bereid zoekterm gem', KH.bereidZoekterm('Pasta gem droog'), 'Pasta');
+
+// ---------- per moment ----------
+const mm = [
+  { datum: '2026-12-17', moment: 'Ontbijt', totaal: 40 }, { datum: '2026-12-16', moment: 'Ontbijt', totaal: 50 },
+  { datum: '2026-12-17', moment: 'Avondeten', totaal: 70 }, { datum: '2026-11-01', moment: 'Lunch', totaal: 99 },
+  { datum: '2026-12-15', moment: 'Raar', totaal: 5 }
+];
+is('per moment week', KH.perMoment(mm, new Date(2026, 11, 17), 7), [
+  { moment: 'Ontbijt', aantal: 2, totaal: 90, gemiddeld: 45 },
+  { moment: 'Avondeten', aantal: 1, totaal: 70, gemiddeld: 70 },
+  { moment: 'Tussendoor', aantal: 1, totaal: 5, gemiddeld: 5 }
+]);
+is('per moment leeg', KH.perMoment([], new Date(), 7), []);
+is('nevo extra', KH.vanNevo({ code: 1, naam: 'Brood', kh100: 40, basis: 'g', kcal100: 250, eiwit100: 9, vet100: 3.5 }).vet100, 3.5);
+is('nevo zonder extra', 'kcal100' in KH.vanNevo({ code: 1, naam: 'Brood', kh100: 40, basis: 'g' }), false);
+const offx = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Koek', nutriments: { carbohydrates_100g: 57, 'energy-kcal_100g': 455, proteins_100g: 6.5, fat_100g: '21', fiber_100g: 2, fiber_unit: 'mg' } } }, '123'));
+is('off extra', [offx.kcal100, offx.eiwit100, offx.vet100, offx.vezel100], [455, 6.5, 21, undefined]);
+is('ai extra onzin weg', KH.vanAI({ koolhydraten_per_100g: 10, kcal100: 5000, eiwit100: 'x' }).kcal100, undefined);
+console.log(ok + ' goed, ' + fout + ' fout (1.11)');
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

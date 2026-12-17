@@ -89,3 +89,11 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ## Nog te doen (ideeën)
 
 - Eenheden zoals snee en stuk uit Portie-online van het RIVM.
+
+## Nieuw in 1.11
+
+- **Etiket lezen zonder internet**: foto van de voedingswaardetabel wordt op de telefoon gelezen (Google ML Kit tekstherkenning). Je controleert de waarden altijd zelf op het controlescherm.
+- **Overige voedingswaarden** (kcal, eiwit, vet, vezels): uit NEVO, Open Food Facts of het etiket; optioneel in het formulier.
+- **Rauw of bereid**: waarschuwing bij rauwe/droge zetmeelproducten, met een knop om de bereide variant te zoeken.
+- **Per moment**: gemiddelde koolhydraten per ontbijt, lunch, avondeten enz. over week of maand.
+- **Eigen logo** als app-icoon (bron: `assets/logo-bron.png`, opnieuw maken met `python3 scripts/maak-icoon.py`).

@@ -1,4 +1,7 @@
-"""Tekent het app-icoon en het opstartscherm van de Koolhydraten teller.
+"""Maakt het app-icoon en het opstartscherm van de Koolhydraten teller.
+
+Staat er een logo in assets/logo-bron.png (vierkant, liefst met doorzichtige achtergrond),
+dan wordt dat logo gebruikt. Anders tekent het script een eenvoudig icoon (wit bord met KH).
 
 Gebruik:  python3 scripts/maak-icoon.py [pad/naar/vet-lettertype.ttf]
 Nodig:    Python 3 met Pillow (pip install pillow)
@@ -72,19 +75,39 @@ def afgerond(im, straal):
     return uit
 
 
+BRON = os.path.join(ROOT, 'assets', 'logo-bron.png')
+EIGEN_LOGO = os.path.exists(BRON)
+if EIGEN_LOGO:
+    _bron = Image.open(BRON).convert('RGBA')
+    _bron = _bron.crop(_bron.getbbox() or (0, 0, *_bron.size))
+
+    def logo(maat, achtergrond=True, schaal=1.0):
+        # Eigen logo, gecentreerd; achtergrond wit als dat gevraagd wordt
+        doek = Image.new('RGBA', (maat, maat), (10, 125, 232, 255) if achtergrond else (0, 0, 0, 0))
+        z = max(1, int(maat * schaal))
+        b = _bron.copy(); b.thumbnail((z, z), Image.LANCZOS)
+        doek.alpha_composite(b, ((maat - b.size[0]) // 2, (maat - b.size[1]) // 2))
+        return doek
+
+ACHTERGROND = '#0A7DE8' if EIGEN_LOGO else '#13294B'
 DICHTHEID = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 for naam, f in DICHTHEID.items():
     map_ = os.path.join(RES, 'mipmap-' + naam)
     os.makedirs(map_, exist_ok=True)
     gewoon = int(48 * f)
-    afgerond(logo(gewoon, True, 0.78), int(gewoon * 0.18)).save(os.path.join(map_, 'ic_launcher.png'))
-    rond_masker(logo(gewoon, True, 0.78)).save(os.path.join(map_, 'ic_launcher_round.png'))
+    if EIGEN_LOGO:
+        # het logo is zelf al een afgerond vierkant; rond: blauwe cirkel met het logo erin
+        logo(gewoon, False, 1.0).save(os.path.join(map_, 'ic_launcher.png'))
+        rond_masker(logo(gewoon, True, 0.98)).save(os.path.join(map_, 'ic_launcher_round.png'))
+    else:
+        afgerond(logo(gewoon, True, 0.78), int(gewoon * 0.18)).save(os.path.join(map_, 'ic_launcher.png'))
+        rond_masker(logo(gewoon, True, 0.78)).save(os.path.join(map_, 'ic_launcher_round.png'))
     # adaptief: 108dp vlak, logo binnen de veilige zone (66dp)
     voor = int(108 * f)
-    logo(voor, False, 0.56).save(os.path.join(map_, 'ic_launcher_foreground.png'))
+    logo(voor, False, 0.66 if EIGEN_LOGO else 0.56).save(os.path.join(map_, 'ic_launcher_foreground.png'))
 
 with open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w') as fh:
-    fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#13294B</color>\n</resources>\n')
+    fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">' + ACHTERGROND + '</color>\n</resources>\n')
 
 # opstartscherm: donkerblauw met het logo in het midden, in elke bestaande maat
 for map_ in sorted(os.listdir(RES)):
@@ -93,10 +116,15 @@ for map_ in sorted(os.listdir(RES)):
         continue
     w, h = Image.open(p).size
     bg = Image.new('RGBA', (w, h), NAVY + (255,))
-    l = logo(int(min(w, h) * 0.42), False, 0.95)
+    l = logo(int(min(w, h) * (0.62 if EIGEN_LOGO else 0.42)), False, 0.95)
     bg.alpha_composite(l, ((w - l.size[0]) // 2, (h - l.size[1]) // 2))
     bg.convert('RGB').save(p)
 
 os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
-afgerond(logo(1024, True, 0.78), 180).save(os.path.join(ROOT, 'assets', 'icoon-1024.png'))
-print('Klaar. Lettertype:', LETTER)
+if EIGEN_LOGO:
+    logo(1024, False, 1.0).save(os.path.join(ROOT, 'assets', 'icoon-1024.png'))
+else:
+    afgerond(logo(1024, True, 0.78), 180).save(os.path.join(ROOT, 'assets', 'icoon-1024.png'))
+# kleinere versie voor in de app (vergrendelscherm, over deze app)
+logo(512, False, 1.0).save(os.path.join(ROOT, 'assets', 'logo-512.png'))
+print('Klaar.', 'Eigen logo gebruikt.' if EIGEN_LOGO else 'Lettertype: ' + LETTER)

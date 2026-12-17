@@ -5,7 +5,7 @@ Gebruik:  python3 nevo_naar_json.py NEVO2025_v9.0.csv nevo.json "2025/9.0"
 Wat het doet:
 - leest het hoofdbestand (scheidingsteken |, UTF-8)
 - neemt per voedingsmiddel over: NEVO-code, naam, synoniem, eenheid (per 100 g of per 100 ml)
-  en "CHO (g)" = beschikbare koolhydraten
+  en "CHO (g)" = beschikbare koolhydraten; als ze er zijn ook energie (kcal), eiwit, vet en vezels
 - de waarden worden ongewijzigd overgenomen (alleen de decimale komma wordt een punt),
   zoals de gebruiksvoorwaarden van het RIVM vragen
 - stopt met een fout als een kolom ontbreekt of een waarde geen getal is
@@ -21,6 +21,8 @@ KOLOMMEN = {
     'hoeveel': 'Hoeveelheid/Quantity',
     'kh': 'CHO (g)',
 }
+# Overige voedingswaarden: mogen leeg zijn (dan weggelaten)
+EXTRA = {'kcal100': 'ENERCC (kcal)', 'eiwit100': 'PROT (g)', 'vet100': 'FAT (g)', 'vezel100': 'FIBT (g)'}
 
 
 def getal(s, regel):
@@ -34,7 +36,7 @@ def getal(s, regel):
 def main(invoer, uitvoer, versie):
     with open(invoer, encoding='utf-8-sig', newline='') as f:
         lezer = csv.DictReader(f, delimiter='|')
-        ontbreekt = [k for k in KOLOMMEN.values() if k not in lezer.fieldnames]
+        ontbreekt = [k for k in list(KOLOMMEN.values()) + list(EXTRA.values()) if k not in lezer.fieldnames]
         if ontbreekt:
             raise SystemExit('Kolommen ontbreken: ' + ', '.join(ontbreekt))
         producten = []
@@ -51,6 +53,10 @@ def main(invoer, uitvoer, versie):
                 'kh100': kh,
                 'basis': 'ml' if hoeveel == 'per100ml' else 'g',
             }
+            for veld, kolom in EXTRA.items():
+                w = r[kolom].strip()
+                if w:
+                    p[veld] = getal(w, i)
             syn = r[KOLOMMEN['syn']].strip()
             if syn:
                 p['syn'] = syn
