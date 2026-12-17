@@ -28,7 +28,7 @@ De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functi
 3. Pak de zip uit op je telefoon en open `app-debug.apk`.
 4. Sta toe dat je browser of bestandsbeheerder apps mag installeren ("onbekende bronnen").
 
-Het is een *debug*-versie, ondertekend met een testsleutel. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg.**
+Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sleutel (geheimen `KS_BASE64` en `KS_PASS` in de repository), zodat een update over de vorige versie heen gaat. Bewaar het sleutelbestand en het wachtwoord ook zelf, bijvoorbeeld in je wachtwoordmanager: zonder die sleutel kan een nieuwe versie niet meer over de oude heen. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg.**
 
 ## Zo is het opgebouwd
 

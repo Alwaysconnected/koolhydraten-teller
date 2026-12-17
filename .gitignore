@@ -9,3 +9,5 @@ android/app/src/main/assets/public/
 android/capacitor-cordova-android-plugins/
 .idea/
 .DS_Store
+android/app/vaste-sleutel.jks
+*.jks

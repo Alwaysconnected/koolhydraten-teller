@@ -7,8 +7,8 @@ android {
         applicationId "nl.koolhydratenteller.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,7 +16,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Vaste sleutel, zodat een nieuwe versie over de oude heen kan worden geinstalleerd.
+    // GitHub zet het bestand vaste-sleutel.jks neer uit het geheim KS_BASE64; het wachtwoord komt uit KS_PASS.
+    // Ontbreekt het bestand (bijv. lokaal bouwen), dan gebruikt Android de gewone tijdelijke debug-sleutel.
+    def vasteSleutel = file('vaste-sleutel.jks')
+    signingConfigs {
+        vast {
+            if (vasteSleutel.exists()) {
+                storeFile vasteSleutel
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'koolhydraten'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (vasteSleutel.exists()) {
+                signingConfig signingConfigs.vast
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
