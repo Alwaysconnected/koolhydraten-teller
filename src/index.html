@@ -54,8 +54,9 @@ section>h2:first-child,section>div>h2:first-child{margin-top:4px}
 .appbalk h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .appbalk .versie{font-size:12px;opacity:.65;font-variant-numeric:tabular-nums}
 nav{position:sticky;top:0;z-index:5;background:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.15)}
-nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:10px 8px 9px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0 6px}
+nav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:10px 2px 9px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+@media (max-width:360px){nav a{font-size:13px}}
 nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
 main.wrap{padding-top:14px;padding-bottom:120px}
 
