@@ -7,7 +7,10 @@ const www = path.join(root, 'www');
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www);
 const kopie = (van, naar) => { fs.copyFileSync(path.join(root, van), path.join(www, naar)); console.log(van + ' -> www/' + naar); };
-kopie('src/index.html', 'index.html');
+// index.html met het versienummer uit package.json
+const versie = require(path.join(root, 'package.json')).version.replace(/\.0$/, '');
+fs.writeFileSync(path.join(www, 'index.html'), fs.readFileSync(path.join(root, 'src/index.html'), 'utf8').split('__VERSIE__').join(versie));
+console.log('src/index.html -> www/index.html (versie ' + versie + ')');
 kopie('src/kh-core.js', 'kh-core.js');
 kopie('data/nevo.json', 'nevo.json');
 kopie('node_modules/@zxing/library/umd/index.min.js', 'zxing.min.js');

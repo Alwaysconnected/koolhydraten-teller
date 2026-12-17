@@ -6,89 +6,189 @@
 <title>Koolhydraten teller</title>
 <meta name="claude:search" content="Een Nederlandse koolhydraten-teller voor de telefoon. Je bouwt een eigen productendatabase met koolhydraten per 100 gram en eenheden zoals een snee of stuk, stelt een maaltijd samen en de app telt de koolhydraten op. Maaltijden worden met datum en tijd bewaard in een historie, elke wijziging komt in een logboek en nieuwe producten gaan eerst langs een controlescherm. Lijkt op een eetdagboek of koolhydratenteller.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110f);--ink:light-dark(#16120f,#f4efe9);--mut:light-dark(#5f564f,#b7aca2);--band:light-dark(#ffe27a,#3b2f0c);--acc:light-dark(#d93a1f,#ff7a5c);--line:light-dark(#e7e0d8,#332b25);--card:light-dark(#faf6f1,#1d1916);--warn:light-dark(#fff1c7,#3a2e10)}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fb,#0a1220);--card:light-dark(#ffffff,#111c2c);--ink:light-dark(#15253d,#e6edf5);--mut:light-dark(#5a6a7e,#97a7bb);
+--line:light-dark(#e2e9f0,#1f2f45);--chip:light-dark(#e6f1f9,#16263c);--navy:light-dark(#13294b,#0d1d36);--acc:light-dark(#2f9e5f,#5cd08f);--opacc:light-dark(#ffffff,#05200f);
+--blauw:light-dark(#1d5fa8,#7fb6f0);--accz:light-dark(#e5f5eb,#11301f);--warn:light-dark(#fff6dc,#2b2412);--warnink:light-dark(#6b4e00,#f1d58a);--err:light-dark(#b42318,#ff8a7a);
+--sch:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
-button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}
-button:disabled{opacity:.45;cursor:default}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+input,select{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:var(--chip);width:100%;outline:none}
+input:focus,select:focus{border-color:var(--acc);background:var(--card)}
+input::placeholder{color:var(--mut)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--chip);cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:break-word}
+button.hoofd{background:var(--acc);color:var(--opacc)}
+button:disabled{opacity:.4;cursor:default}
+button:active:not(:disabled){transform:scale(.98)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
 [hidden]{display:none!important}
+h2{font-size:18px;line-height:1.2;margin:22px 0 10px;font-weight:700}
+section>h2:first-child,section>div>h2:first-child{margin-top:4px}
+.kaart{background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:14px}
+.rij{display:flex;gap:8px;align-items:center}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.leeg{color:var(--mut);margin:12px 2px;font-size:14px}
+.status{font-size:13px;color:var(--mut);margin:14px 2px 0}
+.kh{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--blauw)}
+.x{min-width:40px;min-height:40px;padding:0;background:none;font-size:20px;line-height:1;color:var(--mut);border-radius:10px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:6px;background:var(--chip);color:var(--mut);vertical-align:1px}
+.tag.schat{background:var(--warn);color:var(--warnink)}
+.scanlab{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--accz);color:var(--acc);font-weight:600;cursor:pointer;white-space:nowrap}
+.scanlab:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.scanlab input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.melding-blok{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.melding-blok b{color:inherit}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px;border-radius:12px;background:var(--accz);font-weight:600;font-size:14px}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--acc)}
+.acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.acties .hoofd{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* kopbalk en tabs */
+.appbalk{background:var(--navy);color:#fff;padding:12px 0 2px}
+.appbalk .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.appbalk h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
+.appbalk .versie{font-size:12px;opacity:.65;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:10px 8px 9px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
+main.wrap{padding-top:14px;padding-bottom:120px}
+
+/* totaal (alleen bij Maaltijd) */
+#top{background:var(--chip);color:var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+#top .lab{font-size:13px;color:var(--mut);margin:0;font-weight:600}
+.getal{display:flex;align-items:baseline;gap:6px;margin:2px 0}
+#totaal{font-size:42px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
+:root[data-theme=dark] #totaal{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #totaal{color:#fff}}
+.getal span{font-size:15px;font-weight:600;color:var(--mut)}
+#top p.hint{margin:2px 0 12px;font-size:12px;color:var(--mut)}
+#top button{background:var(--card);color:var(--ink);min-height:38px;padding:8px 14px;font-size:14px;box-shadow:var(--sch)}
+
+/* zoeken en lijsten */
+.lijst{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.lijst:empty{display:none}
+.lijst li{display:flex;align-items:center;gap:10px;padding:11px 8px 11px 14px}
+.lijst li+li{border-top:1px solid var(--line)}
+.lijst li>div{flex:1}
+.lijst small,.res small{display:block;color:var(--mut);font-size:13px}
+.lijst .kh small{display:inline;font-weight:400;margin-left:3px}
+.lijst li>button:not(.x){min-height:36px;padding:6px 12px;font-size:13px}
+.res{list-style:none;margin:8px 0 0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.res li+li{border-top:1px solid var(--line)}
+.res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;border-radius:0;font-weight:400;padding:11px 14px;background:none}
+.res button b{font-weight:600}
+.res button>span{grid-row:1/3;grid-column:2;align-self:center;color:var(--mut);font-size:13px;white-space:nowrap}
+#m-geen{margin-top:10px}
+h3.kop{font-size:13px;margin:16px 2px 8px;color:var(--mut);font-weight:600;text-transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-weight:500;background:var(--card);box-shadow:var(--sch);text-align:left;min-height:40px;padding:8px 12px;font-size:14px}
+.chips small{color:var(--mut);margin-left:6px;font-size:12px}
+.opslaanblok{margin-top:12px;background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:14px}
+.opslaanblok label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.opslaanblok summary{display:block;padding:12px 0 0;color:var(--acc);font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.opslaanblok summary::-webkit-details-marker{display:none}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* bordfoto */
+.brij{background:var(--card);border-radius:14px;box-shadow:var(--sch);padding:12px;margin:8px 0}
+.brij-kop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.brij-kop small{color:var(--mut);font-size:12px}
+.brij-in{display:grid;grid-template-columns:minmax(0,1fr) 6em;gap:8px;margin-top:8px}
+.brij-kh{margin-top:6px;font-weight:700;font-size:14px}
+.zeker-laag{color:var(--warnink)}
+
+/* formulier en controle */
+form label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 2px 6px}
+form .hint{font-weight:400}
+.erij{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 40px;gap:8px;margin-top:8px;align-items:center}
+.ai{background:var(--accz);border-radius:16px;padding:14px;margin:0 0 6px}
+.ai p{margin:0 0 10px;font-size:14px}
+.ai .knoppen .scanlab,.ai .knoppen button{flex:1}
+.ai button{background:var(--card)}
+#ai-online{background:var(--acc);color:var(--opacc)}
+#ai-bericht{margin:10px 0 0;font-size:14px}
+#ai-bericht:empty{display:none}
+#ai-bericht.fout{color:var(--err)}
+#f-bronnen{margin:6px 0 0;padding-left:18px;font-size:13px}
+#f-fout,#c-fout{color:var(--err);font-weight:600;margin:12px 2px 0;font-size:14px}
+#f-fout:empty,#c-fout:empty{display:none}
+#f-eplus{margin-top:8px;background:none;color:var(--acc);padding-left:2px}
+#controle{background:var(--card);border-radius:18px;box-shadow:var(--sch);padding:16px;border-top:4px solid var(--navy)}
+#controle h3{margin:0 0 2px;font-size:20px}
+#controle>p{margin:0;color:var(--mut);font-size:14px}
+#controle dl{display:grid;grid-template-columns:minmax(0,1fr);margin:12px 0 0}
+#controle dt{color:var(--mut);font-size:12px;margin-top:10px}
+#controle dd{margin:0;font-weight:600;overflow-wrap:break-word}
+#c-kh{font-size:28px;font-weight:800;line-height:1.1;color:var(--blauw)}
+#c-wijz{margin:6px 0 0;padding-left:18px;font-size:14px}
+#c-wijzblok{margin-top:12px;font-size:14px}
+#controle .acties{flex-direction:column}
+#controle .acties button{width:100%}
+
+/* historie */
+.wissel{display:inline-flex;padding:3px;background:var(--chip);border-radius:12px;margin:0 0 12px}
+.wissel button{min-height:34px;padding:6px 16px;background:none;border-radius:9px;font-size:14px;color:var(--mut)}
+.wissel button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sch)}
+#o-kop{display:flex;gap:10px;margin:0 0 10px}
+#o-kop>div{flex:1;background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:12px 14px}
+#o-kop b{display:block;font-size:24px;line-height:1.15}
+#o-kop span{color:var(--mut);font-size:12px}
+.balken{display:grid;gap:6px;background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:14px}
+.bal{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:13px}
+.bal i{display:block;height:10px;background:var(--acc);border-radius:999px;min-width:2px}
+.bal.leeg i{background:var(--line)}
+.bal span:first-child{color:var(--mut)}
+.bal span:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.dag{margin:0 0 14px;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.dag h3{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:0;padding:12px 14px;background:var(--chip);font-weight:700}
+.dag h3 span:last-child,.dag summary .kh{color:var(--blauw)}
+.dag details+details{border-top:1px solid var(--line)}
+.dag summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.dag summary::-webkit-details-marker{display:none}
+.dag summary>b{font-variant-numeric:tabular-nums}
+.dag summary>span:nth-child(2){color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dag summary>span:nth-child(2) b{color:var(--ink)}
+.dag details ul{list-style:none;margin:0;padding:0 14px}
+.dag details li{display:flex;gap:10px;justify-content:space-between;padding:4px 0;font-size:14px}
+.dag details li small{color:var(--mut)}
+.dag details .acties{margin:8px 14px 14px}
+.dag details .acties button{min-height:36px;padding:6px 12px;font-size:13px}
+#h-log{list-style:none;margin:8px 0 0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+#h-log:empty{display:none}
+#h-log>li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;padding:11px 14px;font-size:14px;align-items:baseline}
+#h-log>li+li{border-top:1px solid var(--line)}
+#h-log .stip{width:8px;height:8px;border-radius:50%;background:var(--acc);align-self:center}
+#h-log .stip.rood{background:var(--err)}
+#h-log .stip.grijs{background:var(--mut)}
+#h-log .wat b{font-weight:600}
+#h-log .wat span{color:var(--mut)}
+#h-log time{color:var(--mut);font-size:12px;white-space:nowrap}
+#h-log details{grid-column:2/4}
+#h-log summary{font-size:12px;color:var(--acc);cursor:pointer;list-style:none;font-weight:600}
+#h-log summary::-webkit-details-marker{display:none}
+#h-log details ul{margin:4px 0 0;padding-left:16px;color:var(--mut);font-size:13px}
+
+/* hoeveelheid kiezen, melding, voet */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:10px 0 calc(16px + env(safe-area-inset-bottom))}
+#sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+#sheet h3{margin:0 0 10px;font-size:18px}
+#s-kh{font-size:26px;font-weight:800;margin:12px 0 8px;color:var(--blauw)}
+#s-nevo,#sheet .klein{font-size:13px;color:var(--mut);margin:0 0 8px}
+#sheet .klein button,#s-nevo button{min-height:34px;padding:4px 12px;font-size:13px}
+#melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+footer{font-size:12px;color:var(--mut);padding:0 0 40px}
+footer p{margin:0 0 6px}
 </style>
 </head>
 <body>
 
-<style>
-#top{background:var(--band);padding:18px 0 20px}
-#top h1{font-size:17px;margin:0;font-weight:600}
-.getal{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px;flex-wrap:wrap}
-#totaal{font-size:clamp(64px,18vw,104px);font-weight:800;line-height:1;letter-spacing:-.02em}
-.getal span{font-size:20px;font-weight:600}
-#top p{margin:6px 0 12px;font-size:14px}
-.knoppen{display:flex;gap:8px;flex-wrap:wrap}
-</style>
-<header id="top">
-  <div class="wrap">
-    <h1>Koolhydraten teller</h1>
-    <div class="getal" aria-live="polite"><b id="totaal">0</b><span>gram koolhydraten in deze maaltijd</span></div>
-    <p>Vul dit totaal in bij je Omnipod 5. Deze app rekent geen insuline.</p>
-    <div class="knoppen">
-      <button type="button" id="kopieer">Kopieer totaal</button>
-      <button type="button" id="leeg">Maaltijd leegmaken</button>
-    </div>
-  </div>
-</header>
-
-<style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;padding:0 6px}
-nav a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:12px 10px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
-main.wrap{padding:20px 16px 120px}
-h2{font-size:24px;line-height:1.1;margin:0 0 12px}
-.rij{display:flex;gap:8px;align-items:center}
-.lijst{list-style:none;margin:12px 0 0;padding:0}
-.lijst li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.lijst li>div{flex:1}
-.lijst small,.res small{display:block;color:var(--mut);font-size:14px}
-.kh{font-weight:800;font-size:18px;white-space:nowrap}
-.x{min-width:44px;padding:0;border:0;font-size:24px;line-height:1;color:var(--mut)}
-.res{list-style:none;margin:8px 0 0;padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
-.res li+li{border-top:1px solid var(--line)}
-.res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;border:0;border-radius:0;font-weight:400;padding:10px 14px}
-.res button>span{grid-row:1/3;grid-column:2;align-self:center;color:var(--mut);font-size:14px;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--mut);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--mut);vertical-align:2px}
-.leeg{color:var(--mut);margin:14px 0}
-.scanlab{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
-.scanlab:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-.scanlab input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.status{font-size:14px;color:var(--mut);margin:16px 0 0}
-.opslaanblok{margin-top:18px;padding:14px;background:var(--card);border-radius:14px}
-.opslaanblok label{display:block;font-weight:600;margin-bottom:4px}
-.opslaanblok .rij{flex-wrap:wrap}
-.opslaanblok .rij input{flex:1 1 160px;width:auto}
-.opslaanblok summary{display:block;min-height:44px;padding:12px 0 0;color:var(--mut);font-size:15px;text-decoration:underline}
-h3.kop{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{font-weight:400;border-color:var(--line);background:var(--card);text-align:left}
-.chips button b{font-weight:600}
-.chips small{color:var(--mut);margin-left:6px}
-.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px;border:2px solid var(--acc);border-radius:12px;font-weight:600}
-.check input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--acc)}
-.brij{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
-.brij-kop{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.brij-kop small{color:var(--mut)}
-.brij-in{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;margin-top:6px}
-.brij-kh{margin-top:4px;font-weight:700}
-.zeker-laag{color:var(--acc)}
-.tag.schat{border-color:var(--acc);color:var(--acc)}
-.melding-blok{background:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
-</style>
+<div class="appbalk"><div class="wrap"><h1>Koolhydraten teller</h1><span class="versie">v__VERSIE__</span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd">Maaltijd</a>
@@ -101,7 +201,15 @@ h3.kop{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 <main class="wrap">
 
 <section id="v-maaltijd">
-  <h2>Wat eet je?</h2>
+  <header id="top">
+    <p class="lab">Deze maaltijd</p>
+    <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
+    <p class="hint">Vul dit in bij je Omnipod 5. Deze app rekent geen insuline.</p>
+    <div class="knoppen">
+      <button type="button" id="kopieer">Kopieer</button>
+      <button type="button" id="leeg">Leegmaken</button>
+    </div>
+  </header>
   <div class="rij">
     <input id="m-zoek" type="search" placeholder="Zoek product of merk" aria-label="Zoek product" autocomplete="off">
     <label class="scanlab">Scan<input id="m-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
@@ -109,11 +217,11 @@ h3.kop{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:600}
   <label class="scanlab" id="m-bordknop" hidden style="margin-top:8px;width:100%">Foto van je bord (schatting)<input id="m-bord" type="file" accept="image/*" aria-label="Foto van je bord"></label>
   <p id="bord-status" role="status" class="leeg" hidden></p>
   <div id="bord" hidden>
-    <h3 style="font-size:20px;margin:16px 0 6px">Bord controleren</h3>
+    <h2>Bord controleren</h2>
     <div class="melding-blok">Dit is een <b>schatting</b> van Claude op basis van de foto. Gewicht schatten van een foto zit er vaak naast. Weeg als het kan en pas de grammen en producten aan.</div>
     <div id="bord-rijen"></div>
-    <p id="bord-opm" class="leeg" style="font-size:14px"></p>
-    <div id="bord-totaal" style="font-size:22px;font-weight:800;margin:10px 0"></div>
+    <p id="bord-opm" class="leeg"></p>
+    <div id="bord-totaal" style="font-size:20px;font-weight:800;margin:10px 2px"></div>
     <label class="check"><input type="checkbox" id="bord-ok"> Ik heb de producten en grammen gecontroleerd.</label>
     <div class="acties"><button type="button" class="hoofd" id="bord-toevoegen" disabled>Toevoegen aan maaltijd</button><button type="button" id="bord-weg">Annuleren</button></div>
   </div>
@@ -130,9 +238,9 @@ h3.kop{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:600}
       <div><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Snack</option><option>Tussendoor</option><option>Snoep</option></select></div>
       <div><label for="m-tijd">Tijdstip</label><input id="m-tijd" type="datetime-local"></div>
     </div>
-    <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:10px">Opslaan in historie</button>
-    <details id="g-maak"><summary>Bewaar deze combinatie als gerecht</summary>
-      <div class="rij" style="margin-top:6px"><input id="g-naam" placeholder="bv. Mijn ontbijt" aria-label="Naam gerecht" autocomplete="off"><button type="button" id="g-bewaar">Bewaar</button></div>
+    <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:12px">Opslaan in historie</button>
+    <details id="g-maak"><summary>Bewaar als gerecht</summary>
+      <div class="rij" style="margin-top:8px"><input id="g-naam" placeholder="bv. Mijn ontbijt" aria-label="Naam gerecht" autocomplete="off"><button type="button" id="g-bewaar">Bewaar</button></div>
     </details>
   </div>
 </section>
@@ -142,40 +250,13 @@ h3.kop{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:600}
   <input id="p-zoek" type="search" placeholder="Zoek in je producten" aria-label="Zoek in je producten" autocomplete="off">
   <ul class="lijst" id="p-lijst"></ul>
   <p class="leeg" id="p-leeg">Je eigen productenlijst is nog leeg. Voeg een product toe via Toevoegen.</p>
-  <h2 style="margin-top:28px">Mijn gerechten</h2>
+  <h2>Mijn gerechten</h2>
   <ul class="lijst" id="g-lijst"></ul>
-  <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar deze combinatie als gerecht.</p>
+  <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar als gerecht.</p>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
   <p class="status" id="nevo-status" hidden></p>
 </section>
 
-<style>
-form label{display:block;font-weight:600;margin:14px 0 4px}
-form .hint{font-weight:400;color:var(--mut);font-size:14px}
-.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.erij{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}
-.ai{background:var(--card);border-radius:14px;padding:14px;margin:6px 0 4px}
-.ai p{margin:0 0 10px;font-size:14px;color:var(--mut)}
-.ai .knoppen .scanlab,.ai .knoppen button{flex:1}
-#ai-bericht{margin:10px 0 0;font-size:14px}
-#ai-bericht.fout{color:var(--acc)}
-#f-bronnen{margin:6px 0 0;padding-left:18px;font-size:14px}
-#f-fout{color:var(--acc);font-weight:600;margin:12px 0 0}
-.acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.acties .hoofd{flex:1}
-#controle{border:2.5px solid var(--acc);border-radius:16px;padding:16px}
-#controle h3{margin:0 0 4px;font-size:22px}
-#controle dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:14px 0}
-#controle dt{font-size:14px;margin-top:8px}
-#controle dt{color:var(--mut)}
-#controle dd{margin:0;font-weight:600;overflow-wrap:break-word}
-#c-kh{font-size:30px;font-weight:800;line-height:1.1}
-.melding-blok{background:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
-#c-wijz{margin:6px 0 0;padding-left:18px;font-size:15px}
-#controle .acties{flex-direction:column}
-#controle .acties button{width:100%}
-button{overflow-wrap:break-word}
-</style>
 <section id="v-nieuw" hidden>
   <div id="f-blok">
   <h2 id="f-titel">Nieuw product</h2>
@@ -188,11 +269,11 @@ button{overflow-wrap:break-word}
     </div>
     <p id="ai-bericht" role="status"></p>
     <ul id="f-bronnen"></ul>
-    <details id="ai-ruw" hidden><summary style="font-size:14px;color:var(--mut);min-height:36px">Bekijk wat Claude terugstuurde</summary><pre id="ai-ruw-tekst" style="white-space:pre-wrap;font-size:13px;margin:6px 0 0"></pre></details>
+    <details id="ai-ruw" hidden><summary style="font-size:13px;color:var(--mut)">Bekijk wat Claude terugstuurde</summary><pre id="ai-ruw-tekst" style="white-space:pre-wrap;font-size:12px;margin:6px 0 0"></pre></details>
   </div>
 
-  <form id="f-form" novalidate>
-    <label for="f-naam">Naam</label>
+  <form id="f-form" novalidate class="kaart" style="margin-top:10px">
+    <label for="f-naam" style="margin-top:0">Naam</label>
     <input id="f-naam" autocomplete="off" placeholder="bv. Volkorenbrood">
     <label for="f-merk">Merk <span class="hint">(mag leeg)</span></label>
     <input id="f-merk" autocomplete="off">
@@ -205,9 +286,9 @@ button{overflow-wrap:break-word}
       <div class="knoppen" style="margin-top:8px"><button type="button" class="hoofd" id="f-bestaat-maaltijd">Toevoegen aan maaltijd</button><button type="button" id="f-bestaat-wijzig">Wijzigen</button></div></div>
     <label for="f-kh">Koolhydraten per 100 g <span class="hint">(niet "waarvan suikers")</span></label>
     <input id="f-kh" inputmode="decimal" autocomplete="off" placeholder="bv. 41,5">
-    <label>Eenheden <span class="hint">(gram per snee, stuk, schep… gram zit er standaard in)</span></label>
+    <label>Eenheden <span class="hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
     <div id="f-eenheden"></div>
-    <button type="button" id="f-eplus" style="margin-top:8px">+ Eenheid</button>
+    <button type="button" id="f-eplus">+ Eenheid toevoegen</button>
     <p id="f-fout" role="alert"></p>
     <div class="acties">
       <button type="submit" class="hoofd" id="f-controleer">Controleren</button>
@@ -219,12 +300,12 @@ button{overflow-wrap:break-word}
 
   <div id="controle" hidden role="region" aria-labelledby="c-titel">
     <h3 id="c-titel">Klopt dit?</h3>
-    <p style="margin:0;color:var(--mut)">Vergelijk alles met de verpakking. Pas daarna wordt het opgeslagen.</p>
+    <p>Vergelijk alles met de verpakking. Pas daarna wordt het opgeslagen.</p>
     <div id="c-bron"></div>
     <dl id="c-lijst"></dl>
     <div id="c-waarsch"></div>
     <div id="c-wijzblok" hidden><b>Wat verandert er</b><ul id="c-wijz"></ul></div>
-    <p id="c-fout" style="color:var(--acc);font-weight:600"></p>
+    <p id="c-fout"></p>
     <div class="acties">
       <button type="button" class="hoofd" id="c-ok">Klopt, opslaan</button>
       <button type="button" id="c-terug">Terug, aanpassen</button>
@@ -232,60 +313,21 @@ button{overflow-wrap:break-word}
   </div>
 </section>
 
-<style>
-.dag{margin:0 0 22px}
-.dag h3{display:flex;justify-content:space-between;gap:10px;font-size:18px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
-details{border-bottom:1px solid var(--line)}
-summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;cursor:pointer;min-height:44px;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary span{color:var(--mut);font-size:14px}
-details ul{list-style:none;margin:0;padding:0 0 4px}
-details li{display:flex;gap:10px;justify-content:space-between;padding:4px 0;font-size:15px}
-details li small{color:var(--mut)}
-details .acties{margin:6px 0 12px}
-#h-log{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
-#h-log li{padding:8px 0;border-bottom:1px solid var(--line)}
-#h-log time{color:var(--mut);font-size:14px;display:block}
-#h-log ul{margin:2px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
-</style>
-<style>
-.wissel{display:flex;gap:0;margin:0 0 12px;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;width:max-content}
-.wissel button{border:0;border-radius:0;min-width:96px}
-.wissel button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#o-kop{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 10px}
-#o-kop b{display:block;font-size:30px;line-height:1.1}
-#o-kop span{color:var(--mut);font-size:14px}
-.balken{display:grid;gap:3px;margin:0 0 26px}
-.bal{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
-.bal i{display:block;height:14px;background:var(--acc);border-radius:3px;min-width:2px}
-.bal.leeg i{background:var(--line)}
-.bal span:last-child{text-align:right;font-weight:600}
-</style>
 <section id="v-historie" hidden>
   <h2>Overzicht</h2>
   <div class="wissel" role="group" aria-label="Periode"><button type="button" id="o-week" aria-pressed="true">Week</button><button type="button" id="o-maand" aria-pressed="false">Maand</button></div>
   <div id="o-kop"></div>
   <div class="balken" id="o-balken"></div>
-  <h2>Historie</h2>
+  <h2>Maaltijden</h2>
   <div id="h-lijst"></div>
   <p class="leeg" id="h-leeg">Nog geen maaltijden opgeslagen. Stel een maaltijd samen en tik op Opslaan in historie.</p>
-  <h2 style="margin-top:28px">Logboek</h2>
-  <p style="margin:0;color:var(--mut);font-size:14px">Alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.</p>
+  <h2>Logboek</h2>
   <ul id="h-log"></ul>
   <p class="leeg" id="h-logleeg">Nog niets gebeurd.</p>
 </section>
 
 </main>
 
-<style>
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:3px solid var(--acc);box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:16px 0 calc(16px + env(safe-area-inset-bottom))}
-#sheet h3{margin:0 0 10px;font-size:20px}
-#s-kh{font-size:28px;font-weight:800;margin:10px 0}
-#s-nevo{font-size:14px;color:var(--mut);margin:0 0 10px}
-#melding{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px)}
-footer{font-size:13px;color:var(--mut);padding:0 0 40px}
-footer p{margin:0 0 6px}
-</style>
 <div id="sheet" hidden role="dialog" aria-labelledby="s-naam">
   <div class="wrap">
     <h3 id="s-naam"></h3>
@@ -294,9 +336,9 @@ footer p{margin:0 0 6px}
       <select id="s-eenheid" aria-label="Eenheid"></select>
     </div>
     <div id="s-kh"></div>
-    <p id="s-nevo" hidden>Uit NEVO. <button type="button" id="s-overnemen" style="min-height:36px;padding:4px 10px">Eenheden toevoegen</button></p>
-    <p style="margin:0 0 10px"><button type="button" id="s-fav" style="min-height:36px;padding:4px 10px">Zet in favorieten</button></p>
-    <div class="acties" style="margin-top:0">
+    <p id="s-nevo" hidden>Uit NEVO. <button type="button" id="s-overnemen">Eenheden toevoegen</button></p>
+    <p class="klein"><button type="button" id="s-fav">Zet in favorieten</button></p>
+    <div class="acties" style="margin-top:4px">
       <button type="button" class="hoofd" id="s-ok">Toevoegen</button>
       <button type="button" id="s-terug">Annuleren</button>
     </div>
@@ -306,6 +348,7 @@ footer p{margin:0 0 6px}
 <footer class="wrap">
   <p>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</p>
   <p id="nevo-bron" hidden></p>
+  <p>Versie __VERSIE__</p>
 </footer>
 
 <script src="kh-core.js"></script>
@@ -557,7 +600,7 @@ $('m-opslaan').addEventListener('click', async () => {
   try { await zetMaaltijd(id, doc); }
   catch (e) { melding(dbFout(e)); return; }
   finally { $('m-opslaan').disabled = false; }
-  logboek('Maaltijd opgeslagen', doc.moment + ' ' + doc.tijd.replace('T', ' ') + ', ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g' + (i.schatting ? ' (fotoschatting, ' + fmt(i.gram) + ' g)' : '')));
+  logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g' + (i.schatting ? ' (fotoschatting, ' + fmt(i.gram) + ' g)' : '')));
   meal = []; $('m-tijd').value = ''; tekenMaaltijd();
   melding('Maaltijd opgeslagen in historie');
 });
@@ -778,7 +821,7 @@ $('c-ok').addEventListener('click', async () => {
   try { await zetProduct(id, doc); }
   catch (e) { $('c-fout').textContent = dbFout(e); return; }
   finally { $('c-ok').disabled = false; }
-  logboek(oud ? 'Product gewijzigd' : 'Product toegevoegd', doc.naam, oud ? KH.verschil(oud, doc) : KH.verschil(null, doc).concat(BRONTEKST[bron] ? ['Bron: ' + bron] : []));
+  logboek(oud ? 'Product gewijzigd' : 'Product toegevoegd', doc.naam, oud ? KH.verschil(oud, doc) : KH.verschil(null, doc).concat(['Bron: ' + (BRONNAAM[bron] || bron)]));
   melding(oud ? 'Wijziging opgeslagen' : doc.naam + ' opgeslagen');
   const naarMaaltijd = vanMaaltijd && !oud;
   vulForm(null);
@@ -823,10 +866,29 @@ function tekenOverzicht() {
 for (const [k, v] of [['o-week', 'week'], ['o-maand', 'maand']]) $(k).addEventListener('click', () => {
   periode = v; $('o-week').setAttribute('aria-pressed', v === 'week'); $('o-maand').setAttribute('aria-pressed', v === 'maand'); tekenOverzicht();
 });
+// Leesbare namen voor de bron van een product
+const BRONNAAM = {off: 'Open Food Facts', etiket: 'foto van etiket', online: 'online opgezocht', NEVO: 'NEVO', scan: 'gescand', handmatig: 'zelf ingevuld'};
+const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+// "2026-12-17T20:55" -> "17 dec 20:55" (vast, voor in het logboek zelf)
+function kortDatum(t) { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(String(t)); return m ? (+m[3]) + ' ' + MAANDEN[+m[2] - 1] + ' ' + m[4] : String(t); }
+// "2026-12-17T20:55" -> "Vandaag 20:55", "Gisteren 18:30" of "di 16 dec 18:30" (bij het tonen)
+function tijdLabel(t) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(String(t)); if (!m) return String(t);
+  const g = new Date(); g.setDate(g.getDate() - 1);
+  if (m[1] === KH.datum(new Date())) return 'Vandaag ' + m[2];
+  if (m[1] === KH.datum(g)) return 'Gisteren ' + m[2];
+  const d = new Date(m[1] + 'T12:00');
+  return d.toLocaleDateString('nl-NL', {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + m[2];
+}
 function tekenLog() {
   const regels = logdagen.flatMap(d => (d.entries || []).map(e => e)).filter(e => e && e.tijd).sort((a, b) => (b.ts || 0) - (a.ts || 0) || b.tijd.localeCompare(a.tijd)).slice(0, 200);
   $('h-logleeg').hidden = regels.length > 0;
-  $('h-log').innerHTML = regels.map(e => `<li><time>${esc(String(e.tijd).replace('T', ' '))}</time><b>${esc(e.soort)}</b>${e.naam ? ': ' + esc(e.naam) : ''}${(e.details || []).length ? '<ul>' + e.details.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</li>`).join('');
+  $('h-log').innerHTML = regels.map(e => {
+    const kleur = /verwijderd/i.test(e.soort) ? ' rood' : /favoriet/i.test(e.soort) ? ' grijs' : '';
+    const det = (e.details || []).map(x => String(x).replace(/^Bron: (\w+)$/, (v, b) => 'Bron: ' + (BRONNAAM[b] || b)));
+    return `<li><span class="stip${kleur}"></span><span class="wat"><b>${esc(e.soort)}</b>${e.naam ? ' <span>' + esc(e.naam) + '</span>' : ''}</span><time>${esc(tijdLabel(e.tijd))}</time>` +
+      (det.length ? `<details><summary>Details</summary><ul>${det.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '') + '</li>';
+  }).join('');
 }
 $('h-lijst').addEventListener('click', async e => {
   const h = e.target.closest('[data-hergebruik]'), w = e.target.closest('[data-hwis]');
@@ -845,7 +907,7 @@ $('h-lijst').addEventListener('click', async e => {
     if (!tweeTik(w)) return;
     const m = maaltijden.find(x => x.id === w.dataset.hwis); if (!m) return;
     try { await wisMaaltijd(m.id); } catch (er) { melding(dbFout(er)); return; }
-    logboek('Maaltijd verwijderd', (m.moment ? m.moment + ' ' : '') + String(m.tijd).replace('T', ' ') + ', ' + fmt(m.totaal) + ' g', m.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g'));
+    logboek('Maaltijd verwijderd', (m.moment ? m.moment + ' ' : '') + kortDatum(m.tijd) + ' · ' + fmt(m.totaal) + ' g', m.items.map(i => i.naam + ': ' + fmt(i.kh) + ' g'));
     melding('Maaltijd verwijderd');
   }
 });

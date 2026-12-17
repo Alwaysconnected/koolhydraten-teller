@@ -45,6 +45,10 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 
 Techniek: de app is HTML en JavaScript, verpakt met [Capacitor](https://capacitorjs.com) als Android-app. Streepjescodes worden gelezen met [ZXing](https://github.com/zxing-js/library), dat in de app zelf zit.
 
+## Versienummer
+
+Het versienummer staat op één plek: `version` in `package.json`. Het verschijnt in de app (rechtsboven en onderaan) en wordt ook het versienummer van de APK. Hoog het bij elke nieuwe versie op, anders kan Android de update niet over de oude heen installeren.
+
 ## Werkwijze bij wijzigingen
 
 1. Eerst testen met nepdata: `npm test` moet slagen.

@@ -7,8 +7,12 @@ android {
         applicationId "nl.koolhydratenteller.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "1.3"
+        // Versie komt uit package.json, zodat app en APK altijd hetzelfde nummer hebben.
+        // versionCode: 1.4.0 -> 10400 (moet bij elke nieuwe versie hoger worden)
+        def pkg = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+        def delen = pkg.version.tokenize('.').collect { it as int }
+        versionCode delen[0] * 10000 + delen[1] * 100 + delen[2]
+        versionName pkg.version.replaceAll(/\.0$/, '')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
