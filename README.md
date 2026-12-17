@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 223 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.15 |
+| `test/kh-core.test.js` | 250 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.16 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -70,7 +70,7 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 - **Geen insulineberekening.** Een rekenfout in insuline kan gevaarlijk zijn. Daarvoor is de Omnipod 5 er.
 - **Koolhydraten rekent de app zelf uit**, nooit Claude. Ook bij de bordfoto noemt Claude alleen wat er op het bord ligt en hoeveel gram dat geschat is; de app rekent met NEVO.
 - **Alles gaat langs controle.** Nieuwe of gewijzigde producten via het scherm "Klopt dit?", een bordfoto pas na een vinkje. Schattingen blijven in historie en logboek als schatting zichtbaar.
-- **NEVO-waarden worden niet gewijzigd** (voorwaarde van het RIVM). Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
+- **NEVO-waarden worden niet gewijzigd.** Wel kun je NEVO-dranken in ml invullen: NEVO geeft dranken per 100 g, de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (tabel `KH.DICHTHEID` in `src/kh-core.js`, bijvoorbeeld cola met suiker 1,04 g/ml, melk 1,03, bier 1,01, wijn 0,99). Die schatting is van deze app, niet van het RIVM, en staat zo in de app vermeld. Onverdunde siroop en advocaat krijgen geen ml-keuze, omdat het gewicht per ml daar te onzeker is. Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
 
 ## Open Food Facts
 
@@ -78,9 +78,11 @@ Gegevens van Open Food Facts worden door gebruikers bijgehouden en kunnen fouten
 
 ## NEVO-online en bronvermelding
 
-Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven.
+Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.
 
-De gegevens zijn gratis, maar alleen te gebruiken onder de voorwaarden van het RIVM: ongewijzigd, met bronvermelding en zonder er geld voor te vragen. Daarom is deze repository **privé**. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
+Aanpassing door deze app: dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (geen RIVM-gegevens).
+
+Volgens het bestand "Copyright & disclaimer NEVO 2025" van het RIVM vallen de gegevens onder **CC BY 4.0**: gebruiken en aanpassen mag, met de bronvermelding hierboven en met vermelding van wat er is aangepast. De repository is privé; dat is een eigen keuze, geen eis van het RIVM. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
 
 ```
 python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
@@ -115,4 +117,9 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ## Nieuw in 1.15
 
 - **Slimmer zoeken**: resultaten staan op volgorde van hoe goed ze passen, eigen producten en NEVO door elkaar. Een heel woord in de naam telt het zwaarst, dan een heel woord in de andere naam (zo vindt "cola" de NEVO-frisdrank met andere naam "Cola" en niet eerst chocolade), dan een samengesteld woord dat op de zoekterm eindigt (tarwebrood bij "brood"), dan het begin van een woord. Gemiddelde producten ("gem") gaan iets voor; rauw of onbereid zakt, tenzij je daar zelf op zoekt. Uitleg staat bij `KH.zoekScore` in `src/kh-core.js`.
+
+## Nieuw in 1.16
+
+- **Dranken uit NEVO in ml**: kies bij een NEVO-drank "ml". De app rekent om naar gram met een eigen schatting van het gewicht per ml (zie hierboven bij NEVO-waarden). In het keuzescherm staat de schatting erbij, bijvoorbeeld "250 ml ≈ 260 g". Historie en logboek tonen beide: "250 ml (260 g)".
+- **Bronvermelding NEVO** zoals het RIVM die vraagt (CC BY 4.0), met de aanpassing door deze app.
 

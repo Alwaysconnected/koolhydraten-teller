@@ -19,6 +19,8 @@
   KH.grammen = function (p, aantal, eenheid) {
     if (!(aantal > 0)) return NaN;
     if (!eenheid || eenheid === 'g') return aantal;
+    // ml bij een product dat per 100 g is: omrekenen met het soortelijk gewicht (alleen NEVO-dranken hebben dat)
+    if (eenheid === 'ml' && p.basis !== 'ml') return p.gPerMl > 0 ? aantal * p.gPerMl : NaN;
     const e = (p.eenheden || []).find(x => x.naam === eenheid);
     return e && e.gram > 0 ? aantal * e.gram : NaN;
   };
@@ -211,6 +213,7 @@
   KH.hoeveelheid = function (i) {
     const b = i && i.basis === 'ml' ? 'ml' : 'g';
     const f = n => String(KH.rond(n)).replace('.', ',');
+    if (i && i.eenheid === 'ml' && b === 'g') return f(i.aantal) + ' ml' + (isFinite(i.gram) && i.gram !== null ? ' (' + f(i.gram) + ' g)' : '');
     if (!i || i.eenheid === 'g' || i.eenheid === 'ml') return f(i ? i.aantal : 0) + ' ' + b;
     return f(i.aantal) + ' ' + i.eenheid + (isFinite(i.gram) && i.gram !== null ? ' (' + f(i.gram) + ' ' + b + ')' : '');
   };
@@ -259,6 +262,39 @@
     return w;
   };
 
+  // Soortelijk gewicht (gram per ml) van een NEVO-drank: EIGEN SCHATTING van deze app, geen RIVM-gegevens.
+  // Gebruikt om ml om te rekenen naar gram, omdat NEVO dranken per 100 g geeft.
+  // Alleen voor producten die als drank gemarkeerd zijn; bij twijfel geen waarde (dan geen ml-keuze).
+  // Afgeronde waarden voor gewone dranken bij kamertemperatuur.
+  KH.DICHTHEID = [
+    [/poeder|gedroogd|advocaat|gecondenseerd|kokosmelk/, null],
+    [/siroop|diksap/, 'verdund'],             // alleen verdunde (bereide) siroop; onverdund te onzeker
+    [/chocolade/, 1.06],                      // chocolademelk
+    [/^(melk|melkdrank|yoghurtdrank|zuiveldrank|drinkontbijt|drink )/, 1.03],
+    [/ijsthee/, 'light'],                     // met suiker 1,02, light 1,00
+    [/m suiker en zoetstof/, 1.02],           // half gezoet: tussen light en gewoon in
+    [/light|zoetstof|sugar ?free|water|koffie|thee/, 1.00],
+    [/jenever (bessen|citroen)|likeur|jagermeister|berenburg|kruidenbitter/, 1.05],
+    [/whisky|wodka|\brum\b|cognac|brandewijn|jenever|vieux/, 0.95],
+    [/sherry|\bport\b|madeira|vermouth|muskaat|pleegzuster|campari/, 1.02],
+    [/wijn alcoholvrij/, 1.01],
+    [/wijn/, 0.99],
+    [/bier|radler|shandy|cider|breezer/, 1.01],
+    [/smoothie/, 1.05],
+    [/sap|vruchtendrank|nectar|frisdrank|limonade|cola|energydrink|sportdrank|taksi|capri/, 1.04]
+  ];
+  KH.dichtheid = function (p) {
+    if (!p || !p.drank) return null;
+    const t = KH.norm(p.naam + ' ' + (p.syn || '')).replace(/\s+/g, ' ').trim();
+    for (const [re, v] of KH.DICHTHEID) {
+      if (!re.test(t)) continue;
+      if (v === 'verdund') return /bereid|verdund/.test(t) ? 1.02 : null;
+      if (v === 'light') return /light|zoetstof/.test(t) ? 1.00 : 1.02;
+      return v;
+    }
+    return null;
+  };
+
   // NEVO-regel naar product (alleen-lezen); geeft null bij onbruikbare regel
   KH.vanNevo = function (r) {
     const kh = KH.getal(r.kh100);
@@ -266,6 +302,7 @@
     // Waarde ongewijzigd laten (voorwaarden RIVM): niet afronden
     const p = { id: 'nevo-' + r.code, naam: String(r.naam), syn: r.syn ? String(r.syn) : '', merk: '', ean: '', kh100: kh, eenheden: [], basis: r.basis === 'ml' ? 'ml' : 'g', bron: 'NEVO', nevo: true };
     KH.EXTRA.forEach(([, veld]) => { const v = Number(r[veld]); if (r[veld] !== undefined && r[veld] !== null && isFinite(v) && v >= 0) p[veld] = v; });
+    if (r.drank && p.basis === 'g') { p.drank = true; const d = KH.dichtheid(p); if (d) p.gPerMl = d; }
     return p;
   };
 
