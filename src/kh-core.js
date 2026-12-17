@@ -33,21 +33,53 @@
   KH.totaal = rows => rows.reduce((s, r) => s + (isFinite(r.kh) ? r.kh : 0), 0);
 
   // Zoeken op naam, merk of streepjescode; alle woorden moeten voorkomen
+  // Zoeken: een product komt mee als elk zoekwoord ergens in naam, merk, streepjescode of andere naam staat.
+  // De volgorde gaat op hoe goed het past:
+  //  heel woord in de naam (4) > heel woord in andere naam of merk (3) > einde van een samengesteld woord (2,5 / 2)
+  //  > begin van een woord (2 / 1,5) > ergens midden in een woord (0,5).
+  // Daardoor komt bij "cola" de frisdrank (andere naam "Cola …") boven chocolade.
+  // Extra: naam is precies de zoekterm (+5), naam begint met de zoekterm als heel woord (+2), eigen product (+1),
+  // gemiddelde "gem" (+0,5), rauw/onbereid zonder dat je erom vraagt (-0,75).
+  // Bij gelijke score: kortere naam eerst, dan alfabetisch.
+  const woorden = t => KH.norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+  KH.zoekScore = function (p, q) {
+    const n = KH.norm(q).trim();
+    if (!n) return 0;
+    const w = n.split(/\s+/).filter(Boolean);
+    const naamW = woorden(p.naam), anderW = woorden((p.syn || '') + ' ' + (p.merk || ''));
+    const alles = KH.norm(p.naam + ' ' + (p.merk || '') + ' ' + (p.ean || '') + ' ' + (p.syn || ''));
+    let totaal = 0;
+    for (const x of w) {
+      let s = 0;
+      if (naamW.includes(x)) s = 4;
+      else if (anderW.includes(x)) s = 3;
+      // Nederlandse samenstellingen eindigen op het hoofdwoord: tarwebrood is brood, broodje is iets anders
+      else if (x.length >= 4 && naamW.some(y => y.endsWith(x))) s = 2.5;
+      else if (x.length >= 4 && anderW.some(y => y.endsWith(x))) s = 2;
+      else if (naamW.some(y => y.startsWith(x))) s = 2;
+      else if (anderW.some(y => y.startsWith(x))) s = 1.5;
+      else if (alles.includes(x)) s = 0.5;
+      else return -1;
+      totaal += s;
+    }
+    const naam = KH.norm(p.naam).trim();
+    if (naam === n) totaal += 5;
+    else if ((naam + ' ').startsWith(n + ' ')) totaal += 2;
+    if (!p.nevo) totaal += 1;
+    // Gemiddelde ("gem") is meestal de beste algemene keuze; rauw/onbereid alleen bovenaan als je daarom vraagt
+    if (naamW.includes('gem')) totaal += 0.5;
+    if (naamW.some(y => /^(rauwe?|onbereid|ongekookt)$/.test(y)) && !w.some(x => /^(rauw|onbereid|ongekookt)/.test(x))) totaal -= 0.75;
+    return totaal;
+  };
   KH.zoek = function (lijst, q) {
     const n = KH.norm(q);
     const opNaam = (a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl');
-    if (!n) return lijst.slice().sort(opNaam);
-    const w = n.split(/\s+/);
+    if (!n.trim()) return lijst.slice().sort(opNaam);
     return lijst
-      .filter(p => {
-        const h = KH.norm(p.naam + ' ' + (p.merk || '') + ' ' + (p.ean || '') + ' ' + (p.syn || ''));
-        return w.every(x => h.includes(x));
-      })
-      .sort((a, b) => {
-        const sa = KH.norm(a.naam).startsWith(n) ? 0 : 1;
-        const sb = KH.norm(b.naam).startsWith(n) ? 0 : 1;
-        return sa - sb || opNaam(a, b);
-      });
+      .map(p => ({ p, s: KH.zoekScore(p, q) }))
+      .filter(x => x.s >= 0)
+      .sort((a, b) => b.s - a.s || a.p.naam.length - b.p.naam.length || opNaam(a.p, b.p))
+      .map(x => x.p);
   };
 
   // Controlecijfer van EAN-8, UPC-A (12) en EAN-13/14

@@ -642,7 +642,8 @@ $('m-lijst').addEventListener('click', e => {
 
 function tekenZoek() {
   const q = $('m-zoek').value.trim();
-  const lijst = q ? KH.zoek(producten, q).concat(KH.zoek(nevo, q)).slice(0, 40) : [];
+  // Eigen producten en NEVO samen op volgorde van hoe goed ze passen (eigen product krijgt een klein voordeel)
+  const lijst = q ? KH.zoek(producten.concat(nevo), q).slice(0, 40) : [];
   $('m-res').hidden = !lijst.length;
   $('m-res').innerHTML = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}${p.nevo ? '<span class="tag">NEVO</span>' : ''}</b>${p.merk || p.syn ? `<small>${esc(p.merk || p.syn)}</small>` : ''}<span>${esc(fmt(p.kh100))} g per 100 ${basis(p)}</span></button></li>`).join('');
   $('m-geen').hidden = !q;
