@@ -165,12 +165,16 @@ form .hint{font-weight:400;color:var(--mut);font-size:14px}
 .acties .hoofd{flex:1}
 #controle{border:2.5px solid var(--acc);border-radius:16px;padding:16px}
 #controle h3{margin:0 0 4px;font-size:22px}
-#controle dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:14px 0}
+#controle dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:14px 0}
+#controle dt{font-size:14px;margin-top:8px}
 #controle dt{color:var(--mut)}
-#controle dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#controle dd{margin:0;font-weight:600;overflow-wrap:break-word}
 #c-kh{font-size:30px;font-weight:800;line-height:1.1}
 .melding-blok{background:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
 #c-wijz{margin:6px 0 0;padding-left:18px;font-size:15px}
+#controle .acties{flex-direction:column}
+#controle .acties button{width:100%}
+button{overflow-wrap:break-word}
 </style>
 <section id="v-nieuw" hidden>
   <div id="f-blok">
