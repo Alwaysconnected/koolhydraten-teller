@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.30.1 |
+| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.30.2 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -222,3 +222,7 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ## 1.30.1 (fix)
 
 - Donker thema: kopbalk en totaalkaart rustiger grijsblauw en zonder gloed, zodat ze op zwart minder uitspringen. Licht thema onveranderd.
+
+## 1.30.2 (fix)
+
+- Donker thema: titel in de kopbalk rustiger (gebroken wit, iets minder vet, gedempt geel), net als versienummer en tandwiel. Licht thema onveranderd.
