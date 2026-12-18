@@ -276,6 +276,12 @@ form label{font-size:12px;margin:12px 2px 5px}
 .fotorij{flex-wrap:wrap}
 .fotorij>input{flex:1 1 100%}
 .fotorij>.scanlab{flex:1 1 0;white-space:nowrap}
+/* actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren): compact, rechts uitgelijnd */
+.acties{justify-content:flex-end;align-items:center}
+.acties>*,.acties .hoofd,#f-form .acties .hoofd{flex:0 0 auto}
+.acties>button{min-height:38px;padding:7px 16px;font-size:14px;border-radius:999px}
+.acties>button:not(.hoofd){background:none;box-shadow:none;color:var(--mut);padding:7px 10px}
+.acties>button:not(.hoofd):active{background:var(--chip)}
 .zoekveld input{min-height:46px}
 .chips button{min-height:36px;font-size:13px}
 </style>
