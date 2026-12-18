@@ -276,6 +276,15 @@ form label{font-size:12px;margin:12px 2px 5px}
 .fotorij{flex-wrap:wrap}
 .fotorij>input{flex:1 1 100%}
 .fotorij>.scanlab{flex:1 1 0;white-space:nowrap}
+/* meldingen boven de tabbalk */
+#melding{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.typen #melding{bottom:16px!important}
+/* moment-knopjes en zoekfilter */
+.momenten,.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
+.momenten::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
+.momenten button,.filters button{flex:none;min-height:34px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.momenten button[aria-checked=true],.filters button[aria-checked=true]{background:var(--accz);color:var(--acc);box-shadow:none}
+.filters{margin:8px -16px 0}
 /* actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren): compact, rechts uitgelijnd */
 .acties{justify-content:flex-end;align-items:center}
 .acties>*,.acties .hoofd,#f-form .acties .hoofd{flex:0 0 auto}
@@ -316,6 +325,7 @@ form label{font-size:12px;margin:12px 2px 5px}
 
 <div class="melding-blok" id="oud-versie" hidden role="alert" style="margin:0 0 12px"></div>
 <section id="v-maaltijd">
+  <div class="momenten" id="m-momenten" role="radiogroup" aria-label="Moment van deze maaltijd"></div>
   <header id="top">
     <p class="lab"><span id="groet"></span>Deze maaltijd</p>
     <div class="ring">
@@ -323,7 +333,7 @@ form label{font-size:12px;margin:12px 2px 5px}
       <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
     </div>
     <p class="extra" id="m-extra" hidden></p>
-    <p class="hint">Vul dit in bij je Omnipod 5. Deze app rekent geen insuline.</p>
+    <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
     <div class="knoppen">
       <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
       <button type="button" id="leeg"><svg class="ic" aria-hidden="true"><use href="#i-prullenbak"/></svg>Leegmaken</button>
@@ -344,6 +354,11 @@ form label{font-size:12px;margin:12px 2px 5px}
     <label class="check"><input type="checkbox" id="bord-ok"> Ik heb de producten en grammen gecontroleerd.</label>
     <div class="acties"><button type="button" class="hoofd" id="bord-toevoegen" disabled>Toevoegen aan maaltijd</button><button type="button" id="bord-weg">Annuleren</button></div>
   </div>
+  <div class="filters" id="m-filter" hidden role="radiogroup" aria-label="Zoeken in">
+    <button type="button" role="radio" data-filter="alles" aria-checked="true">Alles</button>
+    <button type="button" role="radio" data-filter="eigen" aria-checked="false">Mijn producten</button>
+    <button type="button" role="radio" data-filter="gerechten" aria-checked="false">Gerechten</button>
+  </div>
   <ul class="res" id="m-res" hidden></ul>
   <div id="m-geen" hidden><p class="leeg" style="margin-bottom:8px" id="m-geentekst">Niet in je lijst.</p><div class="knoppen"><button type="button" class="hoofd" id="m-online" hidden><svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek online op</button><button type="button" id="m-nieuw"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Zelf invullen</button></div></div>
   <div id="snel">
@@ -353,8 +368,8 @@ form label{font-size:12px;margin:12px 2px 5px}
   <ul class="kaartjes" id="m-lijst"></ul>
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
-    <div class="twee">
-      <div><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Snack</option><option>Tussendoor</option><option>Snoep</option></select></div>
+    <div>
+      <div hidden><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Snack</option><option>Tussendoor</option><option>Snoep</option></select></div>
       <div><label for="m-tijd">Tijdstip</label><input id="m-tijd" type="datetime-local"></div>
     </div>
     <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Opslaan in historie</button>
@@ -500,7 +515,7 @@ form label{font-size:12px;margin:12px 2px 5px}
     <dl>
       <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
       <dt>Versie</dt><dd>__VERSIE__</dd>
-      <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je Omnipod 5 en je diabetesteam.</dd>
+      <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</dd>
       <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> <span id="portie-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
     </dl>
   </details>
@@ -676,9 +691,18 @@ function tekenRing() {
     al += len; return c;
   }).join('') : '';
 }
-function zetTijd(d) { $('m-tijd').value = KH.lokaalVeld(d); momentGekozen = false; $('m-moment').value = KH.momentVoor(d); }
-$('m-tijd').addEventListener('change', () => { const d = new Date($('m-tijd').value); if (!momentGekozen && !isNaN(d)) $('m-moment').value = KH.momentVoor(d); });
-$('m-moment').addEventListener('change', () => { momentGekozen = true; });
+// Moment kies je bovenaan met knopjes; vooraf gekozen op de tijd, tot je zelf een kiest
+function zetTijd(d) { $('m-tijd').value = KH.lokaalVeld(d); if (!momentGekozen) $('m-moment').value = KH.momentVoor(d); tekenMomenten(); }
+function tekenMomenten() {
+  const nu = $('m-moment').value;
+  $('m-momenten').innerHTML = KH.MOMENTEN.map(m => `<button type="button" role="radio" aria-checked="${m === nu}" data-moment="${esc(m)}">${esc(m)}</button>`).join('');
+}
+$('m-momenten').addEventListener('click', e => {
+  const b = e.target.closest('[data-moment]'); if (!b) return;
+  $('m-moment').value = b.dataset.moment; momentGekozen = true; tekenMomenten();
+});
+$('m-tijd').addEventListener('change', () => { const d = new Date($('m-tijd').value); if (!momentGekozen && !isNaN(d)) $('m-moment').value = KH.momentVoor(d); tekenMomenten(); });
+$('m-moment').addEventListener('change', () => { momentGekozen = true; tekenMomenten(); });
 
 // Favorieten en gerechten als snelknoppen (alleen als er niet gezocht wordt)
 function gerechtRegels(g) {
@@ -701,14 +725,15 @@ function tekenSnel() {
 $('snel').addEventListener('click', e => {
   const k = e.target.closest('[data-kies]'), g = e.target.closest('[data-gerecht]');
   if (k) { const p = zoekProduct(k.dataset.kies); if (p) kies(p); }
-  if (g) {
-    const ger = gerechten.find(x => x.id === g.dataset.gerecht); if (!ger) return;
-    const r = gerechtRegels(ger), mist = ger.items.filter((x, i) => !r[i]).map(x => x.naam);
-    if (!meal.length) zetTijd(new Date());
-    meal = meal.concat(r.filter(Boolean)); tekenMaaltijd();
-    melding(mist.length ? 'Niet gevonden en overgeslagen: ' + mist.join(', ') : ger.naam + ' toegevoegd. Controleer de hoeveelheden.');
-  }
+  if (g) voegGerechtToe(g.dataset.gerecht);
 });
+function voegGerechtToe(id) {
+  const ger = gerechten.find(x => x.id === id); if (!ger) return;
+  const r = gerechtRegels(ger), mist = ger.items.filter((x, i) => !r[i]).map(x => x.naam);
+  if (!meal.length) zetTijd(new Date());
+  meal = meal.concat(r.filter(Boolean)); tekenMaaltijd();
+  melding(mist.length ? 'Niet gevonden en overgeslagen: ' + mist.join(', ') : ger.naam + ' toegevoegd. Controleer de hoeveelheden.');
+}
 $('g-bewaar').addEventListener('click', async () => {
   const naam = $('g-naam').value.trim();
   if (!naam) { melding('Geef het gerecht een naam.'); $('g-naam').focus(); return; }
@@ -735,17 +760,40 @@ $('m-lijst').addEventListener('click', e => {
   meal.splice(+b.dataset.del, 1); tekenMaaltijd();
 });
 
+let zoekFilter = 'alles';
+// Waar komt een product vandaan, kort onder de naam
+const bronLabel = p => p.nevo ? 'Algemeen (NEVO)' : 'Eigen product';
 function tekenZoek() {
   const q = $('m-zoek').value.trim();
-  // Eigen producten en NEVO samen op volgorde van hoe goed ze passen (eigen product krijgt een klein voordeel)
-  const lijst = q ? KH.zoek(producten.concat(nevo), q).slice(0, 40) : [];
-  $('m-res').hidden = !lijst.length;
-  $('m-res').innerHTML = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}${p.nevo ? '<span class="tag">NEVO</span>' : ''}</b>${p.merk || p.syn ? `<small>${esc(p.merk || p.syn)}</small>` : ''}<span>${esc(fmt(p.kh100))} g per 100 ${basis(p)}${p.gPerMl ? ' · ook in ml' : ''}</span></button></li>`).join('');
+  $('m-filter').hidden = !q;
+  document.querySelectorAll('#m-filter [data-filter]').forEach(b => b.setAttribute('aria-checked', b.dataset.filter === zoekFilter));
+  let html = '', n = 0;
+  if (q && zoekFilter === 'gerechten') {
+    // Gerechten zoeken op naam; tikken voegt het hele gerecht toe
+    const w = KH.leesVraag(q).woorden;
+    const gl = gerechten.filter(g => { const t = KH.norm(g.naam); return w.every(x => t.includes(x)); });
+    n = gl.length;
+    html = gl.map(g => `<li><button type="button" data-gerecht="${esc(g.id)}"><b>${esc(g.naam)}</b><small>Gerecht · ${esc((g.items || []).map(i => i.naam).join(', '))}</small><span>${(g.items || []).length} producten</span></button></li>`).join('');
+  } else if (q) {
+    // Eigen producten en NEVO samen op volgorde van hoe goed ze passen (eigen product krijgt een klein voordeel)
+    const bronnen = zoekFilter === 'eigen' ? producten : producten.concat(nevo);
+    const lijst = KH.zoek(bronnen, q).slice(0, 40);
+    n = lijst.length;
+    html = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc([bronLabel(p), p.merk || p.syn].filter(Boolean).join(' · '))}</small><span>${esc(fmt(p.kh100))} g per 100 ${basis(p)}${p.gPerMl ? ' · ook in ml' : ''}</span></button></li>`).join('');
+  }
+  $('m-res').hidden = !n;
+  $('m-res').innerHTML = html;
   $('m-geen').hidden = !q;
-  $('m-geentekst').textContent = lijst.length ? 'Staat het er niet bij?' : 'Niet in je lijst.';
+  $('m-geentekst').textContent = n ? 'Staat het er niet bij?' : zoekFilter === 'gerechten' ? 'Geen gerecht met die naam.' : zoekFilter === 'eigen' ? 'Niet in je eigen producten.' : 'Niet in je lijst.';
 }
+$('m-filter').addEventListener('click', e => {
+  const b = e.target.closest('[data-filter]'); if (!b) return;
+  zoekFilter = b.dataset.filter; tekenZoek();
+});
 $('m-zoek').addEventListener('input', () => { tekenZoek(); tekenSnel(); });
 $('m-res').addEventListener('click', e => {
+  const g = e.target.closest('[data-gerecht]');
+  if (g) { voegGerechtToe(g.dataset.gerecht); $('m-zoek').value = ''; tekenZoek(); tekenSnel(); return; }
   const b = e.target.closest('[data-kies]'); if (!b) return;
   const p = zoekProduct(b.dataset.kies); if (p) kies(p, $('m-zoek').value);
 });
@@ -815,7 +863,11 @@ $('s-ok').addEventListener('click', () => {
   const kh = KH.kh(gekozen, a, e); if (!isFinite(kh)) return;
   if (!meal.length) zetTijd(new Date());
   meal.push({pid: gekozen.id, naam: gekozen.naam, aantal: a, eenheid: e, gram: KH.grammen(gekozen, a, e), kh100: gekozen.kh100, basis: basis(gekozen), kh});
+  const naam = gekozen.naam;
   sluitSheet(); $('m-zoek').value = ''; tekenZoek(); tekenMaaltijd();
+  melding(naam + ' toegevoegd. Zoek het volgende product.');
+  // Volgend product: zoekveld leeg en meteen klaar om te typen
+  setTimeout(() => $('m-zoek').focus(), 50);
 });
 $('s-overnemen').addEventListener('click', () => {
   const p = gekozen; sluitSheet();
@@ -846,7 +898,7 @@ $('m-opslaan').addEventListener('click', async () => {
   catch (e) { melding(dbFout(e)); return; }
   finally { $('m-opslaan').disabled = false; }
   logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + (i.schatting ? ' (fotoschatting)' : '') + ': ' + fmt(i.kh) + ' g'));
-  meal = []; $('m-tijd').value = ''; tekenMaaltijd();
+  meal = []; $('m-tijd').value = ''; momentGekozen = false; $('m-moment').value = KH.momentVoor(new Date()); tekenMomenten(); tekenMaaltijd();
   melding('Maaltijd opgeslagen in historie');
 });
 
@@ -1613,6 +1665,7 @@ document.addEventListener('focusin', e => { if (e.target.matches('input:not([typ
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
 function start(d) {
   icoontjes();
+  if (!momentGekozen) $('m-moment').value = KH.momentVoor(new Date());
   versieControle();
   tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
   route(); vulForm(null); tekenMaaltijd();
@@ -1624,6 +1677,7 @@ function start(d) {
   }
   if (d && d.tijd) $('m-tijd').value = d.tijd;
   if (d && d.moment) { $('m-moment').value = d.moment; momentGekozen = !!d.momentGekozen; }
+  tekenMomenten();
   window.claude?.hot?.snapshot?.(() => ({form: formRuw(), bewerkId, bron, tijd: $('m-tijd').value, moment: $('m-moment').value, momentGekozen}));
   startOpslag(); startAI(); laadNevo();
 }

@@ -1,10 +1,10 @@
 # Koolhydraten teller
 
-Android-app om koolhydraten te tellen, gemaakt als hulp bij het invoeren in de Omnipod 5.
+Android-app om koolhydraten te tellen, als hulp bij het invoeren in een insulinepomp of insuline-app (welk merk maakt niet uit).
 
 © 2026 ƒ€€r$oƒt · AlwaysConnected
 
-**De app telt alleen koolhydraten. Hij rekent geen insuline uit.** De insulinedosis bepaal je met de Omnipod 5 en je diabetesteam. Controleer waarden altijd met het etiket.
+**De app telt alleen koolhydraten. Hij rekent geen insuline uit.** De insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam. Controleer waarden altijd met het etiket.
 
 ## Wat de app doet
 
@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.22 |
+| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.23 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -67,7 +67,7 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 
 ## Belangrijke keuzes
 
-- **Geen insulineberekening.** Een rekenfout in insuline kan gevaarlijk zijn. Daarvoor is de Omnipod 5 er.
+- **Geen insulineberekening.** Een rekenfout in insuline kan gevaarlijk zijn. Daarvoor zijn de pomp of de insuline-app er.
 - **Koolhydraten rekent de app zelf uit**, nooit Claude. Ook bij de bordfoto noemt Claude alleen wat er op het bord ligt en hoeveel gram dat geschat is; de app rekent met NEVO.
 - **Alles gaat langs controle.** Nieuwe of gewijzigde producten via het scherm "Klopt dit?", een bordfoto pas na een vinkje. Schattingen blijven in historie en logboek als schatting zichtbaar.
 - **NEVO-waarden worden niet gewijzigd.** Wel kun je NEVO-dranken in ml invullen: NEVO geeft dranken per 100 g, de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (tabel `KH.DICHTHEID` in `src/kh-core.js`, bijvoorbeeld cola met suiker 1,04 g/ml, melk 1,03, bier 1,01, wijn 0,99). Die schatting is van deze app, niet van het RIVM, en staat zo in de app vermeld. Onverdunde siroop en advocaat krijgen geen ml-keuze, omdat het gewicht per ml daar te onzeker is. Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
@@ -161,4 +161,12 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ## Nieuw in 1.22
 
 - Actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren, Klopt opslaan) zijn compact en staan rechts. De tweede knop is alleen tekst.
+
+## Nieuw in 1.23 (ideeën uit de Eetmeter)
+
+- **Moment bovenaan**: Ontbijt, Lunch, Avondeten, Snack, Tussendoor en Snoep als knopjes bovenaan Maaltijd. Vooraf gekozen op de tijd; kies je zelf, dan blijft dat staan tot je opslaat.
+- **Volgend product**: na Toevoegen is het zoekveld leeg en meteen klaar om het volgende product te typen.
+- **Filter bij zoeken**: Alles, Mijn producten of Gerechten. Een gerecht tikken voegt het hele gerecht toe.
+- **Bron onder de naam**: Algemeen (NEVO) of Eigen product, met merk of andere naam erachter.
+- **Niet merkgebonden**: de app noemt geen pompmerk meer ("insulinepomp of insuline-app").
 
