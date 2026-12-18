@@ -537,5 +537,40 @@ is('plan maximaal', KH.schoonPlan('x'.repeat(5000)).length, 4000);
   is('oude backup zonder hypoplan', KH.leesBackup(JSON.stringify(oud2)).data.hypoplan, null);
 }
 
+// Lijsten bijwerken
+is('versie nieuwer', KH.vergelijkVersie('2027/10.0', '2025/9.0'), 1);
+is('versie ouder', KH.vergelijkVersie('2025/9.0', '2027/10.0'), -1);
+is('versie gelijk', KH.vergelijkVersie('2025/9.0', '2025/9.0'), 0);
+is('versie 10 na 9', KH.vergelijkVersie('2025/10.0', '2025/9.0'), 1);
+is('versie portie', KH.vergelijkVersie('2.2 (01-03-2027)', '2.1 (01-12-2026)'), 1);
+is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
+{
+  const rij = i => ({ code: i, naam: 'Nepproduct ' + i, kh100: 10, basis: 'g' });
+  const nevoLijst = (n, versie) => ({ versie, producten: Array.from({ length: n }, (_, i) => rij(i + 1)) });
+  const goed = nevoLijst(1200, '2027/10.0');
+  is('nevo goed', KH.controleerNevo(goed), { ok: true, versie: '2027/10.0', aantal: 1200 });
+  is('nevo te klein', KH.controleerNevo(nevoLijst(10, '2027/10.0')).ok, false);
+  is('nevo zonder versie', KH.controleerNevo({ producten: goed.producten }).ok, false);
+  is('nevo kapot', KH.controleerNevo('<html>').ok, false);
+  is('nevo null', KH.controleerNevo(null).ok, false);
+  const rommel = nevoLijst(1200, '2027/10.0'); rommel.producten.push(...Array(200).fill({ naam: 'x', kh100: 'abc' }));
+  is('nevo veel rommel', KH.controleerNevo(rommel).ok, false);
+  const codes = {}; for (let i = 1; i <= 1100; i++) codes[i] = { e: [['stuk', 50]] };
+  is('portie goed', KH.controleerPortie({ versie: '2.2', codes }).ok, true);
+  is('portie te klein', KH.controleerPortie({ versie: '2.2', codes: { 1: {} } }).ok, false);
+  is('portie geen codes', KH.controleerPortie({ versie: '2.2' }).ok, false);
+  const app = nevoLijst(1200, '2025/9.0');
+  is('kies nieuwere download', KH.kiesLijst(app, goed, KH.controleerNevo).bron, 'download');
+  is('kies app als download ouder', KH.kiesLijst(goed, app, KH.controleerNevo).bron, 'app');
+  is('kies app als gelijk', KH.kiesLijst(app, app, KH.controleerNevo).bron, 'app');
+  is('kies app als download kapot', KH.kiesLijst(app, { versie: '2099/1' }, KH.controleerNevo).bron, 'app');
+  is('kies app zonder download', KH.kiesLijst(app, null, KH.controleerNevo).bron, 'app');
+  is('kies download als app-lijst mist', KH.kiesLijst(null, goed, KH.controleerNevo).bron, 'download');
+  // De echte lijsten in de repository moeten door de controle komen
+  const echt = require('../data/nevo.json'), echtP = require('../data/portie.json');
+  is('echte nevo ok', KH.controleerNevo(echt).ok, true);
+  is('echte portie ok', KH.controleerPortie(echtP).ok, true);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

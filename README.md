@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 332 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.32 |
+| `test/kh-core.test.js` | 355 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.33 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -101,11 +101,13 @@ Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven en andere
 
 Aanvulling door deze app (geen RIVM-gegevens): dranken kun je ook in ml invullen; de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht. De NEVO-waarden zelf zijn niet gewijzigd.
 
-**Twee voorwaardendocumenten van het RIVM.** In de download zit "Copyright & disclaimer NEVO 2025" (versie 11 december 2026): licentie **CC BY 4.0**. Op rivm.nl staat ook "Voorwaarden voor gebruik NEVO-online 2025 databestand": NEVO-waarden niet wijzigen, aanvullingen alleen als duidelijk is dat het aanvullingen zijn, bronvermelding "Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven en andere gegevens", en geen geld vragen voor de gegevens. De app voldoet aan allebei: de NEVO-waarden blijven ongewijzigd, de ml-omrekening staat los en is als eigen aanvulling vermeld, en beide bronvermeldingen staan erin. De repository is privé. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
+**Twee voorwaardendocumenten van het RIVM.** In de download zit "Copyright & disclaimer NEVO 2025" (versie 11 december 2026): licentie **CC BY 4.0**. Op rivm.nl staat ook "Voorwaarden voor gebruik NEVO-online 2025 databestand": NEVO-waarden niet wijzigen, aanvullingen alleen als duidelijk is dat het aanvullingen zijn, bronvermelding "Gebaseerd op gegevens van NEVO-online versie 2025/9.0, RIVM, Bilthoven en andere gegevens", en geen geld vragen voor de gegevens. De app voldoet aan allebei: de NEVO-waarden blijven ongewijzigd, de ml-omrekening staat los en is als eigen aanvulling vermeld, en beide bronvermeldingen staan erin. Een nieuwe versie download je zelf via de site van het RIVM en zet je om met:
 
 ```
 python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ```
+
+Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app haalt hem dan op bij Instellingen > *Lijsten NEVO en Portie* > *Zoek nieuwe lijsten* (zie Nieuw in 1.33). Zorg dat `versie` in het bestand hoger is dan de vorige, anders ziet de app hem niet als nieuw.
 
 ## Nog te doen (ideeën)
 
@@ -240,3 +242,11 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - De oranje uitleg bij het moment Hypo blijft staan, met daarachter de link **Mijn hypoplan**.
 - Opslag op de telefoon: `kh-hypoplan` en `kh-hyperplan`. In de back-up: velden `hypoplan` en `hyperplan`. Een oudere back-up zonder zo'n veld laat dat plan op de telefoon staan.
 - Ook hier: de app toont alleen de eigen tekst van de gebruiker en geeft zelf geen advies.
+
+## Nieuw in 1.33
+
+- **Lijsten bijwerken in de app**: bij Instellingen staat *Lijsten NEVO en Portie* met de versies die nu in gebruik zijn. *Zoek nieuwe lijsten* haalt `data/nevo.json` en `data/portie.json` op van `main` in deze repository (raw.githubusercontent.com). Is de versie hoger, dan toont de app de nieuwe versie en het aantal producten; pas na *Bijwerken* wordt hij gebruikt.
+- **Controle vooraf** (`KH.controleerNevo`, `KH.controleerPortie`): een lijst zonder versie, met minder dan 1000 producten of met veel onbruikbare regels wordt niet gebruikt.
+- De nieuwe lijst staat op de telefoon (`lijst-nevo.json`, `lijst-portie.json` in de app-map) en wordt alleen gebruikt als hij nieuwer is dan de lijst in de APK (`KH.kiesLijst`). Na een app-update met een nieuwere lijst wint dus vanzelf de APK.
+- Eigen producten, maaltijden en historie veranderen niet. Bijwerken komt in het logboek.
+- **Let op**: dit werkt alleen zolang de repository openbaar is. Bij een privé-repository kan de app de lijst niet ophalen.

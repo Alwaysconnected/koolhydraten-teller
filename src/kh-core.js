@@ -491,6 +491,46 @@
   KH.HYPERPLAN_MAX = 4000;
   KH.schoonPlan = t => String(typeof t === 'string' ? t : '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, KH.HYPERPLAN_MAX);
 
+  // ---------- lijsten bijwerken (NEVO en Portie-online) ----------
+  // Versies vergelijken op hun getallen: "2027/10.0" is nieuwer dan "2025/9.0", "2.1 (01-12-2026)" nieuwer dan "2.0 (…)".
+  // Geeft 1 als a nieuwer is, -1 als b nieuwer is, 0 als gelijk of niet te vergelijken.
+  KH.vergelijkVersie = function (a, b) {
+    const na = String(a || '').match(/\d+/g) || [], nb = String(b || '').match(/\d+/g) || [];
+    if (!na.length || !nb.length) return 0;
+    for (let i = 0; i < Math.max(na.length, nb.length); i++) {
+      const x = +(na[i] || 0), y = +(nb[i] || 0);
+      if (x !== y) return x > y ? 1 : -1;
+    }
+    return 0;
+  };
+  // Is een gedownloade NEVO-lijst bruikbaar? Te kleine of kapotte lijsten worden geweigerd,
+  // zodat een fout bestand de producten niet laat verdwijnen.
+  KH.LIJST_MIN = 1000;
+  KH.controleerNevo = function (j) {
+    if (!j || typeof j !== 'object' || !Array.isArray(j.producten)) return { ok: false, fout: 'geen NEVO-lijst' };
+    if (typeof j.versie !== 'string' || !/\d/.test(j.versie)) return { ok: false, fout: 'versienummer ontbreekt' };
+    const goed = j.producten.filter(r => r && KH.vanNevo(r)).length;
+    if (goed < KH.LIJST_MIN) return { ok: false, fout: 'te weinig producten (' + goed + ')' };
+    if (goed < j.producten.length * 0.95) return { ok: false, fout: 'te veel onbruikbare regels' };
+    return { ok: true, versie: j.versie, aantal: goed };
+  };
+  KH.controleerPortie = function (j) {
+    if (!j || typeof j !== 'object' || !j.codes || typeof j.codes !== 'object' || Array.isArray(j.codes)) return { ok: false, fout: 'geen Portie-lijst' };
+    if (typeof j.versie !== 'string' || !/\d/.test(j.versie)) return { ok: false, fout: 'versienummer ontbreekt' };
+    const n = Object.keys(j.codes).length;
+    if (n < KH.LIJST_MIN) return { ok: false, fout: 'te weinig producten (' + n + ')' };
+    return { ok: true, versie: j.versie, aantal: n };
+  };
+  // Welke lijst gebruiken: de bewaarde (gedownloade) alleen als die klopt en nieuwer is dan de lijst in de app.
+  // Na een app-update met een nieuwere lijst wint dus vanzelf de lijst in de app.
+  KH.kiesLijst = function (inApp, bewaard, controle) {
+    const c = bewaard ? controle(bewaard) : { ok: false };
+    if (!c.ok) return { lijst: inApp, bron: 'app' };
+    const ci = inApp ? controle(inApp) : { ok: false };
+    if (!ci.ok || KH.vergelijkVersie(c.versie, ci.versie) > 0) return { lijst: bewaard, bron: 'download' };
+    return { lijst: inApp, bron: 'app' };
+  };
+
   // ---------- back-up ----------
   // Formaat van het back-upbestand. Verhoog FORMAAT als de opbouw verandert.
   KH.BACKUP_FORMAAT = 1;

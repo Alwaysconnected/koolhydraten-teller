@@ -617,6 +617,24 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
       </div>
     </div>
   </div>
+  <div id="lijst-sectie" hidden>
+    <h3 class="kop">Lijsten NEVO en Portie</h3>
+    <div class="kaart">
+      <p class="leeg" style="margin:0 0 12px" id="lijst-nu">Lijsten worden geladen…</p>
+      <div class="knoppen">
+        <button type="button" class="hoofd" id="lijst-zoek">Zoek nieuwe lijsten</button>
+      </div>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">De app kijkt online of er een nieuwere lijst van het RIVM klaarstaat. Daarvoor is internet nodig. Je eigen producten, maaltijden en historie blijven gewoon staan.</p>
+      <p id="lijst-melding" style="font-weight:600;font-size:14px;margin:10px 0 0"></p>
+      <div id="lijst-controle" hidden>
+        <div class="melding-blok" id="lijst-samenvatting"></div>
+        <div class="acties" style="margin-top:10px">
+          <button type="button" class="hoofd" id="lijst-bijwerken">Bijwerken</button>
+          <button type="button" id="lijst-annuleer">Annuleren</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- Help: korte uitleg per onderwerp, inklapbaar. Pas aan als de werking van de app verandert. -->
   <h2 id="help" style="margin-top:20px">Help</h2>
   <div class="help">
@@ -666,6 +684,15 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
         <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
         <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Nieuwe lijsten NEVO en Portie</summary>
+      <ul>
+        <li>Brengt het RIVM een nieuwe NEVO- of Portie-lijst uit, dan zetten we die klaar. Je hoeft de app daarvoor niet opnieuw te installeren.</li>
+        <li>Tik hierboven bij <b>Lijsten NEVO en Portie</b> op <b>Zoek nieuwe lijsten</b>. Is er een nieuwere, dan zie je de versie en het aantal producten. Tik op <b>Bijwerken</b>.</li>
+        <li>Je eigen producten, maaltijden, gerechten en historie veranderen niet. Een maaltijd die al is opgeslagen, houdt zijn oude waarden.</li>
+        <li>Een lijst die niet klopt (kapot of veel te klein), gebruikt de app niet.</li>
       </ul>
     </details>
     <details>
@@ -1808,7 +1835,7 @@ $('slot-aan').addEventListener('change', async () => {
 });
 function slotKlaarzetten() {
   if (!isApp) return;
-  $('slot-sectie').hidden = false; $('slot-aan').checked = slotAan();
+  $('slot-sectie').hidden = false; $('lijst-sectie').hidden = false; $('slot-aan').checked = slotAan();
   vergrendelAlsNodig();
 }
 
@@ -1854,15 +1881,39 @@ async function startOpslag() {
   refs.g.onSnapshot(s => { gerechten = s.docs.map(x => ({...x.data(), id: x.id})); tekenGerechten(); }, () => {});
   refs.fav.onSnapshot(s => { const ids = s.exists ? s.data().ids : []; favs = Array.isArray(ids) ? ids.slice() : []; tekenSnel(); }, () => {});
 }
+// ---------- NEVO- en Portie-lijst ----------
+// De lijsten zitten in de app. Een nieuwere lijst kan de gebruiker bij Instellingen ophalen uit de repository op GitHub;
+// die wordt op de telefoon bewaard (map DATA) en alleen gebruikt als hij klopt en nieuwer is dan de lijst in de app.
+const LIJST_URL = 'https://raw.githubusercontent.com/Alwaysconnected/koolhydraten-teller/main/data/';
+const LIJSTEN = {nevo: {bestand: 'lijst-nevo.json', url: 'nevo.json', controle: j => KH.controleerNevo(j), naam: 'NEVO'},
+                 portie: {bestand: 'lijst-portie.json', url: 'portie.json', controle: j => KH.controleerPortie(j), naam: 'Portie-online'}};
+let lijstInfo = {nevo: null, portie: null}, lijstNieuw = null;
+async function leesBewaardeLijst(soort) {
+  if (!isApp) return null;
+  try { const r = await plugin('Filesystem').readFile({path: LIJSTEN[soort].bestand, directory: 'DATA', encoding: 'utf8'}); return JSON.parse(r.data); } catch (e) { return null; }
+}
+async function laadLijst(soort) {
+  let inApp = null;
+  try { const r = await fetch(LIJSTEN[soort].url); if (r.ok) inApp = await r.json(); } catch (e) {}
+  const k = KH.kiesLijst(inApp, await leesBewaardeLijst(soort), LIJSTEN[soort].controle);
+  const c = k.lijst ? LIJSTEN[soort].controle(k.lijst) : {ok: false};
+  lijstInfo[soort] = c.ok ? {versie: c.versie, aantal: c.aantal, bron: k.bron} : null;
+  return k.lijst;
+}
+function tekenLijstInfo() {
+  const t = s => lijstInfo[s] ? LIJSTEN[s].naam + ' ' + lijstInfo[s].versie + ' (' + lijstInfo[s].aantal + ' producten' + (lijstInfo[s].bron === 'download' ? ', bijgewerkt' : '') + ')' : LIJSTEN[s].naam + ': niet geladen';
+  $('lijst-nu').textContent = 'Nu in gebruik: ' + t('nevo') + ' en ' + t('portie') + '.';
+}
 async function laadNevo() {
   try {
-    const r = await fetch('nevo.json'); if (!r.ok) return;
-    const j = await r.json();
+    const j = await laadLijst('nevo');
+    let pj = null;
+    try { pj = await laadLijst('portie'); } catch (e) {}
+    tekenLijstInfo();
+    if (!j) return;
     nevo = (Array.isArray(j.producten) ? j.producten : []).map(KH.vanNevo).filter(Boolean);
     if (!nevo.length) return;
     // Maten (snee, glas…) en dichtheid uit Portie-online erbij
-    let pj = null;
-    try { const rp = await fetch('portie.json'); if (rp.ok) pj = await rp.json(); } catch (e) {}
     let metMaten = 0;
     if (pj && pj.codes) nevo.forEach(p => { const en = pj.codes[p.id.replace('nevo-', '')]; if (en) { KH.metPortie(p, en); if (p.eenheden.length) metMaten++; } else if (p.gPerMl) p.dichtheidBron = 'app'; });
     else nevo.forEach(p => { if (p.gPerMl) p.dichtheidBron = 'app'; });
@@ -1872,6 +1923,47 @@ async function laadNevo() {
     tekenZoek(); tekenSnel();
   } catch (e) {}
 }
+async function haalLijst(soort) {
+  const url = LIJST_URL + LIJSTEN[soort].url + '?t=' + Date.now();
+  const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (!http) { const f = await fetch(url, {cache: 'no-store'}); if (!f.ok) throw new Error('status ' + f.status); return await f.json(); }
+  const r = await http.request({url, method: 'GET', responseType: 'text', headers: {'Accept': 'application/json'}, connectTimeout: 15000, readTimeout: 30000});
+  if (r.status !== 200) throw new Error('status ' + r.status);
+  return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+}
+$('lijst-zoek').addEventListener('click', async () => {
+  const knop = $('lijst-zoek'), m = $('lijst-melding');
+  $('lijst-controle').hidden = true; lijstNieuw = null; m.style.color = ''; m.textContent = 'Bezig met zoeken…'; knop.disabled = true;
+  try {
+    const nieuw = {}, regels = [];
+    for (const s of ['nevo', 'portie']) {
+      let j;
+      try { j = await haalLijst(s); } catch (e) { throw new Error('geen verbinding'); }
+      const c = LIJSTEN[s].controle(j);
+      if (!c.ok) { regels.push(LIJSTEN[s].naam + ': de online lijst klopt niet (' + c.fout + '), die wordt niet gebruikt.'); continue; }
+      const nu = lijstInfo[s];
+      if (!nu || KH.vergelijkVersie(c.versie, nu.versie) > 0) { nieuw[s] = j; regels.push(LIJSTEN[s].naam + ': nieuwe versie <b>' + esc(c.versie) + '</b> met ' + c.aantal + ' producten' + (nu ? ' (nu ' + esc(nu.versie) + ', ' + nu.aantal + ' producten)' : '') + '.'); }
+    }
+    if (!Object.keys(nieuw).length) { m.textContent = regels.length ? '' : 'Je hebt al de nieuwste lijsten.'; if (regels.length) { m.style.color = 'var(--err)'; m.innerHTML = regels.map(esc).join('<br>'); } return; }
+    lijstNieuw = nieuw; m.textContent = '';
+    $('lijst-samenvatting').innerHTML = regels.join('<br>') + '<br>Tik op Bijwerken om de nieuwe lijst te gebruiken.';
+    $('lijst-controle').hidden = false;
+  } catch (e) {
+    m.style.color = 'var(--err)'; m.textContent = 'Zoeken lukte niet. Controleer je internet en probeer het opnieuw.';
+  } finally { knop.disabled = false; }
+});
+$('lijst-annuleer').addEventListener('click', () => { lijstNieuw = null; $('lijst-controle').hidden = true; });
+$('lijst-bijwerken').addEventListener('click', async () => {
+  if (!lijstNieuw) return;
+  const m = $('lijst-melding'), oud = {nevo: lijstInfo.nevo, portie: lijstInfo.portie};
+  try {
+    for (const s of Object.keys(lijstNieuw)) await plugin('Filesystem').writeFile({path: LIJSTEN[s].bestand, data: JSON.stringify(lijstNieuw[s]), directory: 'DATA', encoding: 'utf8'});
+  } catch (e) { m.style.color = 'var(--err)'; m.textContent = 'Opslaan van de nieuwe lijst lukte niet. Er is niets veranderd.'; return; }
+  const welke = Object.keys(lijstNieuw); lijstNieuw = null; $('lijst-controle').hidden = true;
+  await laadNevo();
+  logboek('Lijst bijgewerkt', welke.map(s => LIJSTEN[s].naam).join(' en '), welke.map(s => LIJSTEN[s].naam + ': ' + (oud[s] ? oud[s].versie : '?') + ' → ' + (lijstInfo[s] ? lijstInfo[s].versie + ' (' + lijstInfo[s].aantal + ' producten)' : '?')));
+  m.style.color = ''; m.textContent = 'Bijgewerkt. De nieuwe lijst is meteen te gebruiken.'; melding('Lijst bijgewerkt');
+});
 async function startAI() {
   if (isApp) {
     $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek in Open Food Facts';
