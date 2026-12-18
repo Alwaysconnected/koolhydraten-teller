@@ -256,6 +256,14 @@ form .hint{font-weight:400}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{font-size:12px;color:var(--mut);padding:0 16px 40px}
 footer .waarschuw{margin:0 2px 8px;text-align:center}
+.help{background:var(--card);border-radius:20px;box-shadow:var(--sch);overflow:hidden}
+.help details+details{border-top:1px solid var(--line)}
+.help summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:var(--ink)}
+.help summary::-webkit-details-marker{display:none}
+.help summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-right:4px;transition:transform .15s;flex:none}
+.help details[open] summary::after{transform:rotate(-135deg)}
+.help ul{margin:0;padding:0 16px 12px 32px;font-size:14px;line-height:1.5;color:var(--ink)}
+.help li+li{margin-top:6px}
 .over{background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
 .over summary{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--ink)}
 .over summary::-webkit-details-marker{display:none}
@@ -542,6 +550,71 @@ body.typen #melding{bottom:16px!important}
         </div>
       </div>
     </div>
+  </div>
+  <!-- Help: korte uitleg per onderwerp, inklapbaar. Pas aan als de werking van de app verandert. -->
+  <h2 id="help" style="margin-top:20px">Help</h2>
+  <div class="help">
+    <details>
+      <summary>Zoeken en toevoegen</summary>
+      <ul>
+        <li>Typ bij <b>Maaltijd</b> wat je eet, in gewone woorden: <i>brood</i>, <i>2 sneeën brood</i>, <i>blikje cola</i>, <i>opscheplepel rijst</i>. Een getal wordt het aantal, een maat zoals snee, blikje of glas wordt alvast gekozen.</li>
+        <li>Tik op een product. In het productscherm zie je de koolhydraten groot in beeld. Kies de <b>eenheid</b>, pas het <b>aantal</b> aan met − en + (of tik op het getal) en tik <b>Toevoegen</b>.</li>
+        <li>Na Toevoegen is het zoekveld leeg: je kunt meteen het volgende product zoeken.</li>
+        <li>Met de knopjes boven de resultaten zoek je in <b>Alles</b>, alleen in <b>Mijn producten</b> of in <b>Gerechten</b>.</li>
+        <li>Light en zero staan alleen bovenaan als je dat zelf typt. Kijk altijd even of het juiste product gekozen is: bij brood zijn er veel soorten.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Maten, ml en rauw of gekookt</summary>
+      <ul>
+        <li>Maten zoals snee, stuks, glas en eetlepel komen uit Portie-online van het RIVM.</li>
+        <li>NEVO geeft veel dranken per 100 g. Staat er <i>ook in ml</i>, dan kun je ml kiezen. De app rekent om met het gewicht per ml uit Portie-online, of met een eigen schatting als het RIVM die niet heeft. Dat staat er dan bij.</li>
+        <li>Kies je een andere eenheid, dan blijft het gewicht gelijk: 2 snee wordt 70 gram.</li>
+        <li>Bij rauwe of droge producten zoals rijst en pasta krijg je een waarschuwing. Weeg je gekookt, kies dan de gekookte variant.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Nieuw product toevoegen</summary>
+      <ul>
+        <li><b>Scan</b> de streepjescode. Kent de app het product, dan kies je het meteen. Zo niet, dan zoekt de app in Open Food Facts (internet nodig).</li>
+        <li><b>Lees etiket</b>: maak een foto van de voedingswaardetabel. De telefoon leest die zelf, ook zonder internet. Tekstherkenning kan zich vergissen.</li>
+        <li>Of vul zelf in: koolhydraten per 100 g, of per 100 ml bij dranken. Neem het getal achter <i>Koolhydraten</i>, niet <i>waarvan suikers</i>. Eenheden vul je in als bijvoorbeeld 1 snee = 35 g.</li>
+        <li>Je ziet altijd eerst het controlescherm. Vergelijk met de verpakking en tik pas dan op <b>Klopt, opslaan</b>.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Maaltijd, gerechten en historie</summary>
+      <ul>
+        <li>Kies bovenaan het moment (ontbijt, lunch…). De app kiest vooraf op de tijd.</li>
+        <li>Het totaal staat in de ring; elk product heeft een eigen kleur. <b>Kopieer</b> zet het totaal klaar om te plakken.</li>
+        <li><b>Opslaan in historie</b> bewaart de maaltijd. Bij Historie zie je per dag wat je at, een overzicht per week of maand, het gemiddelde per moment en een logboek van alles wat er veranderd is.</li>
+        <li>Eet je iets vaker? Stel de maaltijd samen en kies <b>Bewaar als gerecht</b>. Een product zet je met <b>Zet in favorieten</b> bovenaan.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Back-up maken en terugzetten</summary>
+      <ul>
+        <li>Je gegevens staan alleen op deze telefoon. De automatische back-up van Android staat uit.</li>
+        <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
+        <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
+        <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Vergrendelen en je naam</summary>
+      <ul>
+        <li>Met <b>Vergrendelen met vingerafdruk of pincode</b> vraagt de app je vingerafdruk of de pincode van je telefoon. Uitzetten kan altijd.</li>
+        <li>Vul je naam in bij Profiel voor een persoonlijke groet. Dat is niet verplicht.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Veilig gebruik</summary>
+      <ul>
+        <li>De app <b>telt alleen koolhydraten</b> en rekent geen insuline.</li>
+        <li>Waarden uit NEVO zijn gemiddelden. Heb je de verpakking, controleer dan het etiket.</li>
+        <li>Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</li>
+      </ul>
+    </details>
   </div>
   <div style="height:20px"></div>
   <details class="over" open>
