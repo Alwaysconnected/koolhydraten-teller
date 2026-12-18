@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 298 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.27 |
+| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.28 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -192,3 +192,8 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - **Momenten**: Ontbijt, Lunch, Avondeten, Tussendoor en **Hypo** (was: ook Snack en Snoep, die overlapten). Oude maaltijden met Snack of Snoep blijven zoals ze zijn opgeslagen en tellen in het overzicht bij Tussendoor.
 - **Hypo** is voor koolhydraten om een lage suiker op te vangen: apart in historie en overzicht, met een korte uitleg in oranje. De app geeft geen advies over invullen bij de pomp; dat bespreek je met je diabetesteam.
 
+## Nieuw in 1.28
+
+- **Deel van de pan**: zelf gekookt en je eet een deel? Zet alles wat in de pan ging in de maaltijd (gewicht vóór het koken), weeg de hele pan gaar en je portie, en vul die in bij *Ik eet een deel van de pan*. De ring toont dan je portie: koolhydraten van de pan × portie ÷ gewicht pan.
+- De lijst blijft de hele pan, zodat je die kunt controleren en als gerecht kunt bewaren. Bij opslaan gaan de omgerekende hoeveelheden de historie in, met een regel "Portie 333 g van een pan van 1000 g".
+- Controles: portie zwaarder dan de pan of een half ingevulde pan wordt niet opgeslagen; de app meldt dan dat het nog de hele pan is.

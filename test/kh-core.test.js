@@ -483,5 +483,37 @@ is('stap maat vanaf half', KH.stap(0.5, 'snee', 1), 1);
 is('stap maat 1,5 plus', KH.stap(1.5, 'snee', 1), 2);
 is('stap maat 1,5 min', KH.stap(1.5, 'snee', -1), 1);
 is('stap leeg plus', KH.stap(NaN, 'snee', 1), 0.5);
+// Deel van de pan
+is('deel geen pan', KH.deelFout(333, NaN), 'Vul het gewicht van de hele pan in.');
+is('deel geen portie', KH.deelFout(NaN, 1000), 'Vul het gewicht van je portie in.');
+is('deel portie te zwaar', KH.deelFout(1200, 1000), 'Je portie is zwaarder dan de hele pan. Controleer de gewichten.');
+is('deel pan te zwaar', KH.deelFout(300, 25000), 'Meer dan 20 kilo in de pan? Controleer het gewicht.');
+is('deel goed', KH.deelFout(333, 1000), '');
+is('deel factor', KH.deelFactor(333, 1000), 0.333);
+is('deel factor fout', isNaN(KH.deelFactor(0, 1000)), true);
+is('deel hele pan mag', KH.deelFactor(1000, 1000), 1);
+{
+  const pan = [
+    { pid: 'a', naam: 'Spaghetti rauw', aantal: 250, eenheid: 'g', gram: 250, kh100: 70, kh: 175 },
+    { pid: 'b', naam: 'Tomatensaus', aantal: 2, eenheid: 'pot', gram: 800, kh100: 8, kh: 64 },
+  ];
+  const s = KH.schaal(pan, 0.5);
+  is('schaal kh', s[0].kh, 87.5);
+  is('schaal gram', s[1].gram, 400);
+  is('schaal aantal eenheid', s[1].aantal, 1);
+  is('schaal origineel blijft', pan[0].kh, 175);
+  const d = KH.maaltijdDoc(pan, new Date(2026, 11, 18, 18, 0), 'Avondeten', { portie: 333, pan: 1000 });
+  is('deel doc totaal', d.totaal, KH.rond(239 * 0.333));
+  is('deel doc regel', d.items[0].kh, KH.rond(175 * 0.333));
+  is('deel doc regel gram', d.items[0].gram, KH.rond(250 * 0.333));
+  is('deel doc info', JSON.stringify(d.deel), JSON.stringify({ portie: 333, pan: 1000, panTotaal: 239 }));
+  is('deel doc klopt', KH.maaltijdKlopt(d), true);
+  is('deel doc fout deel', KH.maaltijdKlopt({ ...d, deel: { portie: 2000, pan: 1000, panTotaal: 239 } }), false);
+  const z = KH.maaltijdDoc(pan, new Date(2026, 11, 18, 18, 0), 'Avondeten', { portie: 2000, pan: 1000 });
+  is('ongeldig deel: hele pan', z.totaal, 239);
+  is('ongeldig deel: geen info', z.deel, undefined);
+  is('zonder deel geen info', KH.maaltijdDoc(pan, new Date(2026, 11, 18, 18, 0), 'Avondeten').deel, undefined);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

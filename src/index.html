@@ -329,6 +329,12 @@ body.typen #melding{bottom:16px!important}
 .filters{margin:8px -16px 0}
 .momenten button[data-moment=Hypo][aria-checked=true]{background:rgba(224,137,30,.18);color:#e0891e}
 .hypo-uitleg{margin:6px 0 0;font-size:13px;color:#e0891e;line-height:1.4}
+#m-deel{margin:6px 0 0;font-size:13px;line-height:1.4;opacity:.95}
+#m-deel.let{color:#ffd28a;font-weight:600;opacity:1}
+.d-uitleg{font-size:13px;color:var(--mut);margin:8px 0;line-height:1.4}
+.d-rij{display:flex;gap:10px}.d-rij>div{flex:1;min-width:0}.d-rij input{width:100%}
+#d-fout{color:var(--err);font-size:13px;margin:6px 0 0}
+#d-wis{margin-top:8px}
 /* actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren): compact, rechts uitgelijnd */
 .acties{justify-content:flex-end;align-items:center}
 .acties>*,.acties .hoofd,#f-form .acties .hoofd{flex:0 0 auto}
@@ -377,6 +383,7 @@ body.typen #melding{bottom:16px!important}
       <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
     </div>
     <p class="extra" id="m-extra" hidden></p>
+    <p id="m-deel" hidden></p>
     <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam.</p>
     <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
     <div class="knoppen">
@@ -413,6 +420,15 @@ body.typen #melding{bottom:16px!important}
   <ul class="kaartjes" id="m-lijst"></ul>
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
+    <details id="d-blok"><summary>Ik eet een deel van de pan</summary>
+      <p class="d-uitleg">Zet alles wat in de pan ging in deze maaltijd, met het gewicht vóór het koken (pasta en rijst dus rauw). Weeg daarna de hele pan met eten, zonder de pan zelf, en je portie. Alles in deze maaltijd telt als de pan.</p>
+      <div class="d-rij">
+        <div><label for="d-pan">Hele pan, gaar (g)</label><input id="d-pan" inputmode="decimal" autocomplete="off" placeholder="bv. 1000"></div>
+        <div><label for="d-portie">Mijn portie (g)</label><input id="d-portie" inputmode="decimal" autocomplete="off" placeholder="bv. 333"></div>
+      </div>
+      <p id="d-fout" hidden></p>
+      <button type="button" id="d-wis">Wissen: hele pan</button>
+    </details>
     <div>
       <div hidden><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Tussendoor</option><option>Hypo</option></select></div>
       <div><label for="m-tijd">Tijdstip</label><input id="m-tijd" type="datetime-local"></div>
@@ -592,6 +608,7 @@ body.typen #melding{bottom:16px!important}
         <li><b>Hypo</b> is voor koolhydraten die je eet om een lage suiker op te vangen. Die staan apart in de historie en het overzicht. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam.</li>
         <li>Het totaal staat in de ring; elk product heeft een eigen kleur. <b>Kopieer</b> zet het totaal klaar om te plakken.</li>
         <li><b>Opslaan in historie</b> bewaart de maaltijd. Bij Historie zie je per dag wat je at, een overzicht per week of maand, het gemiddelde per moment en een logboek van alles wat er veranderd is.</li>
+        <li><b>Zelf gekookt en je eet een deel?</b> Zet alles wat in de pan ging in de maaltijd, met het gewicht vóór het koken. Weeg de hele pan met eten (zonder de pan) en je portie, en vul die in bij <b>Ik eet een deel van de pan</b>. De ring toont dan jouw portie. Bewaar de pan als gerecht, dan hoef je de volgende keer alleen de gewichten in te vullen.</li>
         <li>Eet je iets vaker? Stel de maaltijd samen en kies <b>Bewaar als gerecht</b>. Een product zet je met <b>Zet in favorieten</b> bovenaan.</li>
       </ul>
     </details>
@@ -690,6 +707,7 @@ const basis = p => p && p.basis === 'ml' ? 'ml' : 'g';
 
 let producten = [], nevo = [], maaltijden = [], logdagen = [], favs = [], gerechten = [], periode = 'week', momentGekozen = false;
 let meal = lsGet(LS_M, []); if (!Array.isArray(meal)) meal = [];
+const LS_D = 'kh-deel';  // deel van de pan: {pan, portie} zoals ingetypt
 const refs = {}; // p: producten, m: maaltijden, l: logboek, g: gerechten, fav: favorieten (null = alleen deze browser)
 let sample = null, limieten = {}, gekozen = null, bewerkId = null, bron = 'handmatig', controleDoc = null;
 
@@ -780,13 +798,36 @@ function extraTekst(t) {
   const d = [fmt(Math.round(t.kcal)) + ' kcal', 'eiwit ' + fmt(t.eiwit) + ' g', 'vet ' + fmt(t.vet) + ' g', 'vezels ' + fmt(t.vezel) + ' g'].join(' · ');
   return d + (t.onvolledig ? ' (van ' + t.onvolledig + ' product' + (t.onvolledig > 1 ? 'en' : '') + ' niet alles bekend)' : '');
 }
+function deelTekst(d) { return 'Portie ' + fmt(d.portie) + ' g van een pan van ' + fmt(d.pan) + ' g (hele pan ' + fmt(d.panTotaal) + ' g koolhydraten)'; }
 function extraVanMaaltijd(rows) {
   return KH.extraTotaal(rows.map(r => { const p = r.pid && zoekProduct(r.pid); return {extra: p ? KH.voeding(p, r.gram) : {}}; }));
 }
 
 // ---------- maaltijd ----------
+// Deel van de pan: de factor als pan en portie goed zijn ingevuld, anders NaN
+function deelInvoer() { return {pan: KH.getal($('d-pan').value), portie: KH.getal($('d-portie').value)}; }
+function deelActief() { const d = deelInvoer(); return isFinite(KH.deelFactor(d.portie, d.pan)); }
+function deelIngevuld() { return !!($('d-pan').value.trim() || $('d-portie').value.trim()); }
+// De regels zoals je ze eet: bij een deel van de pan omgerekend naar je portie
+function portieRijen() { const d = deelInvoer(), f = KH.deelFactor(d.portie, d.pan); return isFinite(f) ? KH.schaal(meal, f) : meal; }
+function wisDeel() { $('d-pan').value = ''; $('d-portie').value = ''; $('d-blok').open = false; }
+function tekenDeel() {
+  const d = deelInvoer(), fout = deelIngevuld() ? KH.deelFout(d.portie, d.pan) : '', aan = meal.length && deelIngevuld();
+  $('d-fout').textContent = fout; $('d-fout').hidden = !fout;
+  const r = $('m-deel'); r.hidden = !aan; r.classList.toggle('let', !!fout);
+  if (aan) r.textContent = fout
+    ? 'Let op: dit is nog de hele pan. Vul pan en portie goed in.'
+    : 'Jouw portie: ' + fmt(d.portie) + ' van ' + fmt(d.pan) + ' g (' + Math.round(d.portie / d.pan * 100) + '%). De lijst hieronder is de hele pan: ' + fmt(KH.totaal(meal)) + ' g.';
+  lsSet(LS_D, {pan: $('d-pan').value, portie: $('d-portie').value});
+}
+for (const id of ['d-pan', 'd-portie']) $(id).addEventListener('input', () => tekenMaaltijd());
+$('d-wis').addEventListener('click', () => { wisDeel(); tekenMaaltijd(); });
+{ const d = lsGet(LS_D, null);  // na herstarten de ingetypte gewichten terugzetten
+  if (d && typeof d === 'object') { $('d-pan').value = String(d.pan || '').slice(0, 10); $('d-portie').value = String(d.portie || '').slice(0, 10); $('d-blok').open = deelIngevuld(); } }
+
 function tekenMaaltijd() {
-  $('totaal').textContent = fmt(KH.totaal(meal));
+  if (!meal.length && deelIngevuld()) wisDeel();
+  $('totaal').textContent = fmt(KH.totaal(portieRijen()));
   $('totaal').classList.toggle('lang', $('totaal').textContent.length > 4);
   $('m-leeg').hidden = meal.length > 0;
   $('m-opslaanblok').hidden = !meal.length;
@@ -796,9 +837,10 @@ function tekenMaaltijd() {
     return `<li style="--kleur:${RINGKLEUR[i % RINGKLEUR.length]}"><b>${esc(r.naam)}</b>${r.schatting ? '<span class="tag schat">schatting</span>' : ''}<small>${hoeveel}</small><span class="kh">${esc(fmt(r.kh))} g</span><button type="button" class="x" data-del="${i}" aria-label="Verwijder ${esc(r.naam)}">×</button></li>`;
   }).join('');
   tekenRing();
-  const ex = meal.length ? extraVanMaaltijd(meal) : null, ext = extraTekst(ex);
+  const ex = meal.length ? extraVanMaaltijd(portieRijen()) : null, ext = extraTekst(ex);
   $('m-extra').textContent = ext ? 'Ook: ' + ext : ''; $('m-extra').hidden = !ext;
   if (meal.length && !$('m-tijd').value) zetTijd(new Date());
+  tekenDeel();
   lsSet(LS_M, meal); tekenSnel();
 }
 // Ring rond het totaal: elk product een stukje, in dezelfde kleur als zijn kaartje
@@ -1034,24 +1076,25 @@ $('s-aantal').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('s-
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) sluitSheet(); });
 
 $('kopieer').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(fmt(KH.totaal(meal))); melding('Totaal gekopieerd'); }
+  try { await navigator.clipboard.writeText(fmt(KH.totaal(portieRijen()))); melding('Totaal gekopieerd'); }
   catch (e) { melding('Kopiëren lukt hier niet. Neem het getal over.'); }
 });
 $('leeg').addEventListener('click', () => {
   if (!meal.length || !tweeTik($('leeg'))) return;
-  meal = []; $('m-tijd').value = ''; tekenMaaltijd();
+  meal = []; $('m-tijd').value = ''; wisDeel(); tekenMaaltijd();
 });
 $('m-opslaan').addEventListener('click', async () => {
   if (!meal.length) return;
   const t = new Date($('m-tijd').value), tijd = isNaN(t) ? new Date() : t;
-  const doc = KH.maaltijdDoc(meal, tijd, $('m-moment').value), id = nieuwId(refs.m);
-  const ex = extraVanMaaltijd(meal); if (ex.bekend) doc.extra = ex;
+  if (deelIngevuld() && !deelActief()) { $('d-blok').open = true; melding('Vul pan en portie goed in, of kies Wissen: hele pan.'); $('d-pan').focus(); return; }
+  const doc = KH.maaltijdDoc(meal, tijd, $('m-moment').value, deelActief() ? deelInvoer() : null), id = nieuwId(refs.m);
+  const ex = extraVanMaaltijd(portieRijen()); if (ex.bekend) doc.extra = ex;
   $('m-opslaan').disabled = true;
   try { await zetMaaltijd(id, doc); }
   catch (e) { melding(dbFout(e)); return; }
   finally { $('m-opslaan').disabled = false; }
-  logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', doc.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + (i.schatting ? ' (fotoschatting)' : '') + ': ' + fmt(i.kh) + ' g'));
-  meal = []; $('m-tijd').value = ''; momentGekozen = false; $('m-moment').value = KH.momentVoor(new Date()); tekenMomenten(); tekenMaaltijd();
+  logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', (doc.deel ? [deelTekst(doc.deel)] : []).concat(doc.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + (i.schatting ? ' (fotoschatting)' : '') + ': ' + fmt(i.kh) + ' g')));
+  meal = []; $('m-tijd').value = ''; wisDeel(); momentGekozen = false; $('m-moment').value = KH.momentVoor(new Date()); tekenMomenten(); tekenMaaltijd();
   melding('Maaltijd opgeslagen in historie');
 });
 
@@ -1354,7 +1397,7 @@ function tekenHistorie() {
   tekenOverzicht();
   const dagen = KH.perDag(maaltijden.filter(m => m && m.datum && m.tijd && Array.isArray(m.items)));
   $('h-leeg').hidden = dagen.length > 0;
-  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
+  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
 }
 function tekenOverzicht() {
   const n = periode === 'week' ? 7 : 30;
@@ -1410,7 +1453,7 @@ $('h-lijst').addEventListener('click', async e => {
       const p = zoekProduct(i.pid), kh = p ? KH.kh(p, i.aantal, i.eenheid) : NaN;
       return isFinite(kh) ? {pid: p.id, naam: p.naam, aantal: i.aantal, eenheid: i.eenheid, gram: KH.grammen(p, i.aantal, i.eenheid), kh100: p.kh100, basis: basis(p), kh} : {...i};
     });
-    zetTijd(new Date()); tekenMaaltijd(); location.hash = '#maaltijd';
+    wisDeel(); zetTijd(new Date()); tekenMaaltijd(); location.hash = '#maaltijd';
     melding('Maaltijd overgenomen. Controleer de hoeveelheden.');
   }
   if (w) {

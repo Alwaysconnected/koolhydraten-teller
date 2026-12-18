@@ -218,7 +218,23 @@
     return 'Tussendoor';
   };
 
-  KH.maaltijdDoc = function (rows, tijd, moment) {
+  // ---------- deel van de pan ----------
+  // Zelf gekookt en je eet een deel: in de maaltijd staat de hele pan (gewicht voor het koken),
+  // je weegt de hele pan gaar en je portie. Alles in de maaltijd telt dan als de pan.
+  KH.deelFout = function (portie, pan) {
+    if (!(pan > 0)) return 'Vul het gewicht van de hele pan in.';
+    if (!(portie > 0)) return 'Vul het gewicht van je portie in.';
+    if (pan > 20000) return 'Meer dan 20 kilo in de pan? Controleer het gewicht.';
+    if (portie > pan) return 'Je portie is zwaarder dan de hele pan. Controleer de gewichten.';
+    return '';
+  };
+  KH.deelFactor = (portie, pan) => KH.deelFout(portie, pan) ? NaN : portie / pan;
+  // Alle regels naar je portie: aantal, gram en koolhydraten keer de factor
+  KH.schaal = (rows, f) => rows.map(r => ({ ...r, aantal: Math.round(r.aantal * f * 100) / 100, gram: r.gram * f, kh: r.kh * f }));
+
+  KH.maaltijdDoc = function (rows, tijd, moment, deel) {
+    const f = deel ? KH.deelFactor(deel.portie, deel.pan) : NaN, pan = rows;
+    if (isFinite(f)) rows = KH.schaal(rows, f);
     const items = rows.map(r => {
       const i = { naam: r.naam, pid: r.pid || '', aantal: r.aantal, eenheid: r.eenheid, gram: KH.rond(r.gram), kh100: r.kh100, kh: KH.rond(r.kh) };
       if (r.basis === 'ml') i.basis = 'ml';
@@ -227,6 +243,7 @@
     });
     const doc = { tijd: KH.lokaalVeld(tijd), datum: KH.datum(tijd), moment: KH.MOMENTEN.includes(moment) ? moment : KH.momentVoor(tijd), items, totaal: KH.rond(KH.totaal(rows)) };
     if (items.some(i => i.schatting)) doc.fotoschatting = true;
+    if (isFinite(f)) doc.deel = { portie: KH.rond(deel.portie), pan: KH.rond(deel.pan), panTotaal: KH.rond(KH.totaal(pan)) };
     return doc;
   };
 
@@ -454,6 +471,7 @@
       getal(i.kh) && i.kh <= 2000 && getal(i.gram) && i.gram <= 20000 && getal(i.aantal) && typeof i.eenheid === 'string' && i.eenheid &&
       (i.kh100 === undefined || (getal(i.kh100) && i.kh100 <= 100)));
     if (!regelsOk) return false;
+    if (m.deel !== undefined && !(m.deel && getal(m.deel.panTotaal) && !KH.deelFout(m.deel.portie, m.deel.pan))) return false;
     const som = m.items.reduce((t, i) => t + i.kh, 0);
     return Math.abs(som - m.totaal) <= 0.1 * Math.max(1, m.items.length);
   };
