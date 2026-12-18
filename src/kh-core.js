@@ -371,6 +371,19 @@
     return aantal > 0 ? { eenheid: null, aantal } : null;
   };
 
+  // Plus/min-knop bij het aantal: gram en ml per 10 (afgerond op tientallen), maten per 1, onder de 1 per halve.
+  // Nooit onder de 0 (gram/ml) of 0,5 (maat).
+  KH.stap = function (aantal, eenheid, richting) {
+    const a = isFinite(aantal) && aantal > 0 ? aantal : 0, r = richting < 0 ? -1 : 1;
+    if (eenheid === 'g' || eenheid === 'ml') {
+      const n = r > 0 ? Math.floor(a / 10 + 1e-9) * 10 + 10 : Math.ceil(a / 10 - 1e-9) * 10 - 10;
+      return Math.max(0, n);
+    }
+    if (r > 0) return a < 1 ? (a < 0.5 ? 0.5 : 1) : Math.floor(a + 1e-9) + 1;
+    if (a <= 1) return 0.5;
+    return Math.ceil(a - 1e-9) - 1;
+  };
+
   // Welke maat staat voorgeselecteerd: een gewone maat (snee, stuks…), anders ml bij dranken, anders gram
   KH.standaardEenheid = function (p) {
     const eh = (p && p.eenheden) || [];

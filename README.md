@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.23 |
+| `test/kh-core.test.js` | 296 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.24 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -169,4 +169,12 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - **Filter bij zoeken**: Alles, Mijn producten of Gerechten. Een gerecht tikken voegt het hele gerecht toe.
 - **Bron onder de naam**: Algemeen (NEVO) of Eigen product, met merk of andere naam erachter.
 - **Niet merkgebonden**: de app noemt geen pompmerk meer ("insulinepomp of insuline-app").
+
+## Nieuw in 1.24 (stap 1 van het layoutvoorstel)
+
+- **Productdetail als volledig scherm** in plaats van een paneel onderin: bovenaan een balk met terugpijl, dan de productnaam en de bron, een kaart met de koolhydraten groot ("27,3 g"), wat je kiest in gewone woorden ("2 snee = 70 g"), koolhydraten per 100 g en de overige voedingswaarden voor die hoeveelheid. Daaronder Eenheid en Aantal onder elkaar, en onderaan een grote knop Toevoegen.
+- **Aantal met min- en plusknoppen**: gram en ml per 10, maten (snee, glas…) per 1, onder de 1 per halve (`KH.stap` in `src/kh-core.js`). Het toetsenbord gaat niet meer vanzelf open; tik op het getal om het te typen.
+- **Andere eenheid kiezen houdt het gewicht gelijk**: van 2 snee naar gram wordt 70 gram.
+- **Terugknop van Android** sluit eerst het productscherm.
+- Kleuren en uitstraling zijn niet veranderd.
 
