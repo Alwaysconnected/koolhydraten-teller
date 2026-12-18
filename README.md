@@ -29,6 +29,10 @@ De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functi
 
 ## De app installeren
 
+Vanaf 1.34 kan bijwerken in de app zelf: Instellingen > **App bijwerken**. Elke build op `main` zet de APK ook als openbare release klaar (Releases), daar haalt de app hem op.
+
+Handmatig:
+
 1. Ga in deze repository naar **Actions** en open de laatste geslaagde run van "APK bouwen".
 2. Download onderaan bij **Artifacts** het bestand `koolhydraten-teller-apk` (een zip).
 3. Pak de zip uit op je telefoon en open `app-debug.apk`.
@@ -250,3 +254,10 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
 - De nieuwe lijst staat op de telefoon (`lijst-nevo.json`, `lijst-portie.json` in de app-map) en wordt alleen gebruikt als hij nieuwer is dan de lijst in de APK (`KH.kiesLijst`). Na een app-update met een nieuwere lijst wint dus vanzelf de APK.
 - Eigen producten, maaltijden en historie veranderen niet. Bijwerken komt in het logboek.
 - **Let op**: dit werkt alleen zolang de repository openbaar is. Bij een privé-repository kan de app de lijst niet ophalen.
+
+## Nieuw in 1.34
+
+- **App bijwerken** bij Instellingen: *Zoek nieuwe versie* kijkt naar de nieuwste release op GitHub (`api.github.com/.../releases/latest`). Is die nieuwer, dan downloadt *Installeren* de APK en start de installatie van Android. Android vraagt altijd zelf om bevestiging.
+- De eerste keer moet de app toestemming krijgen om apps te installeren (*Toestemming geven* opent die instelling). Daarvoor staat `REQUEST_INSTALL_PACKAGES` in het manifest.
+- Downloaden en installeren doet de eigen plugin `AppBijwerken` (`android/app/src/main/java/nl/koolhydratenteller/app/AppBijwerken.java`). Die accepteert alleen APK's van de releases van deze repository.
+- De workflow zet na elke build de APK als openbare release `v<versie>` klaar. Er staan geen gegevens van de gebruiker in de APK.

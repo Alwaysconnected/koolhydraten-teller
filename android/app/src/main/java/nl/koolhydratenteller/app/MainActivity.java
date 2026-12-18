@@ -1,5 +1,6 @@
 package nl.koolhydratenteller.app;
 
+import android.os.Bundle;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
 
@@ -9,6 +10,12 @@ public class MainActivity extends BridgeActivity {
     // De app volgt de tekstgrootte van de telefoon, maar met een bovengrens,
     // zodat de tabs en kaarten op het scherm blijven passen.
     private static final float MAX_TEKSTSCHAAL = 1.15f;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AppBijwerken.class);  // knop "App bijwerken" in Instellingen
+        super.onCreate(savedInstanceState);
+    }
 
     @Override
     public void onResume() {

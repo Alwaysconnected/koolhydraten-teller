@@ -617,6 +617,24 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
       </div>
     </div>
   </div>
+  <div id="upd-sectie" hidden>
+    <h3 class="kop">App bijwerken</h3>
+    <div class="kaart">
+      <p class="leeg" style="margin:0 0 12px">Je hebt versie __VERSIE__.</p>
+      <div class="knoppen">
+        <button type="button" class="hoofd" id="upd-zoek">Zoek nieuwe versie</button>
+      </div>
+      <p id="upd-melding" style="font-weight:600;font-size:14px;margin:10px 0 0"></p>
+      <div id="upd-controle" hidden>
+        <div class="melding-blok" id="upd-samenvatting"></div>
+        <div class="acties" style="margin-top:10px">
+          <button type="button" class="hoofd" id="upd-installeer">Installeren</button>
+          <button type="button" id="upd-toestemming" hidden>Toestemming geven</button>
+        </div>
+      </div>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">De app haalt de nieuwe versie op en Android vraagt je daarna om te installeren. Je gegevens blijven staan. Maak voor de zekerheid eerst een back-up.</p>
+    </div>
+  </div>
   <div id="lijst-sectie" hidden>
     <h3 class="kop">Lijsten NEVO en Portie</h3>
     <div class="kaart">
@@ -684,6 +702,14 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
         <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
         <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>App bijwerken</summary>
+      <ul>
+        <li>Tik hierboven bij <b>App bijwerken</b> op <b>Zoek nieuwe versie</b>. Is er een nieuwe, tik dan op <b>Installeren</b>.</li>
+        <li>De eerste keer vraagt Android of deze app updates mag installeren. Tik op <b>Toestemming geven</b>, zet de schakelaar aan en ga terug.</li>
+        <li>Android vraagt daarna zelf of je wilt bijwerken. Je gegevens blijven staan.</li>
       </ul>
     </details>
     <details>
@@ -1835,7 +1861,7 @@ $('slot-aan').addEventListener('change', async () => {
 });
 function slotKlaarzetten() {
   if (!isApp) return;
-  $('slot-sectie').hidden = false; $('lijst-sectie').hidden = false; $('slot-aan').checked = slotAan();
+  $('slot-sectie').hidden = false; $('lijst-sectie').hidden = false; $('upd-sectie').hidden = false; $('slot-aan').checked = slotAan();
   vergrendelAlsNodig();
 }
 
@@ -1881,6 +1907,46 @@ async function startOpslag() {
   refs.g.onSnapshot(s => { gerechten = s.docs.map(x => ({...x.data(), id: x.id})); tekenGerechten(); }, () => {});
   refs.fav.onSnapshot(s => { const ids = s.exists ? s.data().ids : []; favs = Array.isArray(ids) ? ids.slice() : []; tekenSnel(); }, () => {});
 }
+// ---------- App bijwerken ----------
+// Nieuwste versie staat als release op GitHub (zie .github/workflows/apk.yml). Downloaden en installeren
+// gebeurt door de eigen plugin AppBijwerken (android/.../AppBijwerken.java); Android vraagt altijd om bevestiging.
+const RELEASE_URL = 'https://api.github.com/repos/Alwaysconnected/koolhydraten-teller/releases/latest';
+let updApk = null;
+$('upd-zoek').addEventListener('click', async () => {
+  const knop = $('upd-zoek'), m = $('upd-melding');
+  $('upd-controle').hidden = true; updApk = null; m.style.color = ''; m.textContent = 'Bezig met zoeken…'; knop.disabled = true;
+  try {
+    const r = await plugin('CapacitorHttp').request({url: RELEASE_URL, method: 'GET', headers: {'Accept': 'application/vnd.github+json'}, connectTimeout: 15000, readTimeout: 15000});
+    if (r.status !== 200) throw new Error('status ' + r.status);
+    const j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+    const versie = String(j.tag_name || '').replace(/^v/, '');
+    const apk = (j.assets || []).find(a => /\.apk$/.test(a.name || ''));
+    if (!versie || !apk || KH.vergelijkVersie(versie, '__VERSIE__') <= 0) { m.textContent = 'Je hebt de nieuwste versie.'; return; }
+    updApk = apk.browser_download_url; m.textContent = '';
+    $('upd-samenvatting').innerHTML = 'Versie <b>' + esc(versie) + '</b> staat klaar (je hebt __VERSIE__). Tik op Installeren.';
+    $('upd-toestemming').hidden = true; $('upd-controle').hidden = false;
+  } catch (e) {
+    m.style.color = 'var(--err)'; m.textContent = 'Zoeken lukte niet. Controleer je internet en probeer het opnieuw.';
+  } finally { knop.disabled = false; }
+});
+$('upd-toestemming').addEventListener('click', () => { plugin('AppBijwerken').toestemmingGeven().catch(() => {}); });
+$('upd-installeer').addEventListener('click', async () => {
+  if (!updApk) return;
+  const knop = $('upd-installeer'), m = $('upd-melding'), P = plugin('AppBijwerken');
+  m.style.color = '';
+  try {
+    const {mag} = await P.magInstalleren();
+    if (!mag) {
+      $('upd-samenvatting').innerHTML = 'Android moet deze app eerst toestaan om updates te installeren. Tik op <b>Toestemming geven</b>, zet de schakelaar aan, ga terug en tik op <b>Installeren</b>.';
+      $('upd-toestemming').hidden = false; return;
+    }
+    knop.disabled = true; m.textContent = 'Downloaden… dit kan een minuut duren.';
+    await P.installeer({url: updApk});
+    m.textContent = 'Volg nu de stappen van Android om te installeren.';
+  } catch (e) {
+    m.style.color = 'var(--err)'; m.textContent = 'Bijwerken lukte niet. Probeer het later opnieuw.';
+  } finally { knop.disabled = false; }
+});
 // ---------- NEVO- en Portie-lijst ----------
 // De lijsten zitten in de app. Een nieuwere lijst kan de gebruiker bij Instellingen ophalen uit de repository op GitHub;
 // die wordt op de telefoon bewaard (map DATA) en alleen gebruikt als hij klopt en nieuwer is dan de lijst in de app.
