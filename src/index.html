@@ -271,7 +271,11 @@ form label{font-size:12px;margin:12px 2px 5px}
 .ai #ai-online,.ai #ai-online.hoofd{background:var(--accz);color:var(--acc)}
 #f-eplus{font-size:14px;min-height:36px}
 .extrablok summary{font-size:14px}
-.rij .scanlab,#v-maaltijd>.rij .scanlab{min-height:42px;border-radius:999px}
+#v-maaltijd>.rij .scanlab{min-height:42px;border-radius:999px}
+/* streepjescode: invulveld op een eigen regel, Scan en Galerij eronder naast elkaar */
+.fotorij{flex-wrap:wrap}
+.fotorij>input{flex:1 1 100%}
+.fotorij>.scanlab{flex:1 1 0;white-space:nowrap}
 .zoekveld input{min-height:46px}
 .chips button{min-height:36px;font-size:13px}
 </style>
@@ -387,7 +391,7 @@ form label{font-size:12px;margin:12px 2px 5px}
     <label for="f-merk">Merk <span class="hint">(mag leeg)</span></label>
     <input id="f-merk" autocomplete="off">
     <label for="f-ean">Streepjescode <span class="hint">(mag leeg)</span></label>
-    <div class="rij">
+    <div class="rij fotorij">
       <input id="f-ean" inputmode="numeric" autocomplete="off" placeholder="13 cijfers">
       <label class="scanlab">Scan<input id="f-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
     </div>
