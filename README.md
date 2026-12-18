@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.18 |
+| `test/kh-core.test.js` | 282 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.19 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -142,4 +142,11 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 - **Zoeken in gewone taal**: "brood per snee", "blikje cola", "opscheplepel rijst" of "2 sneeën volkorenbrood" werken nu. Woorden als per/een/de tellen niet mee, een getal wordt het aantal, en een woord dat een maat van het product is (snee, blikje, glas, opscheplepel) wordt in het keuzescherm alvast gekozen. Uitleg bij `KH.leesVraag`, `KH.zoekScore` en `KH.maatUitVraag` in `src/kh-core.js`.
 - **Betere volgorde**: het product vooraan in de NEVO-naam telt zwaarder dan de toelichting erachter ("Tosti … v volkoren brood" is geen brood). Light/zero en speciale varianten (glutenvrij, natriumarm) komen pas bovenaan als je daar zelf om vraagt, zodat bij "cola" gewone cola bovenaan staat en niet 0 g.
+
+## Nieuw in 1.19 (uiterlijk)
+
+- **Tabs onderin** met icoontjes, makkelijk met je duim. Tijdens typen verdwijnt de balk, zodat hij niet boven het toetsenbord hangt.
+- **Totaal in een ring**: elk product is een gekleurd stuk van de ring, in dezelfde kleur als zijn kaartje eronder.
+- **Producten als kaartjes** met naam, hoeveelheid en koolhydraten.
+- **Icoontjes** bij zoeken, scannen, galerij, kopiëren, leegmaken en opslaan; rondere kaarten en meer ruimte. De icoontjes zijn eigen tekeningen (SVG in `src/index.html`).
 

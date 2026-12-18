@@ -16,11 +16,11 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-input,select{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:var(--chip);width:100%;outline:none}
+input,select{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:14px;background:var(--chip);width:100%;outline:none}
 input:focus,select:focus{border-color:var(--acc);background:var(--card)}
 input::placeholder{color:var(--mut)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--chip);cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:normal;word-break:normal}
+button{min-height:44px;padding:10px 16px;border-radius:14px;border:0;background:var(--chip);cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:normal;word-break:normal}
 button.hoofd{background:var(--acc);color:var(--opacc)}
 button:disabled{opacity:.4;cursor:default}
 button:active:not(:disabled){transform:scale(.98)}
@@ -28,7 +28,9 @@ button:active:not(:disabled){transform:scale(.98)}
 [hidden]{display:none!important}
 h2{font-size:18px;line-height:1.2;margin:22px 0 10px;font-weight:700}
 section>h2:first-child,section>div>h2:first-child{margin-top:4px}
-.kaart{background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:14px}
+.kaart{background:var(--card);border-radius:20px;box-shadow:var(--sch);padding:16px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,.scanlab{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .rij{display:flex;gap:8px;align-items:center}
 .knoppen{display:flex;gap:8px;flex-wrap:wrap}
 .leeg{color:var(--mut);margin:12px 2px;font-size:14px}
@@ -37,7 +39,7 @@ section>h2:first-child,section>div>h2:first-child{margin-top:4px}
 .x{min-width:40px;min-height:40px;padding:0;background:none;font-size:20px;line-height:1;color:var(--mut);border-radius:10px}
 .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:6px;background:var(--chip);color:var(--mut);vertical-align:1px}
 .tag.schat{background:var(--warn);color:var(--warnink)}
-.scanlab{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--accz);color:var(--acc);font-weight:600;cursor:pointer;white-space:nowrap}
+.scanlab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:14px;background:var(--accz);color:var(--acc);font-weight:600;cursor:pointer;white-space:nowrap}
 .scanlab:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .scanlab input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .melding-blok{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
@@ -60,26 +62,56 @@ section>h2:first-child,section>div>h2:first-child{margin-top:4px}
 #naar-inst[aria-current=page]{opacity:1;background:rgba(255,255,255,.14)}
 #v-instellingen h3.kop{margin-top:18px}
 #v-instellingen .kaart+h3.kop,#v-instellingen div+h3.kop{margin-top:20px}
-nav{position:sticky;top:0;z-index:5;background:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.15)}
-nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0 6px}
-nav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:10px 2px 9px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
-@media (max-width:360px){nav a{font-size:13px}}
-nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
-main.wrap{padding-top:14px;padding-bottom:120px}
+/* tabbalk onderin, met icoontjes */
+.appbalk{position:sticky;top:0;z-index:5;padding:14px 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,24,40,.08);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px 6px 8px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 2px;color:var(--mut);text-decoration:none;font-weight:600;font-size:12px}
+nav a .ic{width:24px;height:24px;padding:4px 18px;box-sizing:content-box;border-radius:999px;transition:background .15s}
+nav a span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+nav a[aria-current=page]{color:var(--ink)}
+nav a[aria-current=page] .ic{background:var(--accz);color:var(--acc)}
+body.typen nav{display:none}
+main.wrap{padding-top:16px;padding-bottom:110px}
+footer.wrap{padding-bottom:96px}
 
 /* totaal (alleen bij Maaltijd) */
-#top{background:var(--chip);color:var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+#top{background:var(--card);box-shadow:var(--sch);color:var(--ink);border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;text-align:center}
 #top .lab{font-size:13px;color:var(--mut);margin:0;font-weight:600}
-.getal{display:flex;align-items:baseline;gap:6px;margin:2px 0}
-#totaal{font-size:42px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
+.ring{position:relative;width:176px;height:176px;margin:6px auto 4px}
+.ring svg{width:100%;height:100%;display:block}
+.ring circle{fill:none;stroke-width:12}
+.ring .spoor{stroke:var(--chip)}
+.ring #ring-delen circle{stroke-linecap:butt;transition:stroke-dasharray .3s}
+.getal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0}
+#totaal.lang{font-size:36px}
+#totaal{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
 :root[data-theme=dark] #totaal{color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #totaal{color:#fff}}
-.getal span{font-size:15px;font-weight:600;color:var(--mut)}
-#top p.hint{margin:2px 0 12px;font-size:12px;color:var(--mut)}
-#top button{background:var(--card);color:var(--ink);min-height:38px;padding:8px 14px;font-size:14px;box-shadow:var(--sch)}
+.getal span{font-size:13px;font-weight:600;color:var(--mut);margin-top:4px}
+#top p.hint{margin:4px 0 12px;font-size:12px;color:var(--mut)}
+#top .knoppen{justify-content:center}
+#top button{background:var(--chip);color:var(--ink);min-height:40px;padding:8px 16px;font-size:14px;border-radius:999px}
+#top button .ic{width:18px;height:18px}
+/* zoekveld met vergrootglas */
+#v-maaltijd>.rij{flex-wrap:wrap}
+.zoekveld{position:relative;flex:1 1 100%}
+#v-maaltijd>.rij .scanlab{flex:1 1 0}
+.zoekveld .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.zoekveld input{padding-left:44px;border-radius:999px;background:var(--card);box-shadow:var(--sch);min-height:48px}
+.rij .scanlab{border-radius:999px;min-height:48px;padding:10px 14px}
+/* producten in de maaltijd als kaartjes */
+.kaartjes{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kaartjes:empty{display:none}
+.kaartjes li{position:relative;background:var(--card);border-radius:18px;box-shadow:var(--sch);padding:12px 12px 10px 14px;border-left:5px solid var(--kleur,var(--acc));display:flex;flex-direction:column;gap:4px}
+.kaartjes b{font-weight:600;font-size:14px;line-height:1.25;padding-right:26px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kaartjes small{color:var(--mut);font-size:12px}
+.kaartjes .kh{font-size:20px;margin-top:auto}
+.kaartjes .x{position:absolute;top:4px;right:4px;min-width:34px;min-height:34px}
+.kaartjes .tag{margin-left:0;align-self:flex-start}
 
 /* zoeken en lijsten */
-.lijst{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.lijst{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:20px;box-shadow:var(--sch);overflow:hidden}
 .lijst:empty{display:none}
 .lijst li{display:flex;align-items:center;gap:10px;padding:11px 8px 11px 14px}
 .lijst li+li{border-top:1px solid var(--line)}
@@ -87,7 +119,7 @@ main.wrap{padding-top:14px;padding-bottom:120px}
 .lijst small,.res small{display:block;color:var(--mut);font-size:13px}
 .lijst .kh small{display:inline;font-weight:400;margin-left:3px}
 .lijst li>button:not(.x){min-height:36px;padding:6px 12px;font-size:13px}
-.res{list-style:none;margin:8px 0 0;padding:0;background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
+.res{list-style:none;margin:8px 0 0;padding:0;background:var(--card);border-radius:20px;box-shadow:var(--sch);overflow:hidden}
 .res li+li{border-top:1px solid var(--line)}
 .res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;border-radius:0;font-weight:400;padding:11px 14px;background:none}
 .res button b{font-weight:600}
@@ -97,7 +129,7 @@ h3.kop{font-size:13px;margin:16px 2px 8px;color:var(--mut);font-weight:600;text-
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-weight:500;background:var(--card);box-shadow:var(--sch);text-align:left;min-height:40px;padding:8px 12px;font-size:14px}
 .chips small{color:var(--mut);margin-left:6px;font-size:12px}
-.opslaanblok{margin-top:12px;background:var(--card);border-radius:16px;box-shadow:var(--sch);padding:14px}
+.opslaanblok{margin-top:12px;background:var(--card);border-radius:20px;box-shadow:var(--sch);padding:14px}
 .opslaanblok label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
 .opslaanblok summary{display:block;padding:12px 0 0;color:var(--acc);font-size:14px;font-weight:600;cursor:pointer;list-style:none}
 .opslaanblok summary::-webkit-details-marker{display:none}
@@ -224,14 +256,28 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-maaltijd" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M5 4v5M3 9h2M4 9v11M20 4c-1.5 1-2 3-2 5h2v11"/></symbol>
+  <symbol id="i-producten" viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-historie" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-zoek" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
+  <symbol id="i-galerij" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-kopieer" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-prullenbak" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-opslaan" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-etiket" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+</svg>
 
 <div class="appbalk"><div class="wrap"><h1>Koolhydraten teller</h1><span class="rechts"><span class="versie">v__VERSIE__</span><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
-    <a href="#maaltijd">Maaltijd</a>
-    <a href="#producten">Producten</a>
-    <a href="#nieuw">Toevoegen</a>
-    <a href="#historie">Historie</a>
+    <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
+    <a href="#producten"><svg class="ic" aria-hidden="true"><use href="#i-producten"/></svg><span>Producten</span></a>
+    <a href="#nieuw"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Toevoegen</span></a>
+    <a href="#historie"><svg class="ic" aria-hidden="true"><use href="#i-historie"/></svg><span>Historie</span></a>
   </div>
 </nav>
 
@@ -241,17 +287,20 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 <section id="v-maaltijd">
   <header id="top">
     <p class="lab"><span id="groet"></span>Deze maaltijd</p>
-    <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="spoor" cx="60" cy="60" r="52"/><g id="ring-delen" transform="rotate(-90 60 60)"></g></svg>
+      <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
+    </div>
     <p class="extra" id="m-extra" hidden></p>
     <p class="hint">Vul dit in bij je Omnipod 5. Deze app rekent geen insuline.</p>
     <div class="knoppen">
-      <button type="button" id="kopieer">Kopieer</button>
-      <button type="button" id="leeg">Leegmaken</button>
+      <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
+      <button type="button" id="leeg"><svg class="ic" aria-hidden="true"><use href="#i-prullenbak"/></svg>Leegmaken</button>
     </div>
   </header>
   <div class="rij">
-    <input id="m-zoek" type="search" placeholder="Zoek product of merk" aria-label="Zoek product" autocomplete="off">
-    <label class="scanlab">Scan<input id="m-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
+    <div class="zoekveld"><svg class="ic" aria-hidden="true"><use href="#i-zoek"/></svg><input id="m-zoek" type="search" placeholder="Zoek, bv. 2 sneeën brood" aria-label="Zoek product" autocomplete="off"></div>
+    <label class="scanlab"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Scan<input id="m-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
   </div>
   <label class="scanlab" id="m-bordknop" hidden style="margin-top:8px;width:100%">Foto van je bord (schatting)<input id="m-bord" type="file" accept="image/*" aria-label="Foto van je bord"></label>
   <p id="bord-status" role="status" class="leeg" hidden></p>
@@ -265,19 +314,19 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
     <div class="acties"><button type="button" class="hoofd" id="bord-toevoegen" disabled>Toevoegen aan maaltijd</button><button type="button" id="bord-weg">Annuleren</button></div>
   </div>
   <ul class="res" id="m-res" hidden></ul>
-  <div id="m-geen" hidden><p class="leeg" style="margin-bottom:8px" id="m-geentekst">Niet in je lijst.</p><div class="knoppen"><button type="button" class="hoofd" id="m-online" hidden>Zoek online op</button><button type="button" id="m-nieuw">Zelf invullen</button></div></div>
+  <div id="m-geen" hidden><p class="leeg" style="margin-bottom:8px" id="m-geentekst">Niet in je lijst.</p><div class="knoppen"><button type="button" class="hoofd" id="m-online" hidden><svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek online op</button><button type="button" id="m-nieuw"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Zelf invullen</button></div></div>
   <div id="snel">
     <div id="fav-blok" hidden><h3 class="kop">Favorieten</h3><div class="chips" id="fav-lijst"></div></div>
     <div id="ger-blok" hidden><h3 class="kop">Gerechten</h3><div class="chips" id="ger-lijst"></div></div>
   </div>
-  <ul class="lijst" id="m-lijst"></ul>
+  <ul class="kaartjes" id="m-lijst"></ul>
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
     <div class="twee">
       <div><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Snack</option><option>Tussendoor</option><option>Snoep</option></select></div>
       <div><label for="m-tijd">Tijdstip</label><input id="m-tijd" type="datetime-local"></div>
     </div>
-    <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:12px">Opslaan in historie</button>
+    <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Opslaan in historie</button>
     <details id="g-maak"><summary>Bewaar als gerecht</summary>
       <div class="rij" style="margin-top:8px"><input id="g-naam" placeholder="bv. Mijn ontbijt" aria-label="Naam gerecht" autocomplete="off"><button type="button" id="g-bewaar">Bewaar</button></div>
     </details>
@@ -570,17 +619,31 @@ function extraVanMaaltijd(rows) {
 // ---------- maaltijd ----------
 function tekenMaaltijd() {
   $('totaal').textContent = fmt(KH.totaal(meal));
+  $('totaal').classList.toggle('lang', $('totaal').textContent.length > 4);
   $('m-leeg').hidden = meal.length > 0;
   $('m-opslaanblok').hidden = !meal.length;
   $('m-lijst').innerHTML = meal.map((r, i) => {
     const b = r.basis === 'ml' ? 'ml' : 'g';
     const hoeveel = r.eenheid === 'g' ? esc(fmt(r.aantal)) + ' ' + b : esc(fmt(r.aantal)) + ' ' + esc(r.eenheid) + ' (' + esc(fmt(r.gram)) + ' ' + b + ')';
-    return `<li><div><b>${esc(r.naam)}</b>${r.schatting ? '<span class="tag schat">schatting</span>' : ''}<small>${hoeveel}</small></div><span class="kh">${esc(fmt(r.kh))} g</span><button type="button" class="x" data-del="${i}" aria-label="Verwijder ${esc(r.naam)}">×</button></li>`;
+    return `<li style="--kleur:${RINGKLEUR[i % RINGKLEUR.length]}"><b>${esc(r.naam)}</b>${r.schatting ? '<span class="tag schat">schatting</span>' : ''}<small>${hoeveel}</small><span class="kh">${esc(fmt(r.kh))} g</span><button type="button" class="x" data-del="${i}" aria-label="Verwijder ${esc(r.naam)}">×</button></li>`;
   }).join('');
+  tekenRing();
   const ex = meal.length ? extraVanMaaltijd(meal) : null, ext = extraTekst(ex);
   $('m-extra').textContent = ext ? 'Ook: ' + ext : ''; $('m-extra').hidden = !ext;
   if (meal.length && !$('m-tijd').value) zetTijd(new Date());
   lsSet(LS_M, meal); tekenSnel();
+}
+// Ring rond het totaal: elk product een stukje, in dezelfde kleur als zijn kaartje
+const RINGKLEUR = ['#2f9e5f', '#1d7fd1', '#e0891e', '#8e5bd6', '#d64b6a', '#159f9f', '#8a9a2c', '#c0662b'];
+function tekenRing() {
+  const tot = meal.reduce((t, r) => t + (r.kh > 0 ? r.kh : 0), 0), omtrek = 2 * Math.PI * 52;
+  let al = 0;
+  $('ring-delen').innerHTML = tot > 0 ? meal.map((r, i) => {
+    if (!(r.kh > 0)) return '';
+    const len = r.kh / tot * omtrek, tussen = meal.filter(x => x.kh > 0).length > 1 ? Math.min(2, len / 2) : 0;
+    const c = `<circle cx="60" cy="60" r="52" stroke="${RINGKLEUR[i % RINGKLEUR.length]}" stroke-dasharray="${(len - tussen).toFixed(2)} ${omtrek.toFixed(2)}" stroke-dashoffset="${(-al).toFixed(2)}"/>`;
+    al += len; return c;
+  }).join('') : '';
 }
 function zetTijd(d) { $('m-tijd').value = KH.lokaalVeld(d); momentGekozen = false; $('m-moment').value = KH.momentVoor(d); }
 $('m-tijd').addEventListener('change', () => { const d = new Date($('m-tijd').value); if (!momentGekozen && !isNaN(d)) $('m-moment').value = KH.momentVoor(d); });
@@ -1465,7 +1528,7 @@ async function laadNevo() {
 async function startAI() {
   if (isApp) {
     $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').textContent = 'Zoek in Open Food Facts';
-    $('ai-etiket').hidden = false; $('ai-etiket').firstChild.textContent = 'Lees etiket';
+    $('ai-etiket').hidden = false; $('ai-etiket').firstChild.textContent = 'Lees etiket'; if (!$('ai-etiket').querySelector('.ic')) $('ai-etiket').insertAdjacentHTML('afterbegin', '<svg class="ic" aria-hidden="true"><use href="#i-etiket"/></svg>');
     $('ai-blok').querySelector('p').textContent = 'Zoek het product op in Open Food Facts (streepjescode, internet nodig), of maak een foto van de voedingswaardetabel: die wordt op je telefoon gelezen, ook zonder internet. Je controleert de waarden daarna zelf.';
     return;
   }
@@ -1484,7 +1547,7 @@ function cameraEnGalerij() {
   document.querySelectorAll('label.scanlab > input[type=file][accept^="image"]').forEach(orig => {
     orig.setAttribute('capture', 'environment');
     const lab = document.createElement('label');
-    lab.className = 'scanlab'; lab.textContent = 'Galerij';
+    lab.className = 'scanlab'; lab.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-galerij"/></svg>Galerij';
     if (orig.parentElement.style.width) lab.style.cssText = orig.parentElement.style.cssText;
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('aria-label', 'Foto uit galerij');
@@ -1507,6 +1570,9 @@ function versieControle() {
     logboek('Oudere versie gestart', 'versie ' + nu + ' na ' + hoogste);
   } else if (hoogste !== nu) lsSet(LS_VERSIE, nu);
 }
+// Tijdens typen de tabbalk onderin verbergen (anders schuift hij boven het toetsenbord)
+document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.add('typen'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
 function start(d) {
   versieControle();
   tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
