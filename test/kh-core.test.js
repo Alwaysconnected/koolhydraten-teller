@@ -200,8 +200,10 @@ is('gebakken aardappelen', KH.kandidaten(kip, 'aardappelen gebakken')[0].naam, '
 is('doperwten niet onbereid eerst', KH.kandidaten(kip, 'doperwten')[0].naam, 'Doperwten gekookt');
 is('rauw blijft wel als keuze', KH.kandidaten(kip, 'kipfilet').length, 2);
 // momenten
-is('snack geldig', KH.maaltijdDoc(rows, d, 'Snack').moment, 'Snack');
-is('snoep geldig', KH.maaltijdDoc(rows, d, 'Snoep').moment, 'Snoep');
+is('hypo geldig', KH.maaltijdDoc(rows, d, 'Hypo').moment, 'Hypo');
+is('snack wordt niet meer gekozen', KH.maaltijdDoc(rows, d, 'Snack').moment, KH.momentVoor(d));
+is('momenten', KH.MOMENTEN, ['Ontbijt', 'Lunch', 'Avondeten', 'Tussendoor', 'Hypo']);
+is('oude snack en snoep tellen bij tussendoor, hypo apart', KH.perMoment([{ datum: '2026-12-17', moment: 'Snack', totaal: 10 }, { datum: '2026-12-17', moment: 'Snoep', totaal: 20 }, { datum: '2026-12-17', moment: 'Hypo', totaal: 15 }], new Date(2026, 11, 17), 7).map(r => [r.moment, r.aantal, r.totaal]), [['Tussendoor', 2, 30], ['Hypo', 1, 15]]);
 
 console.log(ok + ' goed, ' + fout + ' fout (eindtotaal)');
 

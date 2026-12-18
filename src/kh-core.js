@@ -206,7 +206,9 @@
   KH.lokaalVeld = d => KH.datum(d) + 'T' + twee(d.getHours()) + ':' + twee(d.getMinutes());
 
   // Maaltijd vastleggen met de waarden zoals ze op dat moment waren
-  KH.MOMENTEN = ['Ontbijt', 'Lunch', 'Avondeten', 'Snack', 'Tussendoor', 'Snoep'];
+  // Momenten van een maaltijd. Hypo = koolhydraten om een lage suiker op te vangen: apart in historie en statistiek.
+  // Oude maaltijden met Snack of Snoep blijven zoals ze zijn opgeslagen en tellen in het overzicht bij Tussendoor.
+  KH.MOMENTEN = ['Ontbijt', 'Lunch', 'Avondeten', 'Tussendoor', 'Hypo'];
   // Voorstel op basis van het uur; de gebruiker kan het altijd wijzigen
   KH.momentVoor = function (d) {
     const m = d.getHours() * 60 + d.getMinutes();

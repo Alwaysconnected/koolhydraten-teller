@@ -327,6 +327,8 @@ body.typen #melding{bottom:16px!important}
 .momenten button,.filters button{flex:none;min-height:34px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
 .momenten button[aria-checked=true],.filters button[aria-checked=true]{background:var(--accz);color:var(--acc);box-shadow:none}
 .filters{margin:8px -16px 0}
+.momenten button[data-moment=Hypo][aria-checked=true]{background:rgba(224,137,30,.18);color:#e0891e}
+.hypo-uitleg{margin:6px 0 0;font-size:13px;color:#e0891e;line-height:1.4}
 /* actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren): compact, rechts uitgelijnd */
 .acties{justify-content:flex-end;align-items:center}
 .acties>*,.acties .hoofd,#f-form .acties .hoofd{flex:0 0 auto}
@@ -375,6 +377,7 @@ body.typen #melding{bottom:16px!important}
       <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
     </div>
     <p class="extra" id="m-extra" hidden></p>
+    <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam.</p>
     <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
     <div class="knoppen">
       <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
@@ -411,7 +414,7 @@ body.typen #melding{bottom:16px!important}
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
     <div>
-      <div hidden><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Snack</option><option>Tussendoor</option><option>Snoep</option></select></div>
+      <div hidden><label for="m-moment">Moment</label><select id="m-moment"><option>Ontbijt</option><option>Lunch</option><option>Avondeten</option><option>Tussendoor</option><option>Hypo</option></select></div>
       <div><label for="m-tijd">Tijdstip</label><input id="m-tijd" type="datetime-local"></div>
     </div>
     <button type="button" class="hoofd" id="m-opslaan" style="width:100%;margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Opslaan in historie</button>
@@ -585,7 +588,8 @@ body.typen #melding{bottom:16px!important}
     <details>
       <summary>Maaltijd, gerechten en historie</summary>
       <ul>
-        <li>Kies bovenaan het moment (ontbijt, lunch…). De app kiest vooraf op de tijd.</li>
+        <li>Kies bovenaan het moment: Ontbijt, Lunch, Avondeten, Tussendoor of Hypo. De app kiest vooraf op de tijd (ontbijt 6:00–10:30, lunch 11:30–14:00, avondeten 17:00–20:30, anders tussendoor).</li>
+        <li><b>Hypo</b> is voor koolhydraten die je eet om een lage suiker op te vangen. Die staan apart in de historie en het overzicht. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam.</li>
         <li>Het totaal staat in de ring; elk product heeft een eigen kleur. <b>Kopieer</b> zet het totaal klaar om te plakken.</li>
         <li><b>Opslaan in historie</b> bewaart de maaltijd. Bij Historie zie je per dag wat je at, een overzicht per week of maand, het gemiddelde per moment en een logboek van alles wat er veranderd is.</li>
         <li>Eet je iets vaker? Stel de maaltijd samen en kies <b>Bewaar als gerecht</b>. Een product zet je met <b>Zet in favorieten</b> bovenaan.</li>
@@ -813,6 +817,7 @@ function tekenRing() {
 function zetTijd(d) { $('m-tijd').value = KH.lokaalVeld(d); if (!momentGekozen) $('m-moment').value = KH.momentVoor(d); tekenMomenten(); }
 function tekenMomenten() {
   const nu = $('m-moment').value;
+  $('m-hypo').hidden = nu !== 'Hypo';
   $('m-momenten').innerHTML = KH.MOMENTEN.map(m => `<button type="button" role="radio" aria-checked="${m === nu}" data-moment="${esc(m)}">${esc(m)}</button>`).join('');
 }
 $('m-momenten').addEventListener('click', e => {
