@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 296 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.24 |
+| `test/kh-core.test.js` | 296 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.25 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -177,4 +177,9 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - **Andere eenheid kiezen houdt het gewicht gelijk**: van 2 snee naar gram wordt 70 gram.
 - **Terugknop van Android** sluit eerst het productscherm.
 - Kleuren en uitstraling zijn niet veranderd.
+
+## Nieuw in 1.25 (stap 2 van het layoutvoorstel)
+
+- **Compactere lijsten**: minder ruimte per regel in de zoekresultaten en bij Mijn producten; de productnaam duidelijk, de bron (Algemeen (NEVO) of Eigen product) kleiner en rustiger. Dunne scheidingslijnen blijven.
+- **Zoekbalk blijft bovenaan** tijdens het scrollen, bij Maaltijd (met de filterknopjes eronder) en bij Mijn producten. Scan en Galerij staan als ronde icoonknoppen naast het zoekveld.
 

@@ -297,6 +297,19 @@ form label{font-size:12px;margin:12px 2px 5px}
 .fotorij{flex-wrap:wrap}
 .fotorij>input{flex:1 1 100%}
 .fotorij>.scanlab{flex:1 1 0;white-space:nowrap}
+/* stap 2 layoutvoorstel: compactere lijsten, zoekbalk vast bovenaan */
+.res button{padding:8px 14px}
+.res button b{font-size:15px;line-height:1.3}
+.res small,.lijst small{font-size:12px;line-height:1.35;margin-top:1px}
+.res button>span{font-size:12px}
+.lijst li{padding:8px 8px 8px 14px}
+.lijst li b{font-size:15px}
+#v-maaltijd>.rij{position:sticky;top:var(--kop,64px);z-index:4;background:var(--bg);margin:0 -16px;padding:8px 16px;flex-wrap:nowrap}
+#v-maaltijd>.rij .zoekveld{flex:1 1 auto}
+#v-maaltijd>.rij .scanlab{flex:none;width:46px;min-height:46px;padding:0;font-size:0;gap:0}
+#v-maaltijd>.rij .scanlab .ic{width:22px;height:22px}
+#v-maaltijd>.filters{position:sticky;top:calc(var(--kop,64px) + 62px);z-index:4;background:var(--bg);margin:0 -16px;padding:2px 16px 8px}
+#p-zoek{position:sticky;top:var(--kop,64px);z-index:4;box-shadow:0 0 0 8px var(--bg),var(--sch)}
 /* meldingen boven de tabbalk */
 #melding{bottom:calc(92px + env(safe-area-inset-bottom))!important}
 body.typen #melding{bottom:16px!important}
@@ -1734,8 +1747,11 @@ function terugknop() {
     });
   } catch (e) {}
 }
+// Hoogte van de bovenbalk, zodat de zoekbalk er precies onder blijft staan
+function kopHoogte() { const h = document.querySelector('.appbalk'); if (h) document.documentElement.style.setProperty('--kop', h.offsetHeight + 'px'); }
+addEventListener('resize', kopHoogte);
 function start(d) {
-  icoontjes(); terugknop();
+  icoontjes(); terugknop(); kopHoogte();
   if (!momentGekozen) $('m-moment').value = KH.momentVoor(new Date());
   versieControle();
   tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
