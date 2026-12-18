@@ -261,3 +261,7 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
 - De eerste keer moet de app toestemming krijgen om apps te installeren (*Toestemming geven* opent die instelling). Daarvoor staat `REQUEST_INSTALL_PACKAGES` in het manifest.
 - Downloaden en installeren doet de eigen plugin `AppBijwerken` (`android/app/src/main/java/nl/koolhydratenteller/app/AppBijwerken.java`). Die accepteert alleen APK's van de releases van deze repository.
 - De workflow zet na elke build de APK als openbare release `v<versie>` klaar. Er staan geen gegevens van de gebruiker in de APK.
+
+## 1.34.1 (test)
+
+- Alleen een nieuw versienummer, om *App bijwerken* in de praktijk te testen.
