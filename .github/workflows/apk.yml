@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # nodig om de APK als concept-release (niet openbaar) klaar te zetten
 
 jobs:
   apk:
@@ -69,3 +69,14 @@ jobs:
           name: koolhydraten-teller-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # Ook als concept-release (draft): alleen zichtbaar voor de eigenaar, niet openbaar.
+      # Zo kan Claude de APK ophalen en in de chat meesturen.
+      - name: APK als concept-release klaarzetten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version.replace(/\.0$/, '')")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "koolhydraten-teller-$V.apk"
+          gh release delete "v$V" --yes 2>/dev/null || true
+          gh release create "v$V" "koolhydraten-teller-$V.apk" --draft --title "Koolhydraten-Teller $V" --notes "Concept, niet openbaar." --target "$GITHUB_SHA"
