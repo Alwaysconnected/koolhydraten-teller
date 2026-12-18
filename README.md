@@ -57,6 +57,15 @@ Techniek: de app is HTML en JavaScript, verpakt met [Capacitor](https://capacito
 
 Het versienummer staat op één plek: `version` in `package.json`. Het verschijnt in de app (rechtsboven en onderaan) en wordt ook het versienummer van de APK. Hoog het bij elke nieuwe versie op, anders kan Android de update niet over de oude heen installeren.
 
+Welk deel ophogen:
+
+| Soort wijziging | Voorbeeld | Nummer |
+|---|---|---|
+| Nieuwe functie of duidelijk ander uiterlijk | deel van de pan, eigen stijl | middelste: 1.30 → **1.31** |
+| Kleine aanpassing of reparatie | kleur iets zachter, tekst verbeterd, foutje opgelost | laatste: 1.30 → **1.30.1** |
+
+Elke APK die wordt uitgegeven krijgt een eigen nummer; hetzelfde nummer wordt nooit twee keer gebruikt. Het APK-versienummer (versionCode) is groot × 10000 + midden × 100 + klein, dus 1.30.1 = 13001 en is hoger dan 1.30 (13000).
+
 ## Werkwijze bij wijzigingen
 
 1. Eerst testen met nepdata: `npm test` moet slagen.
