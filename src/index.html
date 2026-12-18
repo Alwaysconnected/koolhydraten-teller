@@ -217,7 +217,20 @@ form .hint{font-weight:400}
 /* hoeveelheid kiezen, melding, voet */
 /* productdetail: volledig scherm */
 #sheet{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
-#sheet[hidden]{display:none}
+#sheet[hidden],#hplan[hidden]{display:none}
+#hplan{position:fixed;inset:0;z-index:11;background:var(--bg);display:flex;flex-direction:column}
+#hp-terug{background:none;color:#fff;min-width:44px;min-height:44px;padding:0;border-radius:999px;box-shadow:none}#hp-terug .ic{width:24px;height:24px}
+#hp-tekst{white-space:pre-wrap;font-size:18px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+#hp-leeg{color:var(--mut);margin:0;line-height:1.5}
+#hp-invoer{width:100%;min-height:300px;font:inherit;font-size:16px;line-height:1.5;padding:12px;border-radius:14px;border:1px solid transparent;background:var(--chip);color:inherit;resize:vertical}
+#hp-teller,.hp-noot{font-size:13px;color:var(--mut);margin:6px 0 0}
+.hp-knoppen{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+#naar-plan{display:flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);min-height:32px}
+#naar-plan .ic{width:17px;height:17px}
+.appbalk h1{white-space:nowrap;min-width:0}
+.tw{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.tw .versie{font-size:11px;font-weight:600;letter-spacing:.02em}
+@media (max-width:389px){.hp-lab{display:none}#naar-plan{padding:5px 8px}}
 .s-kop{background:var(--navy);color:#fff;padding:8px 0}
 .s-kop .wrap{display:flex;align-items:center;gap:8px}
 .s-kop span{font-weight:700;font-size:17px}
@@ -360,7 +373,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 .appbalk h1 em,.slot-in h2 em{font-style:normal;color:var(--geel)}
 .appbalk h1{font-weight:800;font-size:19px;color:light-dark(#fff,#d5dee9)}
 .appbalk h1 em{color:light-dark(var(--geel),#e3b84a)}
-.appbalk .versie,#naar-inst{color:light-dark(#fff,#b9c6d6)}
+.appbalk .versie,#naar-inst,#naar-plan{color:light-dark(#fff,#b9c6d6)}
 .appbalk .versie{opacity:.8}
 #top{background:linear-gradient(155deg,var(--held1),var(--held2));color:#fff;box-shadow:0 8px 24px light-dark(rgba(47,128,212,.18),rgba(0,0,0,0))}
 #top .lab,#top .getal span,#top p.hint,#top .extra,#m-deel{color:rgba(255,255,255,.88)}
@@ -391,7 +404,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 </svg>
 
-<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span>Koolhydraten-<em>Teller</em></span></h1><span class="rechts"><span class="versie">v__VERSIE__</span><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
+<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span><span class="versie">v__VERSIE__</span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Hyper</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
@@ -664,6 +677,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <li>De app <b>telt alleen koolhydraten</b> en rekent geen insuline.</li>
         <li>Waarden uit NEVO zijn gemiddelden. Heb je de verpakking, controleer dan het etiket.</li>
         <li>Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</li>
+        <li><b>Mijn hyperplan</b> (knop <b>Hyper</b> bovenin): typ hier de stappen die je van je diabetesteam hebt gekregen voor een te hoge bloedsuiker. De app laat alleen jouw tekst zien en geeft zelf geen advies. Het plan gaat mee in je back-up.</li>
       </ul>
     </details>
   </div>
@@ -681,6 +695,23 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 
 </main>
 
+<div id="hplan" hidden role="dialog" aria-labelledby="hp-titel">
+  <!-- Mijn hyperplan: eigen tekst van de gebruiker, alleen tonen en bewerken -->
+  <div class="s-kop"><div class="wrap"><button type="button" id="hp-terug" aria-label="Terug"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="hp-titel">Mijn hyperplan</span></div></div>
+  <div class="s-inhoud"><div class="wrap">
+    <div id="hp-lezen">
+      <div class="kaart"><p id="hp-tekst"></p><p id="hp-leeg">Nog geen plan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te hoog is. Dan heb je ze snel bij de hand.</p></div>
+      <div class="hp-knoppen"><button type="button" id="hp-bewerk">Plan invullen</button></div>
+    </div>
+    <div id="hp-schrijf" hidden>
+      <label for="hp-invoer">Jouw stappen, zoals je ze van je diabetesteam hebt gekregen</label>
+      <textarea id="hp-invoer" maxlength="4000" placeholder="1. …&#10;2. …&#10;Bellen: …"></textarea>
+      <p id="hp-teller"></p>
+      <div class="hp-knoppen"><button type="button" class="hoofd" id="hp-opslaan">Opslaan</button><button type="button" id="hp-annuleer">Annuleren</button></div>
+    </div>
+    <p class="hp-noot">Dit is je eigen tekst. De app rekent niets uit en geeft geen medisch advies. Twijfel je, neem dan contact op met je diabetesteam.</p>
+  </div></div>
+</div>
 <div id="sheet" hidden role="dialog" aria-labelledby="s-naam">
   <!-- Productdetail als volledig scherm: naam, koolhydraten, eenheid, aantal met plus/min, Toevoegen -->
   <div class="s-kop"><div class="wrap"><button type="button" id="s-terug" aria-label="Terug naar zoeken"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>Product</span></div></div>
@@ -1642,7 +1673,7 @@ function bkTekenLaatst() {
   $('bk-laatst').textContent = t ? 'Laatste back-up: ' + tijdLabel(t) + '.' : 'Nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
 }
 function verzamel() {
-  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}};
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: hyperplan()};
 }
 $('bk-maak').addEventListener('click', async () => {
   const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
@@ -1681,7 +1712,7 @@ $('bk-bestand').addEventListener('change', async ev => {
   const r = KH.leesBackup(tekst);
   if (!r.ok) { $('bk-fout').textContent = r.fout + ' Gekozen bestand: ' + (f.name || 'onbekend') + '.' + hulp; return; }
   bkData = r; const d = r.data;
-  $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten.` +
+  $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten${d.hyperplan ? ', plus je hyperplan' : ''}.` +
     (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '') +
     (KH.versieNieuwer(r.versie, '__VERSIE__') ? `<br><b>Let op:</b> deze back-up is gemaakt met een nieuwere versie (${esc(r.versie)}) dan deze app (__VERSIE__). Installeer eerst de nieuwste versie en zet de back-up daarna terug.` : '');
   $('bk-nu').textContent = `Nu op deze telefoon: ${producten.length} producten en ${maaltijden.length} maaltijden. Die worden vervangen door de back-up.`;
@@ -1694,6 +1725,7 @@ $('bk-vervang').addEventListener('click', () => {
   const d = bkData.data;
   lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
   if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
+  if (d.hyperplan !== null) lsSet(LS_HP, d.hyperplan);
   bkData = null; $('bk-controle').hidden = true;
   lokaal();
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
@@ -1890,10 +1922,34 @@ function icoontjes() {
 document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.add('typen'); });
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
 // Terugknop van Android: eerst het productscherm sluiten, anders een stap terug of de app uit
+// ---------- mijn hyperplan ----------
+const LS_HP = 'kh-hyperplan';
+const hyperplan = () => KH.schoonPlan(lsGet(LS_HP, ''));
+function tekenPlan() {
+  const t = hyperplan();
+  $('hp-tekst').textContent = t; $('hp-tekst').hidden = !t; $('hp-leeg').hidden = !!t;
+  $('hp-bewerk').textContent = t ? 'Bewerken' : 'Plan invullen';
+  $('hp-lezen').hidden = false; $('hp-schrijf').hidden = true;
+}
+function planTeller() { $('hp-teller').textContent = $('hp-invoer').value.length + ' van ' + KH.HYPERPLAN_MAX + ' tekens'; }
+function openPlan() { tekenPlan(); $('hplan').hidden = false; $('hplan').querySelector('.s-inhoud').scrollTop = 0; }
+function sluitPlan() { $('hplan').hidden = true; }
+$('naar-plan').addEventListener('click', openPlan);
+$('hp-terug').addEventListener('click', sluitPlan);
+$('hp-bewerk').addEventListener('click', () => { $('hp-invoer').value = hyperplan(); planTeller(); $('hp-lezen').hidden = true; $('hp-schrijf').hidden = false; $('hp-invoer').focus(); });
+$('hp-invoer').addEventListener('input', planTeller);
+$('hp-annuleer').addEventListener('click', tekenPlan);
+$('hp-opslaan').addEventListener('click', () => {
+  const t = KH.schoonPlan($('hp-invoer').value), was = hyperplan();
+  lsSet(LS_HP, t); tekenPlan();
+  if (t !== was) { logboek(t ? 'Hyperplan opgeslagen' : 'Hyperplan leeggemaakt', '', [t.length + ' tekens']); melding(t ? 'Hyperplan opgeslagen' : 'Hyperplan leeggemaakt'); }
+});
+
 function terugknop() {
   if (!isApp) return;
   try {
     plugin('App').addListener('backButton', ({canGoBack}) => {
+      if (!$('hplan').hidden) { if (!$('hp-schrijf').hidden) tekenPlan(); else sluitPlan(); return; }
       if (!$('sheet').hidden) { sluitSheet(); return; }
       if (canGoBack) history.back(); else plugin('App').exitApp();
     });

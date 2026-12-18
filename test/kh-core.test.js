@@ -240,7 +240,7 @@ const bk = KH.maakBackup(bdata, new Date(2026, 11, 17, 21, 20), '1.7');
 is('backup kop', [bk.app, bk.formaat, bk.versie, bk.gemaakt], ['koolhydraten-teller', 1, '1.7', '2026-12-17T21:20']);
 const terug = KH.leesBackup(JSON.stringify(bk));
 is('backup terug ok', terug.ok, true);
-is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' } });
+is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '' });
 is('backup met naam', KH.leesBackup(JSON.stringify(KH.maakBackup({ ...bdata, profiel: { naam: 'Pieter' } }, new Date(), '1.8'))).data.profiel.naam, 'Pieter');
 is('backup oude zonder profiel', KH.leesBackup(JSON.stringify({ ...bk, profiel: undefined })).data.profiel.naam, '');
 is('naam opschonen', KH.schoneNaam('  Pieter   de  Vries '), 'Pieter de Vries');
@@ -513,6 +513,22 @@ is('deel hele pan mag', KH.deelFactor(1000, 1000), 1);
   is('ongeldig deel: hele pan', z.totaal, 239);
   is('ongeldig deel: geen info', z.deel, undefined);
   is('zonder deel geen info', KH.maaltijdDoc(pan, new Date(2026, 11, 18, 18, 0), 'Avondeten').deel, undefined);
+}
+
+// Mijn hyperplan
+is('plan leeg', KH.schoonPlan(undefined), '');
+is('plan geen tekst', KH.schoonPlan(42), '');
+is('plan regels', KH.schoonPlan('  1. Meten  \r\n2. Bellen\r\n'), '1. Meten\n2. Bellen');
+is('plan veel witregels', KH.schoonPlan('a\n\n\n\n\n\nb'), 'a\n\n\nb');
+is('plan maximaal', KH.schoonPlan('x'.repeat(5000)).length, 4000);
+{
+  const b = KH.maakBackup({ hyperplan: 'Stap 1\nStap 2' }, new Date(2026, 11, 18), '1.31');
+  is('backup plan mee', b.hyperplan, 'Stap 1\nStap 2');
+  is('backup plan terug', KH.leesBackup(JSON.stringify(b)).data.hyperplan, 'Stap 1\nStap 2');
+  const oud = { ...b }; delete oud.hyperplan;
+  is('oude backup zonder plan', KH.leesBackup(JSON.stringify(oud)).data.hyperplan, null);
+  is('backup plan rare waarde', KH.leesBackup(JSON.stringify({ ...b, hyperplan: { x: 1 } })).data.hyperplan, null);
+  is('backup zonder plan', KH.maakBackup({}, new Date(2026, 11, 18), '1.31').hyperplan, '');
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');

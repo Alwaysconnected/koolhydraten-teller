@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.30.2 |
+| `test/kh-core.test.js` | 329 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.31 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -226,3 +226,10 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ## 1.30.2 (fix)
 
 - Donker thema: titel in de kopbalk rustiger (gebroken wit, iets minder vet, gedempt geel), net als versienummer en tandwiel. Licht thema onveranderd.
+
+## Nieuw in 1.31
+
+- **Mijn hyperplan**: knop **Hyper** in de kopbalk opent een eigen scherm. Daar typ je de stappen die je van je diabetesteam hebt gekregen voor een te hoge bloedsuiker (maximaal 4000 tekens). De app toont alleen die tekst: geen berekening, geen dosis, geen eigen advies.
+- Het plan staat op de telefoon (`kh-hyperplan`) en gaat mee in de back-up (veld `hyperplan`). Een oudere back-up zonder plan laat het plan op de telefoon staan.
+- Opslaan en leegmaken komen in het logboek (alleen het aantal tekens, niet de tekst).
+- Versienummer staat nu klein onder de titel, zodat de knop Hyper erbij past. Op smalle schermen is de knop alleen een icoon.

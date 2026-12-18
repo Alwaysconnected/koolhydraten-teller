@@ -486,6 +486,11 @@
     return false;
   };
 
+  // ---------- mijn hyperplan ----------
+  // Eigen tekst van de gebruiker (stappen van het diabetesteam). De app toont hem alleen, rekent niets.
+  KH.HYPERPLAN_MAX = 4000;
+  KH.schoonPlan = t => String(typeof t === 'string' ? t : '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, KH.HYPERPLAN_MAX);
+
   // ---------- back-up ----------
   // Formaat van het back-upbestand. Verhoog FORMAAT als de opbouw verandert.
   KH.BACKUP_FORMAAT = 1;
@@ -494,7 +499,8 @@
       app: 'koolhydraten-teller', formaat: KH.BACKUP_FORMAAT, versie: versie || '', gemaakt: KH.lokaalVeld(nu),
       producten: d.producten || [], maaltijden: d.maaltijden || [], logboek: d.logboek || {},
       favorieten: d.favorieten || [], gerechten: d.gerechten || [],
-      profiel: { naam: (d.profiel && typeof d.profiel.naam === 'string') ? d.profiel.naam : '' }
+      profiel: { naam: (d.profiel && typeof d.profiel.naam === 'string') ? d.profiel.naam : '' },
+      hyperplan: KH.schoonPlan(d.hyperplan)
     };
   };
   // Naam netjes maken: spaties weg, maximaal 40 tekens
@@ -532,7 +538,9 @@
     const favorieten = lijst(o.favorieten).filter(x => typeof x === 'string');
     return {
       ok: true, overgeslagen,
-      data: { producten, maaltijden, gerechten, logboek, favorieten, profiel: { naam: KH.schoneNaam(o.profiel && o.profiel.naam) } },
+      data: { producten, maaltijden, gerechten, logboek, favorieten, profiel: { naam: KH.schoneNaam(o.profiel && o.profiel.naam) },
+        // Oudere back-ups hebben geen hyperplan: dan null, zodat het plan op de telefoon blijft staan
+        hyperplan: typeof o.hyperplan === 'string' ? KH.schoonPlan(o.hyperplan) : null },
       gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : ''
     };
   };
