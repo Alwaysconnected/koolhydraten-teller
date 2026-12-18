@@ -202,4 +202,6 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 
 - **Eigen stijl uit het logo**: blauwe kopbalk en totaalkaart met de kleurverloop van het logo, het logo in de kopbalk, "Koolhydraten-Teller" met Teller in geel, en de ringkleuren uit het logo (pasta-geel, blad-groen, appel-rood …).
 - **Letter Nunito**: ronde, stevige letter zoals in het logo. Zit in de app zelf (werkt zonder internet). Bron: `@fontsource-variable/nunito`, licentie SIL Open Font License 1.1, gratis te gebruiken en mee te leveren.
+- Blauw iets zachter en lichter gemaakt (feedback: te fel).
+- **Naam**: in de app en bij Android-instellingen heet hij **Koolhydraten-Teller**; onder het icoon staat **KH-Teller**, omdat de lange naam daar niet past (`title_activity_main` in `android/app/src/main/res/values/strings.xml`).
 - Alleen uiterlijk: rekenregels en opgeslagen gegevens zijn niet veranderd.
