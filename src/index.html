@@ -818,6 +818,7 @@ function zetTijd(d) { $('m-tijd').value = KH.lokaalVeld(d); if (!momentGekozen) 
 function tekenMomenten() {
   const nu = $('m-moment').value;
   $('m-hypo').hidden = nu !== 'Hypo';
+  document.querySelector('#top p.hint').hidden = nu === 'Hypo';  // bij Hypo niet de tekst over invullen bij de pomp
   $('m-momenten').innerHTML = KH.MOMENTEN.map(m => `<button type="button" role="radio" aria-checked="${m === nu}" data-moment="${esc(m)}">${esc(m)}</button>`).join('');
 }
 $('m-momenten').addEventListener('click', e => {
