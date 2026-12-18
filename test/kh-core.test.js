@@ -240,7 +240,7 @@ const bk = KH.maakBackup(bdata, new Date(2026, 11, 17, 21, 20), '1.7');
 is('backup kop', [bk.app, bk.formaat, bk.versie, bk.gemaakt], ['koolhydraten-teller', 1, '1.7', '2026-12-17T21:20']);
 const terug = KH.leesBackup(JSON.stringify(bk));
 is('backup terug ok', terug.ok, true);
-is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '' });
+is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '', hypoplan: '' });
 is('backup met naam', KH.leesBackup(JSON.stringify(KH.maakBackup({ ...bdata, profiel: { naam: 'Pieter' } }, new Date(), '1.8'))).data.profiel.naam, 'Pieter');
 is('backup oude zonder profiel', KH.leesBackup(JSON.stringify({ ...bk, profiel: undefined })).data.profiel.naam, '');
 is('naam opschonen', KH.schoneNaam('  Pieter   de  Vries '), 'Pieter de Vries');
@@ -529,6 +529,12 @@ is('plan maximaal', KH.schoonPlan('x'.repeat(5000)).length, 4000);
   is('oude backup zonder plan', KH.leesBackup(JSON.stringify(oud)).data.hyperplan, null);
   is('backup plan rare waarde', KH.leesBackup(JSON.stringify({ ...b, hyperplan: { x: 1 } })).data.hyperplan, null);
   is('backup zonder plan', KH.maakBackup({}, new Date(2026, 11, 18), '1.31').hyperplan, '');
+  const b2 = KH.maakBackup({ hyperplan: 'Hoog', hypoplan: '15 g snel' }, new Date(2026, 11, 18), '1.32');
+  const t2 = KH.leesBackup(JSON.stringify(b2)).data;
+  is('backup hypoplan terug', t2.hypoplan, '15 g snel');
+  is('backup beide plannen apart', t2.hyperplan, 'Hoog');
+  const oud2 = { ...b2 }; delete oud2.hypoplan;
+  is('oude backup zonder hypoplan', KH.leesBackup(JSON.stringify(oud2)).data.hypoplan, null);
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');

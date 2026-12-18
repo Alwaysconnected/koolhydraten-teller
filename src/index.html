@@ -224,6 +224,10 @@ form .hint{font-weight:400}
 #hp-leeg{color:var(--mut);margin:0;line-height:1.5}
 #hp-invoer{width:100%;min-height:300px;font:inherit;font-size:16px;line-height:1.5;padding:12px;border-radius:14px;border:1px solid transparent;background:var(--chip);color:inherit;resize:vertical}
 #hp-teller,.hp-noot{font-size:13px;color:var(--mut);margin:6px 0 0}
+#hplan.hypo #hp-tekst{border-left:4px solid #e0891e;padding-left:12px}
+#hplan.hypo #hp-kies-hypo[aria-pressed=true]{color:#e0891e}
+#m-hypo{margin-bottom:10px}
+#top .hypo-uitleg button,.hypo-uitleg button{background:none;border-radius:0;border:0;box-shadow:none;padding:0;min-height:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .hp-knoppen{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 #naar-plan{display:flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);min-height:32px}
 #naar-plan .ic{width:17px;height:17px}
@@ -404,7 +408,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 </svg>
 
-<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span><span class="versie">v__VERSIE__</span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Hyper</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
+<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span><span class="versie">v__VERSIE__</span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hypo- en hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Plannen</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
@@ -427,7 +431,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
     </div>
     <p class="extra" id="m-extra" hidden></p>
     <p id="m-deel" hidden></p>
-    <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam.</p>
+    <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam. <button type="button" id="m-hypoplan">Mijn hypoplan</button></p>
     <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
     <div class="knoppen">
       <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
@@ -677,7 +681,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <li>De app <b>telt alleen koolhydraten</b> en rekent geen insuline.</li>
         <li>Waarden uit NEVO zijn gemiddelden. Heb je de verpakking, controleer dan het etiket.</li>
         <li>Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</li>
-        <li><b>Mijn hyperplan</b> (knop <b>Hyper</b> bovenin): typ hier de stappen die je van je diabetesteam hebt gekregen voor een te hoge bloedsuiker. De app laat alleen jouw tekst zien en geeft zelf geen advies. Het plan gaat mee in je back-up.</li>
+        <li><b>Mijn plannen</b> (knop <b>Plannen</b> bovenin): typ bij <b>Hypo</b> en <b>Hyper</b> de stappen die je van je diabetesteam hebt gekregen voor een te lage of te hoge bloedsuiker. Je hypoplan open je ook via <b>Mijn hypoplan</b> in de oranje uitleg bij Hypo. De app laat alleen jouw tekst zien en geeft zelf geen advies. De plannen gaan mee in je back-up.</li>
       </ul>
     </details>
   </div>
@@ -696,11 +700,12 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 </main>
 
 <div id="hplan" hidden role="dialog" aria-labelledby="hp-titel">
-  <!-- Mijn hyperplan: eigen tekst van de gebruiker, alleen tonen en bewerken -->
-  <div class="s-kop"><div class="wrap"><button type="button" id="hp-terug" aria-label="Terug"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="hp-titel">Mijn hyperplan</span></div></div>
+  <!-- Mijn plannen (hypo en hyper): eigen tekst van de gebruiker, alleen tonen en bewerken -->
+  <div class="s-kop"><div class="wrap"><button type="button" id="hp-terug" aria-label="Terug"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="hp-titel">Mijn plannen</span></div></div>
   <div class="s-inhoud"><div class="wrap">
+    <div class="wissel" role="group" aria-label="Welk plan"><button type="button" id="hp-kies-hypo" aria-pressed="false">Hypo (te laag)</button><button type="button" id="hp-kies-hyper" aria-pressed="true">Hyper (te hoog)</button></div>
     <div id="hp-lezen">
-      <div class="kaart"><p id="hp-tekst"></p><p id="hp-leeg">Nog geen plan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te hoog is. Dan heb je ze snel bij de hand.</p></div>
+      <div class="kaart"><p id="hp-tekst"></p><p id="hp-leeg"></p></div>
       <div class="hp-knoppen"><button type="button" id="hp-bewerk">Plan invullen</button></div>
     </div>
     <div id="hp-schrijf" hidden>
@@ -1673,7 +1678,7 @@ function bkTekenLaatst() {
   $('bk-laatst').textContent = t ? 'Laatste back-up: ' + tijdLabel(t) + '.' : 'Nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
 }
 function verzamel() {
-  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: hyperplan()};
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo')};
 }
 $('bk-maak').addEventListener('click', async () => {
   const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
@@ -1712,7 +1717,7 @@ $('bk-bestand').addEventListener('change', async ev => {
   const r = KH.leesBackup(tekst);
   if (!r.ok) { $('bk-fout').textContent = r.fout + ' Gekozen bestand: ' + (f.name || 'onbekend') + '.' + hulp; return; }
   bkData = r; const d = r.data;
-  $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten${d.hyperplan ? ', plus je hyperplan' : ''}.` +
+  $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten${(d.hypoplan || d.hyperplan) ? ', plus je ' + [d.hypoplan && 'hypoplan', d.hyperplan && 'hyperplan'].filter(Boolean).join(' en ') : ''}.` +
     (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '') +
     (KH.versieNieuwer(r.versie, '__VERSIE__') ? `<br><b>Let op:</b> deze back-up is gemaakt met een nieuwere versie (${esc(r.versie)}) dan deze app (__VERSIE__). Installeer eerst de nieuwste versie en zet de back-up daarna terug.` : '');
   $('bk-nu').textContent = `Nu op deze telefoon: ${producten.length} producten en ${maaltijden.length} maaltijden. Die worden vervangen door de back-up.`;
@@ -1725,7 +1730,8 @@ $('bk-vervang').addEventListener('click', () => {
   const d = bkData.data;
   lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
   if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
-  if (d.hyperplan !== null) lsSet(LS_HP, d.hyperplan);
+  if (d.hyperplan !== null) lsSet(PLANNEN.hyper.ls, d.hyperplan);
+  if (d.hypoplan !== null) lsSet(PLANNEN.hypo.ls, d.hypoplan);
   bkData = null; $('bk-controle').hidden = true;
   lokaal();
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
@@ -1922,27 +1928,38 @@ function icoontjes() {
 document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.add('typen'); });
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
 // Terugknop van Android: eerst het productscherm sluiten, anders een stap terug of de app uit
-// ---------- mijn hyperplan ----------
-const LS_HP = 'kh-hyperplan';
-const hyperplan = () => KH.schoonPlan(lsGet(LS_HP, ''));
+// ---------- mijn plannen (hypo en hyper) ----------
+// Eigen tekst van de gebruiker, zoals afgesproken met het diabetesteam. De app toont alleen, rekent niets.
+const PLANNEN = {
+  hypo: {ls: 'kh-hypoplan', naam: 'Hypoplan', leeg: 'Nog geen hypoplan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te laag is. Dan heb je ze snel bij de hand.'},
+  hyper: {ls: 'kh-hyperplan', naam: 'Hyperplan', leeg: 'Nog geen hyperplan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te hoog is. Dan heb je ze snel bij de hand.'}
+};
+let planSoort = 'hyper';
+const planTekst = soort => KH.schoonPlan(lsGet(PLANNEN[soort].ls, ''));
 function tekenPlan() {
-  const t = hyperplan();
+  const t = planTekst(planSoort), P = PLANNEN[planSoort];
+  $('hplan').classList.toggle('hypo', planSoort === 'hypo');
+  $('hp-kies-hypo').setAttribute('aria-pressed', planSoort === 'hypo'); $('hp-kies-hyper').setAttribute('aria-pressed', planSoort === 'hyper');
+  $('hp-leeg').textContent = P.leeg;
   $('hp-tekst').textContent = t; $('hp-tekst').hidden = !t; $('hp-leeg').hidden = !!t;
   $('hp-bewerk').textContent = t ? 'Bewerken' : 'Plan invullen';
   $('hp-lezen').hidden = false; $('hp-schrijf').hidden = true;
 }
 function planTeller() { $('hp-teller').textContent = $('hp-invoer').value.length + ' van ' + KH.HYPERPLAN_MAX + ' tekens'; }
-function openPlan() { tekenPlan(); $('hplan').hidden = false; $('hplan').querySelector('.s-inhoud').scrollTop = 0; }
+function openPlan(soort) { if (soort) planSoort = soort; tekenPlan(); $('hplan').hidden = false; $('hplan').querySelector('.s-inhoud').scrollTop = 0; }
 function sluitPlan() { $('hplan').hidden = true; }
-$('naar-plan').addEventListener('click', openPlan);
+$('naar-plan').addEventListener('click', () => openPlan());
+$('m-hypoplan').addEventListener('click', () => openPlan('hypo'));
+$('hp-kies-hypo').addEventListener('click', () => { planSoort = 'hypo'; tekenPlan(); });
+$('hp-kies-hyper').addEventListener('click', () => { planSoort = 'hyper'; tekenPlan(); });
 $('hp-terug').addEventListener('click', sluitPlan);
-$('hp-bewerk').addEventListener('click', () => { $('hp-invoer').value = hyperplan(); planTeller(); $('hp-lezen').hidden = true; $('hp-schrijf').hidden = false; $('hp-invoer').focus(); });
+$('hp-bewerk').addEventListener('click', () => { $('hp-invoer').value = planTekst(planSoort); planTeller(); $('hp-lezen').hidden = true; $('hp-schrijf').hidden = false; $('hp-invoer').focus(); });
 $('hp-invoer').addEventListener('input', planTeller);
 $('hp-annuleer').addEventListener('click', tekenPlan);
 $('hp-opslaan').addEventListener('click', () => {
-  const t = KH.schoonPlan($('hp-invoer').value), was = hyperplan();
-  lsSet(LS_HP, t); tekenPlan();
-  if (t !== was) { logboek(t ? 'Hyperplan opgeslagen' : 'Hyperplan leeggemaakt', '', [t.length + ' tekens']); melding(t ? 'Hyperplan opgeslagen' : 'Hyperplan leeggemaakt'); }
+  const P = PLANNEN[planSoort], t = KH.schoonPlan($('hp-invoer').value), was = planTekst(planSoort);
+  lsSet(P.ls, t); tekenPlan();
+  if (t !== was) { logboek(P.naam + (t ? ' opgeslagen' : ' leeggemaakt'), '', [t.length + ' tekens']); melding(P.naam + (t ? ' opgeslagen' : ' leeggemaakt')); }
 });
 
 function terugknop() {

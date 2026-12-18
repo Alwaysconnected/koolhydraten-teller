@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 329 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.31 |
+| `test/kh-core.test.js` | 332 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.32 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -233,3 +233,10 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - Het plan staat op de telefoon (`kh-hyperplan`) en gaat mee in de back-up (veld `hyperplan`). Een oudere back-up zonder plan laat het plan op de telefoon staan.
 - Opslaan en leegmaken komen in het logboek (alleen het aantal tekens, niet de tekst).
 - Versienummer staat nu klein onder de titel, zodat de knop Hyper erbij past. Op smalle schermen is de knop alleen een icoon.
+
+## Nieuw in 1.32
+
+- **Mijn plannen**: naast het hyperplan nu ook een eigen **hypoplan**. De knop in de kopbalk heet nu **Plannen** en opent een scherm met twee tabs: *Hypo (te laag)* en *Hyper (te hoog)*. Het hypoplan heeft een oranje streep.
+- De oranje uitleg bij het moment Hypo blijft staan, met daarachter de link **Mijn hypoplan**.
+- Opslag op de telefoon: `kh-hypoplan` en `kh-hyperplan`. In de back-up: velden `hypoplan` en `hyperplan`. Een oudere back-up zonder zo'n veld laat dat plan op de telefoon staan.
+- Ook hier: de app toont alleen de eigen tekst van de gebruiker en geeft zelf geen advies.
