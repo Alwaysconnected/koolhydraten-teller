@@ -42,7 +42,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.30 |
+| `test/kh-core.test.js` | 319 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.30.1 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -218,3 +218,7 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 - Blauw iets zachter en lichter gemaakt (feedback: te fel).
 - **Naam**: in de app en bij Android-instellingen heet hij **Koolhydraten-Teller**; onder het icoon staat **KH-Teller**, omdat de lange naam daar niet past (`title_activity_main` in `android/app/src/main/res/values/strings.xml`).
 - Eerder was deze aanpassing ook als 1.29 uitgegeven; vanaf nu krijgt elke uitgegeven APK een eigen nummer.
+
+## 1.30.1 (fix)
+
+- Donker thema: kopbalk en totaalkaart rustiger grijsblauw en zonder gloed, zodat ze op zwart minder uitspringen. Licht thema onveranderd.
