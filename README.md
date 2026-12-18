@@ -265,3 +265,10 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
 ## 1.34.1 (test)
 
 - Alleen een nieuw versienummer, om *App bijwerken* in de praktijk te testen.
+
+## Nieuw in 1.35
+
+- **Automatisch zoeken naar updates** (Instellingen > App bijwerken, standaard aan): bij opstarten, hooguit eens per 20 uur en alleen met internet.
+  - **Lijsten** NEVO en Portie die door de controle komen en nieuwer zijn, installeert de app zelf. Hij meldt dat kort en zet het in het logboek ("Lijst bijgewerkt (automatisch)").
+  - **Nieuwe app-versie**: bovenin verschijnt een melding met *Installeren* en *Later*. Installeren zelf moet je altijd bij Android bevestigen; stil installeren kan Android niet.
+- Code: `automatischZoeken`, `zoekLijsten`, `installeerLijsten`, `zoekAppVersie` in `src/index.html`. Opslag: `kh-update-auto`, `kh-update-laatst`.

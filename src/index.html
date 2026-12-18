@@ -270,6 +270,10 @@ form .hint{font-weight:400}
 .schakel input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
 .schakel input:checked{background:var(--acc)}
 .schakel input:checked::after{left:23px}
+#upd-banner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:21;background:var(--warn);color:var(--warnink);border-radius:14px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#upd-banner[hidden]{display:none}
+#upd-banner .upd-banner-knoppen{display:flex;gap:6px}
+#upd-banner button{min-height:34px;padding:4px 12px;font-size:14px}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{font-size:12px;color:var(--mut);padding:0 16px 40px}
 footer .waarschuw{margin:0 2px 8px;text-align:center}
@@ -621,6 +625,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
     <h3 class="kop">App bijwerken</h3>
     <div class="kaart">
       <p class="leeg" style="margin:0 0 12px">Je hebt versie __VERSIE__.</p>
+      <label class="schakel" style="margin-bottom:12px"><span>Automatisch zoeken naar updates</span><input type="checkbox" id="upd-auto" role="switch" checked></label>
       <div class="knoppen">
         <button type="button" class="hoofd" id="upd-zoek">Zoek nieuwe versie</button>
       </div>
@@ -707,7 +712,8 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
     <details>
       <summary>App bijwerken</summary>
       <ul>
-        <li>Tik hierboven bij <b>App bijwerken</b> op <b>Zoek nieuwe versie</b>. Is er een nieuwe, tik dan op <b>Installeren</b>.</li>
+        <li>De app kijkt zelf één keer per dag of er een nieuwe versie is (als je internet hebt). Is die er, dan zie je bovenin een melding met <b>Installeren</b>. Uitzetten kan bij <b>App bijwerken</b>.</li>
+        <li>Zelf kijken: tik hierboven bij <b>App bijwerken</b> op <b>Zoek nieuwe versie</b>.</li>
         <li>De eerste keer vraagt Android of deze app updates mag installeren. Tik op <b>Toestemming geven</b>, zet de schakelaar aan en ga terug.</li>
         <li>Android vraagt daarna zelf of je wilt bijwerken. Je gegevens blijven staan.</li>
       </ul>
@@ -716,7 +722,8 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
       <summary>Nieuwe lijsten NEVO en Portie</summary>
       <ul>
         <li>Brengt het RIVM een nieuwe NEVO- of Portie-lijst uit, dan zetten we die klaar. Je hoeft de app daarvoor niet opnieuw te installeren.</li>
-        <li>Tik hierboven bij <b>Lijsten NEVO en Portie</b> op <b>Zoek nieuwe lijsten</b>. Is er een nieuwere, dan zie je de versie en het aantal producten. Tik op <b>Bijwerken</b>.</li>
+        <li>Staat <b>Automatisch zoeken naar updates</b> aan, dan installeert de app een nieuwe lijst zelf en meldt dat. Je vindt het ook in het logboek.</li>
+        <li>Zelf kijken: tik hierboven bij <b>Lijsten NEVO en Portie</b> op <b>Zoek nieuwe lijsten</b>. Is er een nieuwere, dan zie je de versie en het aantal producten. Tik op <b>Bijwerken</b>.</li>
         <li>Je eigen producten, maaltijden, gerechten en historie veranderen niet. Een maaltijd die al is opgeslagen, houdt zijn oude waarden.</li>
         <li>Een lijst die niet klopt (kapot of veel te klein), gebruikt de app niet.</li>
       </ul>
@@ -800,6 +807,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   <div class="s-voet"><div class="wrap"><button type="button" class="hoofd" id="s-ok">Toevoegen</button></div></div>
 </div>
 <div id="melding" hidden role="status"></div>
+<div id="upd-banner" hidden role="status"><span id="upd-banner-tekst"></span><span class="upd-banner-knoppen"><button type="button" class="hoofd" id="upd-banner-ja">Installeren</button><button type="button" id="upd-banner-nee">Later</button></span></div>
 <div id="slot" hidden role="dialog" aria-labelledby="slot-titel">
   <div class="slot-in">
     <img src="icoon.png" alt="" width="96" height="96">
@@ -1861,7 +1869,7 @@ $('slot-aan').addEventListener('change', async () => {
 });
 function slotKlaarzetten() {
   if (!isApp) return;
-  $('slot-sectie').hidden = false; $('lijst-sectie').hidden = false; $('upd-sectie').hidden = false; $('slot-aan').checked = slotAan();
+  $('slot-sectie').hidden = false; $('lijst-sectie').hidden = false; $('upd-sectie').hidden = false; $('upd-auto').checked = lsGet(LS_AUTO, true); $('slot-aan').checked = slotAan();
   vergrendelAlsNodig();
 }
 
@@ -1912,19 +1920,26 @@ async function startOpslag() {
 // gebeurt door de eigen plugin AppBijwerken (android/.../AppBijwerken.java); Android vraagt altijd om bevestiging.
 const RELEASE_URL = 'https://api.github.com/repos/Alwaysconnected/koolhydraten-teller/releases/latest';
 let updApk = null;
+async function zoekAppVersie() {
+  const r = await plugin('CapacitorHttp').request({url: RELEASE_URL, method: 'GET', headers: {'Accept': 'application/vnd.github+json'}, connectTimeout: 15000, readTimeout: 15000});
+  if (r.status !== 200) throw new Error('status ' + r.status);
+  const j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  const versie = String(j.tag_name || '').replace(/^v/, '');
+  const apk = (j.assets || []).find(a => /\.apk$/.test(a.name || ''));
+  return versie && apk && KH.vergelijkVersie(versie, '__VERSIE__') > 0 ? {versie, url: apk.browser_download_url} : null;
+}
+function toonAppVersie(n) {
+  updApk = n.url; $('upd-melding').textContent = '';
+  $('upd-samenvatting').innerHTML = 'Versie <b>' + esc(n.versie) + '</b> staat klaar (je hebt __VERSIE__). Tik op Installeren.';
+  $('upd-toestemming').hidden = true; $('upd-controle').hidden = false;
+}
 $('upd-zoek').addEventListener('click', async () => {
   const knop = $('upd-zoek'), m = $('upd-melding');
   $('upd-controle').hidden = true; updApk = null; m.style.color = ''; m.textContent = 'Bezig met zoeken…'; knop.disabled = true;
   try {
-    const r = await plugin('CapacitorHttp').request({url: RELEASE_URL, method: 'GET', headers: {'Accept': 'application/vnd.github+json'}, connectTimeout: 15000, readTimeout: 15000});
-    if (r.status !== 200) throw new Error('status ' + r.status);
-    const j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
-    const versie = String(j.tag_name || '').replace(/^v/, '');
-    const apk = (j.assets || []).find(a => /\.apk$/.test(a.name || ''));
-    if (!versie || !apk || KH.vergelijkVersie(versie, '__VERSIE__') <= 0) { m.textContent = 'Je hebt de nieuwste versie.'; return; }
-    updApk = apk.browser_download_url; m.textContent = '';
-    $('upd-samenvatting').innerHTML = 'Versie <b>' + esc(versie) + '</b> staat klaar (je hebt __VERSIE__). Tik op Installeren.';
-    $('upd-toestemming').hidden = true; $('upd-controle').hidden = false;
+    const n = await zoekAppVersie();
+    if (!n) { m.textContent = 'Je hebt de nieuwste versie.'; return; }
+    toonAppVersie(n);
   } catch (e) {
     m.style.color = 'var(--err)'; m.textContent = 'Zoeken lukte niet. Controleer je internet en probeer het opnieuw.';
   } finally { knop.disabled = false; }
@@ -1997,19 +2012,35 @@ async function haalLijst(soort) {
   if (r.status !== 200) throw new Error('status ' + r.status);
   return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
 }
+// Online lijsten ophalen en controleren. Geeft {nieuw, regels}; gooit een fout zonder verbinding.
+async function zoekLijsten() {
+  const nieuw = {}, regels = [];
+  for (const s of ['nevo', 'portie']) {
+    let j;
+    try { j = await haalLijst(s); } catch (e) { throw new Error('geen verbinding'); }
+    const c = LIJSTEN[s].controle(j);
+    if (!c.ok) { regels.push(LIJSTEN[s].naam + ': de online lijst klopt niet (' + c.fout + '), die wordt niet gebruikt.'); continue; }
+    const nu = lijstInfo[s];
+    if (!nu || KH.vergelijkVersie(c.versie, nu.versie) > 0) { nieuw[s] = j; regels.push(LIJSTEN[s].naam + ': nieuwe versie <b>' + esc(c.versie) + '</b> met ' + c.aantal + ' producten' + (nu ? ' (nu ' + esc(nu.versie) + ', ' + nu.aantal + ' producten)' : '') + '.'); }
+  }
+  return {nieuw, regels};
+}
+// Gecontroleerde lijsten bewaren en meteen gebruiken. Geeft false als opslaan mislukt (dan verandert er niets).
+async function installeerLijsten(nieuw, automatisch) {
+  const oud = {nevo: lijstInfo.nevo, portie: lijstInfo.portie};
+  try {
+    for (const s of Object.keys(nieuw)) await plugin('Filesystem').writeFile({path: LIJSTEN[s].bestand, data: JSON.stringify(nieuw[s]), directory: 'DATA', encoding: 'utf8'});
+  } catch (e) { return false; }
+  const welke = Object.keys(nieuw);
+  await laadNevo();
+  logboek('Lijst bijgewerkt' + (automatisch ? ' (automatisch)' : ''), welke.map(s => LIJSTEN[s].naam).join(' en '), welke.map(s => LIJSTEN[s].naam + ': ' + (oud[s] ? oud[s].versie : '?') + ' → ' + (lijstInfo[s] ? lijstInfo[s].versie + ' (' + lijstInfo[s].aantal + ' producten)' : '?')));
+  return welke;
+}
 $('lijst-zoek').addEventListener('click', async () => {
   const knop = $('lijst-zoek'), m = $('lijst-melding');
   $('lijst-controle').hidden = true; lijstNieuw = null; m.style.color = ''; m.textContent = 'Bezig met zoeken…'; knop.disabled = true;
   try {
-    const nieuw = {}, regels = [];
-    for (const s of ['nevo', 'portie']) {
-      let j;
-      try { j = await haalLijst(s); } catch (e) { throw new Error('geen verbinding'); }
-      const c = LIJSTEN[s].controle(j);
-      if (!c.ok) { regels.push(LIJSTEN[s].naam + ': de online lijst klopt niet (' + c.fout + '), die wordt niet gebruikt.'); continue; }
-      const nu = lijstInfo[s];
-      if (!nu || KH.vergelijkVersie(c.versie, nu.versie) > 0) { nieuw[s] = j; regels.push(LIJSTEN[s].naam + ': nieuwe versie <b>' + esc(c.versie) + '</b> met ' + c.aantal + ' producten' + (nu ? ' (nu ' + esc(nu.versie) + ', ' + nu.aantal + ' producten)' : '') + '.'); }
-    }
+    const {nieuw, regels} = await zoekLijsten();
     if (!Object.keys(nieuw).length) { m.textContent = regels.length ? '' : 'Je hebt al de nieuwste lijsten.'; if (regels.length) { m.style.color = 'var(--err)'; m.innerHTML = regels.map(esc).join('<br>'); } return; }
     lijstNieuw = nieuw; m.textContent = '';
     $('lijst-samenvatting').innerHTML = regels.join('<br>') + '<br>Tik op Bijwerken om de nieuwe lijst te gebruiken.';
@@ -2018,18 +2049,39 @@ $('lijst-zoek').addEventListener('click', async () => {
     m.style.color = 'var(--err)'; m.textContent = 'Zoeken lukte niet. Controleer je internet en probeer het opnieuw.';
   } finally { knop.disabled = false; }
 });
-$('lijst-annuleer').addEventListener('click', () => { lijstNieuw = null; $('lijst-controle').hidden = true; });
 $('lijst-bijwerken').addEventListener('click', async () => {
   if (!lijstNieuw) return;
-  const m = $('lijst-melding'), oud = {nevo: lijstInfo.nevo, portie: lijstInfo.portie};
-  try {
-    for (const s of Object.keys(lijstNieuw)) await plugin('Filesystem').writeFile({path: LIJSTEN[s].bestand, data: JSON.stringify(lijstNieuw[s]), directory: 'DATA', encoding: 'utf8'});
-  } catch (e) { m.style.color = 'var(--err)'; m.textContent = 'Opslaan van de nieuwe lijst lukte niet. Er is niets veranderd.'; return; }
-  const welke = Object.keys(lijstNieuw); lijstNieuw = null; $('lijst-controle').hidden = true;
-  await laadNevo();
-  logboek('Lijst bijgewerkt', welke.map(s => LIJSTEN[s].naam).join(' en '), welke.map(s => LIJSTEN[s].naam + ': ' + (oud[s] ? oud[s].versie : '?') + ' → ' + (lijstInfo[s] ? lijstInfo[s].versie + ' (' + lijstInfo[s].aantal + ' producten)' : '?')));
+  const m = $('lijst-melding'), nieuw = lijstNieuw;
+  lijstNieuw = null; $('lijst-controle').hidden = true;
+  if (!(await installeerLijsten(nieuw, false))) { m.style.color = 'var(--err)'; m.textContent = 'Opslaan van de nieuwe lijst lukte niet. Er is niets veranderd.'; return; }
   m.style.color = ''; m.textContent = 'Bijgewerkt. De nieuwe lijst is meteen te gebruiken.'; melding('Lijst bijgewerkt');
 });
+// ---------- Automatisch zoeken naar updates ----------
+// Bij opstarten, hooguit eens per 20 uur en alleen in de app. Lijsten die kloppen worden meteen geïnstalleerd;
+// een nieuwe app-versie wordt gemeld (installeren vraagt Android altijd zelf te bevestigen). Zonder internet gebeurt er niets.
+const LS_AUTO = 'kh-update-auto', LS_AUTO_LAATST = 'kh-update-laatst';
+async function automatischZoeken() {
+  if (!isApp || !lsGet(LS_AUTO, true)) return;
+  const nu = Date.now();
+  if (nu - (+lsGet(LS_AUTO_LAATST, 0) || 0) < 20 * 3600 * 1000) return;
+  let gelukt = false;
+  try {
+    const {nieuw} = await zoekLijsten(); gelukt = true;
+    if (Object.keys(nieuw).length) {
+      const welke = await installeerLijsten(nieuw, true);
+      if (welke) melding('Nieuwe lijst geïnstalleerd: ' + welke.map(s => LIJSTEN[s].naam + ' ' + lijstInfo[s].versie).join(', '));
+    }
+  } catch (e) {}
+  try {
+    const n = await zoekAppVersie(); gelukt = true;
+    if (n) { toonAppVersie(n); $('upd-banner-tekst').textContent = 'Nieuwe versie ' + n.versie + ' staat klaar.'; $('upd-banner').hidden = false; }
+  } catch (e) {}
+  if (gelukt) lsSet(LS_AUTO_LAATST, nu);
+}
+$('upd-banner-ja').addEventListener('click', () => { $('upd-banner').hidden = true; location.hash = '#instellingen'; setTimeout(() => { $('upd-sectie').scrollIntoView({block: 'center'}); $('upd-installeer').click(); }, 150); });
+$('upd-banner-nee').addEventListener('click', () => { $('upd-banner').hidden = true; });
+$('upd-auto').addEventListener('change', e => { lsSet(LS_AUTO, e.target.checked); if (e.target.checked) { lsSet(LS_AUTO_LAATST, 0); automatischZoeken(); } });
+$('lijst-annuleer').addEventListener('click', () => { lijstNieuw = null; $('lijst-controle').hidden = true; });
 async function startAI() {
   if (isApp) {
     $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek in Open Food Facts';
@@ -2149,7 +2201,7 @@ function start(d) {
   if (d && d.moment) { $('m-moment').value = d.moment; momentGekozen = !!d.momentGekozen; }
   tekenMomenten();
   window.claude?.hot?.snapshot?.(() => ({form: formRuw(), bewerkId, bron, tijd: $('m-tijd').value, moment: $('m-moment').value, momentGekozen}));
-  startOpslag(); startAI(); laadNevo();
+  startOpslag(); startAI(); laadNevo().then(() => setTimeout(automatischZoeken, 3000));
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
