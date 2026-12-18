@@ -343,6 +343,33 @@ body.typen #melding{bottom:16px!important}
 .acties>button:not(.hoofd):active{background:var(--chip)}
 .zoekveld input{min-height:46px}
 .chips button{min-height:36px;font-size:13px}
+
+/* eigen stijl (1.29): kleuren en letter uit het logo */
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
+:root{--geel:#ffc21c;--held1:light-dark(#2b9bff,#1764c8);--held2:light-dark(#0a62d4,#0a3d8c);
+--acc:light-dark(#0b6fe0,#5aaeff);--accz:light-dark(#e2efff,#12294a);--opacc:#fff;--knop:light-dark(#0b6fe0,#1f7fe8);
+--blauw:light-dark(#0a5cc2,#7cbcff);--navy:light-dark(#0f2f6b,#0b1f45);--bg:light-dark(#f1f6fd,#08111f);--chip:light-dark(#e6effa,#15243a);
+--sch:0 1px 2px rgba(15,47,107,.06),0 2px 6px rgba(15,47,107,.07)}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15.5px}
+h2{font-weight:800;color:light-dark(#0f2f6b,var(--ink))}
+button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
+.appbalk,.s-kop,#slot{background:linear-gradient(135deg,var(--held1),var(--held2))}
+.appbalk .wrap{align-items:center}
+.appbalk h1{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:900;letter-spacing:0}
+.appbalk h1 .logo{width:30px;height:30px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);flex:none}
+.appbalk h1 em,.slot-in h2 em{font-style:normal;color:var(--geel)}
+.appbalk .versie{opacity:.8}
+#top{background:linear-gradient(155deg,var(--held1),var(--held2));color:#fff;box-shadow:0 8px 24px rgba(10,98,212,.25)}
+#top .lab,#top .getal span,#top p.hint,#top .extra,#m-deel{color:rgba(255,255,255,.88)}
+#top .ring .spoor{stroke:rgba(255,255,255,.2)}
+#totaal,:root[data-theme=dark] #totaal{color:#fff;font-weight:900}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #totaal{color:#fff}}
+#top button{background:rgba(255,255,255,.16);color:#fff}
+#top button:active:not(:disabled){background:rgba(255,255,255,.26)}
+#top .hypo-uitleg,#m-deel.let{color:var(--geel)}
+.kaartjes .kh,#s-kh,#c-kh{font-weight:900}
+.slot-in h2{font-weight:900;font-size:24px}
+#d-blok summary{padding-top:0}#d-blok{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -361,7 +388,7 @@ body.typen #melding{bottom:16px!important}
   <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 </svg>
 
-<div class="appbalk"><div class="wrap"><h1>Koolhydraten teller</h1><span class="rechts"><span class="versie">v__VERSIE__</span><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
+<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span>Koolhydraten-<em>Teller</em></span></h1><span class="rechts"><span class="versie">v__VERSIE__</span><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
@@ -684,7 +711,7 @@ body.typen #melding{bottom:16px!important}
 <div id="slot" hidden role="dialog" aria-labelledby="slot-titel">
   <div class="slot-in">
     <img src="icoon.png" alt="" width="96" height="96">
-    <h2 id="slot-titel">Koolhydraten teller</h2>
+    <h2 id="slot-titel">Koolhydraten-<em>Teller</em></h2>
     <p id="slot-groet">Vergrendeld</p>
     <button type="button" class="hoofd" id="slot-open">Ontgrendelen</button>
     <p id="slot-fout"></p>
@@ -844,7 +871,7 @@ function tekenMaaltijd() {
   lsSet(LS_M, meal); tekenSnel();
 }
 // Ring rond het totaal: elk product een stukje, in dezelfde kleur als zijn kaartje
-const RINGKLEUR = ['#2f9e5f', '#1d7fd1', '#e0891e', '#8e5bd6', '#d64b6a', '#159f9f', '#8a9a2c', '#c0662b'];
+const RINGKLEUR = ['#ffc21c', '#4cc35a', '#ff6b5a', '#c77dff', '#ff9f1c', '#2dd4bf', '#a3e635', '#ff7ab6'];  // kleuren uit het logo: pasta, blad, appel …
 function tekenRing() {
   const tot = meal.reduce((t, r) => t + (r.kh > 0 ? r.kh : 0), 0), omtrek = 2 * Math.PI * 52;
   let al = 0;

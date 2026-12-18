@@ -1,6 +1,6 @@
 {
   "name": "koolhydraten-teller",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "private": true,
   "description": "Koolhydraten teller voor Android (Capacitor). Telt alleen koolhydraten, rekent geen insuline.",
   "author": "ƒ€€r$oƒt · AlwaysConnected",
@@ -17,7 +17,8 @@
     "@capacitor/app": "8.0.1",
     "@capacitor/core": "8.7.1",
     "@capacitor/filesystem": "8.1.6",
-    "@capacitor/share": "8.0.3"
+    "@capacitor/share": "8.0.3",
+    "@fontsource-variable/nunito": "^5.3.1"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
