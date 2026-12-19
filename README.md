@@ -283,3 +283,14 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
 - **Toevoegen**: korte uitleg en drie knoppen naast elkaar (Zoek online, Lees etiket, Kies foto). Velden: productnaam, merk, streepjescode, koolhydraten per 100 g, **standaardportie** en daaronder de koolhydraten per portie (`KH.khPortie` = per 100 × portie / 100). De portie wordt bewaard als eenheid "portie". Een half ingevuld formulier blijft bewaard na herstarten (`kh-formulier-concept`).
 - **Exporteren** bij Instellingen > Back-up: alleen eigen producten, of gerechten met de eigen producten die erin zitten. Terugzetten van zo'n bestand **voegt toe** (`KH.voegSamen`): niets wordt vervangen, dubbele (zelfde id of streepjescode) worden overgeslagen.
 - Rekenregels voor koolhydraten zijn niet veranderd.
+
+## Nieuw in 1.37 (afwerking)
+
+- **Cirkel**: getal en "g koolhydraten" als geheel iets hoger en kleiner, zodat ook 125,7 binnen de binnenring past.
+- **Recent gebruikt** staat direct op het maaltijdscherm als lijst (maximaal 5, `KH.RECENT_MAX`). Eén tik voegt het product toe met de hoeveelheid van de vorige keer (`voegToe`); kan dat niet, dan opent het keuzescherm. Blijft bewaard na afsluiten.
+- Volgorde maaltijdscherm: zoeken, totaalkaart (aantal producten, Kopieer, Leegmaken, Bewaar als gerecht), producten van de maaltijd, opslaan, en daaronder Recent gebruikt, Favorieten en Gerechten.
+- **Beveiliging**: kortere uitleg.
+- **Back-up**: "Laatste back-up" met datum en tijd, en een uitklapbare lijst wat er in een volledige back-up zit.
+- **Help** in drie groepen: Dagelijks gebruik, Gegevens en instellingen, Veiligheid.
+- **Tandwiel** bovenin is blauw gemarkeerd als je in Instellingen of Help bent.
+- Berekeningen ongewijzigd: totalen worden met niet-afgeronde waarden berekend en pas aan het eind op één decimaal afgerond.

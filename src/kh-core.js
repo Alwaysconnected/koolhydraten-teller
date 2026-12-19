@@ -534,7 +534,7 @@
   // ---------- recent gebruikt, gerechten, export (1.36) ----------
   // Recent gebruikte producten: eerst wat je net hebt toegevoegd, daarna uit de historie (nieuwste eerst).
   // Elk product maar één keer; geeft [{pid, aantal, eenheid}].
-  KH.RECENT_MAX = 8;
+  KH.RECENT_MAX = 5;
   KH.recentLijst = function (recent, maaltijden, max) {
     max = max || KH.RECENT_MAX;
     const uit = [], gezien = new Set();

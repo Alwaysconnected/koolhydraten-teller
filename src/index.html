@@ -445,6 +445,26 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 #f-portie-kh b{color:var(--blauw);font-size:17px}
 /* invoervelden niet achter toetsenbord of tabbalk */
 input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-margin-bottom:120px}
+
+/* 1.37 */
+#naar-inst[aria-current=page]{opacity:1;background:var(--accz);color:var(--acc)}
+.help-groep{margin:16px 2px 8px!important;font-size:13px;font-weight:800;color:var(--ink)!important}
+.bk-inhoud{margin:0 0 12px;font-size:14px}
+.bk-inhoud summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0}
+.bk-inhoud ul{margin:6px 0 0;padding-left:20px;line-height:1.5}
+.bk-inhoud p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+/* cirkel: getal en tekst als geheel iets hoger en kleiner, past ook bij 125,7 */
+.getal{padding-bottom:6px}
+#totaal{font-size:36px;line-height:1}
+#totaal.lang{font-size:28px}
+.getal span{font-size:11px;margin-top:3px;line-height:1.2}
+/* recent gebruikt als lijst met één tik toevoegen */
+#rec-lijst{margin:0}
+#rec-lijst li{padding:0}
+#rec-lijst button.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;width:100%;text-align:left;background:none;border-radius:0;padding:8px 10px 8px 14px;font-weight:400;min-height:48px}
+#rec-lijst button.rec b{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rec-lijst button.rec small{grid-column:1;color:var(--mut);font-size:12px}
+#rec-lijst .plus{grid-row:1/3;grid-column:2;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--accz);color:var(--acc);font-size:22px;font-weight:700;line-height:1}
 </style>
 </head>
 <body>
@@ -516,11 +536,6 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <button type="button" id="m-gerecht" hidden><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Bewaar als gerecht</button>
     </div>
   </header>
-  <div id="snel">
-    <div id="rec-blok" hidden><h3 class="kop">Recent gebruikt</h3><div class="chips" id="rec-lijst"></div></div>
-    <div id="fav-blok" hidden><h3 class="kop">Favorieten</h3><div class="chips" id="fav-lijst"></div></div>
-    <div id="ger-blok" hidden><h3 class="kop">Gerechten</h3><div class="chips" id="ger-lijst"></div></div>
-  </div>
   <ul class="kaartjes" id="m-lijst"></ul>
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
@@ -541,6 +556,11 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <details id="g-maak"><summary>Bewaar als gerecht</summary>
       <div class="rij" style="margin-top:8px"><input id="g-naam" placeholder="bv. Mijn ontbijt" aria-label="Naam gerecht" autocomplete="off"><button type="button" id="g-bewaar">Bewaar</button></div>
     </details>
+  </div>
+  <div id="snel">
+    <div id="rec-blok" hidden><h3 class="kop">Recent gebruikt <span style="font-weight:400">· tik om toe te voegen</span></h3><ul class="lijst" id="rec-lijst"></ul></div>
+    <div id="fav-blok" hidden><h3 class="kop">Favorieten</h3><div class="chips" id="fav-lijst"></div></div>
+    <div id="ger-blok" hidden><h3 class="kop">Gerechten</h3><div class="chips" id="ger-lijst"></div></div>
   </div>
 </section>
 
@@ -659,14 +679,18 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <div id="slot-sectie" hidden>
     <h3 class="kop">Beveiliging</h3>
     <div class="kaart">
-      <label class="schakel"><span>Vergrendelen met vingerafdruk of pincode</span><input type="checkbox" id="slot-aan" role="switch"></label>
-      <p class="leeg" style="margin:8px 0 0;font-size:13px">Staat dit aan, dan vraagt de app om je vingerafdruk, gezicht of pincode van de telefoon als je hem opent, of na een minuut niet gebruiken. Uitzetten kan altijd hier bij Instellingen.</p>
+      <label class="schakel"><span>Vergrendelen</span><input type="checkbox" id="slot-aan" role="switch"></label>
+      <p class="leeg" style="margin:6px 0 0;font-size:13px;line-height:1.4">Beveilig de app met je vingerafdruk, gezichtsherkenning of pincode. De app vergrendelt automatisch na 1 minuut inactiviteit.</p>
     </div>
   </div>
   <div id="bk-sectie">
     <h3 class="kop">Back-up</h3>
     <div class="kaart">
-      <p class="leeg" style="margin:0 0 12px" id="bk-laatst"></p>
+      <p style="margin:0 0 8px;font-size:14px" id="bk-laatst"></p>
+      <details class="bk-inhoud"><summary>Wat zit er in een volledige back-up?</summary>
+        <ul><li>Eigen producten</li><li>Gerechten</li><li>Maaltijden en historie</li><li>Logboek</li><li>Favorieten</li><li>Hypo- en hyperplan</li><li>Je naam (profiel)</li></ul>
+        <p>Terugzetten vervangt wat er nu op de telefoon staat. Je ziet eerst wat erin zit, en het gebeurt pas na een tweede tik.</p>
+      </details>
       <div class="knoppen">
         <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
         <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" accept="application/json,text/json,text/plain,application/octet-stream,.json" aria-label="Back-upbestand kiezen"></label>
@@ -727,6 +751,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   </div>
   <!-- Help: korte uitleg per onderwerp, inklapbaar. Pas aan als de werking van de app verandert. -->
   <h2 id="help" style="margin-top:20px">Help</h2>
+  <h3 class="kop help-groep">Dagelijks gebruik</h3>
   <div class="help">
     <details>
       <summary>Zoeken en toevoegen</summary>
@@ -748,15 +773,6 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </ul>
     </details>
     <details>
-      <summary>Nieuw product toevoegen</summary>
-      <ul>
-        <li><b>Scan</b> de streepjescode. Kent de app het product, dan kies je het meteen. Zo niet, dan zoekt de app in Open Food Facts (internet nodig).</li>
-        <li><b>Lees etiket</b>: maak een foto van de voedingswaardetabel. De telefoon leest die zelf, ook zonder internet. Tekstherkenning kan zich vergissen.</li>
-        <li>Of vul zelf in: koolhydraten per 100 g, of per 100 ml bij dranken. Neem het getal achter <i>Koolhydraten</i>, niet <i>waarvan suikers</i>. Eenheden vul je in als bijvoorbeeld 1 snee = 35 g.</li>
-        <li>Je ziet altijd eerst het controlescherm. Vergelijk met de verpakking en tik pas dan op <b>Klopt, opslaan</b>.</li>
-      </ul>
-    </details>
-    <details>
       <summary>Maaltijd, gerechten en historie</summary>
       <ul>
         <li>Kies bovenaan het moment: Ontbijt, Lunch, Avondeten, Tussendoor of Hypo. De app kiest vooraf op de tijd (ontbijt 6:00–10:30, lunch 11:30–14:00, avondeten 17:00–20:30, anders tussendoor).</li>
@@ -768,15 +784,6 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </ul>
     </details>
     <details>
-      <summary>Back-up maken en terugzetten</summary>
-      <ul>
-        <li>Je gegevens staan alleen op deze telefoon. De automatische back-up van Android staat uit.</li>
-        <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
-        <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
-        <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
-      </ul>
-    </details>
-    <details>
       <summary>Recent, favorieten en eigen producten</summary>
       <ul>
         <li>Bij Maaltijd staat <b>Recent gebruikt</b>: tik erop en de hoeveelheid van de vorige keer staat al klaar.</li>
@@ -784,6 +791,27 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
         <li><b>Dupliceer</b> maakt een kopie die je eerst aanpast en controleert. <b>Verwijder</b> vraagt om nog een tik.</li>
         <li>Vul je bij Toevoegen een <b>standaardportie</b> in, dan zie je meteen de koolhydraten per portie: per 100 gram × portie ÷ 100.</li>
         <li>Bij Instellingen kun je je producten of gerechten <b>exporteren</b> en op een andere telefoon toevoegen.</li>
+      </ul>
+    </details>
+  </div>
+  <h3 class="kop help-groep">Gegevens en instellingen</h3>
+  <div class="help">
+    <details>
+      <summary>Nieuw product toevoegen</summary>
+      <ul>
+        <li><b>Scan</b> de streepjescode. Kent de app het product, dan kies je het meteen. Zo niet, dan zoekt de app in Open Food Facts (internet nodig).</li>
+        <li><b>Lees etiket</b>: maak een foto van de voedingswaardetabel. De telefoon leest die zelf, ook zonder internet. Tekstherkenning kan zich vergissen.</li>
+        <li>Of vul zelf in: koolhydraten per 100 g, of per 100 ml bij dranken. Neem het getal achter <i>Koolhydraten</i>, niet <i>waarvan suikers</i>. Eenheden vul je in als bijvoorbeeld 1 snee = 35 g.</li>
+        <li>Je ziet altijd eerst het controlescherm. Vergelijk met de verpakking en tik pas dan op <b>Klopt, opslaan</b>.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Back-up maken en terugzetten</summary>
+      <ul>
+        <li>Je gegevens staan alleen op deze telefoon. De automatische back-up van Android staat uit.</li>
+        <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
+        <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
+        <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
       </ul>
     </details>
     <details>
@@ -812,6 +840,9 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
         <li>Vul je naam in bij Profiel voor een persoonlijke groet. Dat is niet verplicht.</li>
       </ul>
     </details>
+  </div>
+  <h3 class="kop help-groep">Veiligheid</h3>
+  <div class="help">
     <details>
       <summary>Veilig gebruik</summary>
       <ul>
@@ -1090,7 +1121,7 @@ function tekenSnel() {
   const rec = recentRijen();
   $('rec-blok').hidden = zoekt || !rec.length;
   $('rec-lijst').innerHTML = rec.map(r => { const p = zoekProduct(r.pid), kh = KH.kh(p, r.aantal, r.eenheid);
-    return `<button type="button" data-recent="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${isFinite(kh) ? esc(KH.hoeveelheid({...r, basis: basis(p)})) + ' · ' + esc(fmt(kh)) + ' g' : esc(fmt(p.kh100)) + ' g KH / 100 ' + basis(p)}</small></button>`; }).join('');
+    return `<li><button type="button" class="rec" data-recent="${esc(p.id)}" aria-label="${esc(p.naam)} toevoegen"><b>${esc(p.naam)}</b><small>${isFinite(kh) ? esc(KH.hoeveelheid({...r, basis: basis(p)})) + ' · ' + esc(fmt(kh)) + ' g KH' : esc(fmt(p.kh100)) + ' g KH / 100 ' + basis(p)}</small><span class="plus" aria-hidden="true">+</span></button></li>`; }).join('');
   const fp = favs.map(zoekProduct).filter(Boolean);
   $('fav-blok').hidden = zoekt || !fp.length;
   $('fav-lijst').innerHTML = fp.map(p => `<button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc(fmt(p.kh100))} g KH / 100 ${basis(p)}</small></button>`).join('');
@@ -1103,7 +1134,14 @@ function tekenSnel() {
 $('snel').addEventListener('click', e => {
   const k = e.target.closest('[data-kies]'), g = e.target.closest('[data-gerecht]'), rc = e.target.closest('[data-recent]');
   if (k) { const p = zoekProduct(k.dataset.kies); if (p) kies(p); }
-  if (rc) { const p = zoekProduct(rc.dataset.recent), r = recentRijen().find(x => x.pid === rc.dataset.recent); if (p) { kies(p); if (r) zetHoeveelheid(r.aantal, r.eenheid); } }
+  if (rc) {
+    // Eén tik: meteen toevoegen met de hoeveelheid van de vorige keer. Lukt dat niet, dan het keuzescherm openen.
+    const p = zoekProduct(rc.dataset.recent), r = recentRijen().find(x => x.pid === rc.dataset.recent); if (!p) return;
+    const kh = r ? KH.kh(p, r.aantal, r.eenheid) : NaN;
+    if (!isFinite(kh)) { kies(p); return; }
+    voegToe(p, r.aantal, r.eenheid);
+    melding(p.naam + ' toegevoegd (' + KH.hoeveelheid({...r, basis: basis(p)}) + '). Tik op het kruisje om weg te halen.');
+  }
   if (g) voegGerechtToe(g.dataset.gerecht);
 });
 function voegGerechtToe(id) {
@@ -1234,11 +1272,6 @@ function kies(p, vraag) {
   document.activeElement && document.activeElement.blur();
   $('sheet').hidden = false; $('sheet').querySelector('.s-inhoud').scrollTop = 0;
 }
-// Laatst gebruikte hoeveelheid alvast invullen (alleen als die eenheid bij het product hoort)
-function zetHoeveelheid(aantal, eenheid) {
-  if (!gekozen || !(aantal > 0) || ![...$('s-eenheid').options].some(o => o.value === eenheid)) return;
-  $('s-eenheid').value = eenheid; $('s-eenheid').dataset.was = eenheid; $('s-aantal').value = String(aantal).replace('.', ','); rekenSheet();
-}
 function rekenSheet() {
   if (!gekozen) return;
   // Uitleg bij ml: welke dichtheid en van wie; bij een maat: hoeveel gram dat is
@@ -1295,12 +1328,17 @@ $('s-fav').addEventListener('click', () => {
   $('s-fav').textContent = aan ? 'Uit favorieten halen' : 'Zet in favorieten';
   logboek(aan ? 'Favoriet toegevoegd' : 'Favoriet verwijderd', gekozen.naam);
 });
+// Product aan de maaltijd toevoegen en onthouden bij Recent gebruikt
+function voegToe(p, a, e) {
+  const kh = KH.kh(p, a, e); if (!isFinite(kh)) return false;
+  if (!meal.length) zetTijd(new Date());
+  meal.push({pid: p.id, naam: p.naam, aantal: a, eenheid: e, gram: KH.grammen(p, a, e), kh100: p.kh100, basis: basis(p), kh});
+  lsSet(LS_R, KH.zetRecent(lsGet(LS_R, []), {pid: p.id, aantal: a, eenheid: e}));
+  tekenMaaltijd(); return true;
+}
 $('s-ok').addEventListener('click', () => {
   const a = KH.getal($('s-aantal').value), e = $('s-eenheid').value;
-  const kh = KH.kh(gekozen, a, e); if (!isFinite(kh)) return;
-  if (!meal.length) zetTijd(new Date());
-  meal.push({pid: gekozen.id, naam: gekozen.naam, aantal: a, eenheid: e, gram: KH.grammen(gekozen, a, e), kh100: gekozen.kh100, basis: basis(gekozen), kh});
-  lsSet(LS_R, KH.zetRecent(lsGet(LS_R, []), {pid: gekozen.id, aantal: a, eenheid: e}));
+  if (!voegToe(gekozen, a, e)) return;
   const naam = gekozen.naam;
   sluitSheet(); $('m-zoek').value = ''; tekenZoek(); tekenMaaltijd();
   melding(naam + ' toegevoegd. Zoek het volgende product.');
@@ -1912,7 +1950,7 @@ async function naScan(file) {
 const LS_BK = 'kh-laatste-backup';
 function bkTekenLaatst() {
   const t = lsGet(LS_BK, '');
-  $('bk-laatst').textContent = t ? 'Laatste back-up: ' + tijdLabel(t) + '.' : 'Nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
+  $('bk-laatst').innerHTML = t ? '<b>Laatste back-up:</b> ' + esc(kortDatum(t)) : '<b>Laatste back-up:</b> nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
 }
 function verzamel() {
   return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo')};
