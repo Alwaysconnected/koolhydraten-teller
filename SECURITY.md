@@ -17,6 +17,8 @@ Omdat de app `REQUEST_INSTALL_PACKAGES` gebruikt om APK's te downloaden en de An
 - **Bestandsnaam & opslag:** Sla gedownloade APK's uitsluitend op in de eigen app-cachemap (`getCacheDir()` / FileProvider) en ruim oude APK's na installatie of bij opstarten op.
 - **Openbaarheid:** Zowel App bijwerken (api.github.com) als Lijsten bijwerken (raw.githubusercontent.com) vereisen dat de repository openbaar is. Zet automatische update-checks netjes uit of geef een duidelijke foutmelding als de repo ooit privé wordt gezet.
 
+**Stand sinds 1.38:** de app controleert de SHA-256-controlecode die GitHub bij elk release-bestand geeft (veld `digest`). Klopt de download niet, dan wordt hij verwijderd en niet geïnstalleerd. Doorverwijzingen zijn alleen toegestaan naar `github.com` en `*.githubusercontent.com` via https. Downloads staan in de cachemap (`update/`) en worden bij het starten van de app en vóór een nieuwe download opgeruimd.
+
 ## 3. Privacy & lokale opslag
 
 - `allowBackup="false"` is ingeschakeld zodat gezondheids-/maaltijdgegevens niet stilzwijgend naar Google Drive worden gekopieerd.

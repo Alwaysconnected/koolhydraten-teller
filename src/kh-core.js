@@ -494,6 +494,11 @@
   // ---------- lijsten bijwerken (NEVO en Portie-online) ----------
   // Versies vergelijken op hun getallen: "2027/10.0" is nieuwer dan "2025/9.0", "2.1 (01-12-2026)" nieuwer dan "2.0 (…)".
   // Geeft 1 als a nieuwer is, -1 als b nieuwer is, 0 als gelijk of niet te vergelijken.
+  // Controlecode van een GitHub-release-bestand ("sha256:<64 hex>") -> 64 kleine hex-tekens, anders ''
+  KH.shaUitDigest = function (d) {
+    const m = /^sha256:([0-9a-f]{64})$/i.exec(String(d || '').trim());
+    return m ? m[1].toLowerCase() : '';
+  };
   KH.vergelijkVersie = function (a, b) {
     const na = String(a || '').match(/\d+/g) || [], nb = String(b || '').match(/\d+/g) || [];
     if (!na.length || !nb.length) return 0;

@@ -2201,17 +2201,17 @@ async function startOpslag() {
 // Nieuwste versie staat als release op GitHub (zie .github/workflows/apk.yml). Downloaden en installeren
 // gebeurt door de eigen plugin AppBijwerken (android/.../AppBijwerken.java); Android vraagt altijd om bevestiging.
 const RELEASE_URL = 'https://api.github.com/repos/Alwaysconnected/koolhydraten-teller/releases/latest';
-let updApk = null;
+let updApk = null, updSha = '';
 async function zoekAppVersie() {
   const r = await plugin('CapacitorHttp').request({url: RELEASE_URL, method: 'GET', headers: {'Accept': 'application/vnd.github+json'}, connectTimeout: 15000, readTimeout: 15000});
   if (r.status !== 200) throw new Error('status ' + r.status);
   const j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
   const versie = String(j.tag_name || '').replace(/^v/, '');
   const apk = (j.assets || []).find(a => /\.apk$/.test(a.name || ''));
-  return versie && apk && KH.vergelijkVersie(versie, '__VERSIE__') > 0 ? {versie, url: apk.browser_download_url} : null;
+  return versie && apk && KH.vergelijkVersie(versie, '__VERSIE__') > 0 ? {versie, url: apk.browser_download_url, sha256: KH.shaUitDigest(apk.digest)} : null;
 }
 function toonAppVersie(n) {
-  updApk = n.url; $('upd-melding').textContent = '';
+  updApk = n.url; updSha = n.sha256; $('upd-melding').textContent = '';
   $('upd-samenvatting').innerHTML = 'Versie <b>' + esc(n.versie) + '</b> staat klaar (je hebt __VERSIE__). Tik op Installeren.';
   $('upd-toestemming').hidden = true; $('upd-controle').hidden = false;
 }
@@ -2238,10 +2238,11 @@ $('upd-installeer').addEventListener('click', async () => {
       $('upd-toestemming').hidden = false; return;
     }
     knop.disabled = true; m.textContent = 'Downloaden… dit kan een minuut duren.';
-    await P.installeer({url: updApk});
+    await P.installeer({url: updApk, sha256: updSha});
     m.textContent = 'Volg nu de stappen van Android om te installeren.';
   } catch (e) {
-    m.style.color = 'var(--err)'; m.textContent = 'Bijwerken lukte niet. Probeer het later opnieuw.';
+    m.style.color = 'var(--err)';
+    m.textContent = /CONTROLE/.test(String(e && (e.code || e.message))) ? 'De download klopt niet met de controlecode van GitHub en is niet geïnstalleerd. Probeer het later opnieuw.' : 'Bijwerken lukte niet. Probeer het later opnieuw.';
   } finally { knop.disabled = false; }
 });
 // ---------- NEVO- en Portie-lijst ----------

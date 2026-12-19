@@ -609,5 +609,15 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('gewone backup geen export', KH.leesBackup(JSON.stringify(KH.maakBackup({}, new Date(2026, 11, 19), '1.36'))).export, false);
 }
 
+// Controlecode van GitHub
+{
+  const h = '267ee19fcf7134b062374d7911ee76463439b3cca1a0373753c1ba6eedd7ed05';
+  is('digest goed', KH.shaUitDigest('sha256:' + h), h);
+  is('digest hoofdletters', KH.shaUitDigest('SHA256:' + h.toUpperCase()), h);
+  is('digest leeg', KH.shaUitDigest(undefined), '');
+  is('digest te kort', KH.shaUitDigest('sha256:abc'), '');
+  is('digest ander soort', KH.shaUitDigest('md5:' + h), '');
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);
