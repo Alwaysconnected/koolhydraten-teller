@@ -103,6 +103,7 @@ footer.wrap{padding-bottom:96px}
 /* producten in de maaltijd als kaartjes */
 .kaartjes{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .kaartjes:empty{display:none}
+.kaartjes li:only-child{grid-column:1/-1}
 .kaartjes li{position:relative;background:var(--card);border-radius:18px;box-shadow:var(--sch);padding:12px 12px 10px 14px;border-left:5px solid var(--kleur,var(--acc));display:flex;flex-direction:column;gap:4px}
 .kaartjes b{font-weight:600;font-size:14px;line-height:1.25;padding-right:26px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kaartjes small{color:var(--mut);font-size:12px}
@@ -1340,6 +1341,18 @@ $('s-fav').addEventListener('click', () => {
   logboek(aan ? 'Favoriet toegevoegd' : 'Favoriet verwijderd', gekozen.naam);
 });
 // Product aan de maaltijd toevoegen en onthouden bij Recent gebruikt
+// Toetsenbord dicht (terugknop of omlaag-pijl): veld loslaten, zodat de blauwe rand verdwijnt
+(() => {
+  const vv = window.visualViewport; if (!vv) return;
+  let hoog = vv.height, open = false;
+  vv.addEventListener('resize', () => {
+    if (vv.height > hoog) hoog = vv.height;
+    const nu = vv.height < hoog * 0.8;
+    if (open && !nu) { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); }
+    open = nu;
+  });
+  addEventListener('orientationchange', () => { hoog = 0; open = false; });
+})();
 function voegToe(p, a, e) {
   const kh = KH.kh(p, a, e); if (!isFinite(kh)) return false;
   if (!meal.length) zetTijd(new Date());
