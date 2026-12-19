@@ -52,7 +52,7 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - name: Controleren met welke sleutel is ondertekend
         run: |
