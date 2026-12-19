@@ -1,0 +1,28 @@
+# Beveiliging & release-aanbevelingen
+
+Dit document beschrijft de belangrijkste beveiligings- en onderhoudspunten voor de Android-app, de automatische update-flow (`AppBijwerken.java`) en het sleutelbeheer.
+
+## 1. Release-signing (debug-APK → release-APK)
+
+- **Huidige situatie:** De APK die via GitHub Releases en App bijwerken wordt uitgedeeld is een `app-debug.apk`, ondertekend met een vaste sleutel via `KS_BASE64` en `KS_PASS`.
+- **Advies:** Schakel voor bredere verspreiding over op `assembleRelease` met een dedicated release-keystore (zonder `android:debuggable="true"`).
+- **Sleutelbeheer:** Bewaar de keystore en het wachtwoord op een veilige plek buiten GitHub (bijv. een wachtwoordmanager). Verlies je de keystore, dan kunnen bestaande gebruikers geen updates meer over de geïnstalleerde app heen zetten.
+
+## 2. Integriteitscontrole in AppBijwerken
+
+Omdat de app `REQUEST_INSTALL_PACKAGES` gebruikt om APK's te downloaden en de Android-installer te starten:
+
+- **Broncontrole:** Houd strikte HTTPS-URL-validatie aan (alleen exacte GitHub-release-assets van `Alwaysconnected/koolhydraten-teller`, geen willekeurige redirects naar andere domeinen).
+- **SHA-256-verificatie:** Voeg in de release-workflow een `.sha256`-bestand of digest-veld toe en verifieer in `AppBijwerken.java` de SHA-256-hash van de gedownloade APK vóórdat de installatie-intent wordt gestart.
+- **Bestandsnaam & opslag:** Sla gedownloade APK's uitsluitend op in de eigen app-cachemap (`getCacheDir()` / FileProvider) en ruim oude APK's na installatie of bij opstarten op.
+- **Openbaarheid:** Zowel App bijwerken (api.github.com) als Lijsten bijwerken (raw.githubusercontent.com) vereisen dat de repository openbaar is. Zet automatische update-checks netjes uit of geef een duidelijke foutmelding als de repo ooit privé wordt gezet.
+
+## 3. Privacy & lokale opslag
+
+- `allowBackup="false"` is ingeschakeld zodat gezondheids-/maaltijdgegevens niet stilzwijgend naar Google Drive worden gekopieerd.
+- Bewaar geen gevoelige inhoud van het hypo-/hyperplan in het logboek (blijf alleen aantallen tekens loggen, zoals nu).
+- Controleer bij export/import van back-ups altijd de structuur en versienummers voordat bestaande data wordt overschreven, en behoud de automatische lokale veiligheidskopie.
+
+## 4. Kwetsbaarheid melden
+
+Heb je een beveiligingsprobleem gevonden? Open bij voorkeur geen publiek issue met exploit-details, maar meld het rechtstreeks aan de beheerder van de repository.

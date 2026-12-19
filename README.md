@@ -1,46 +1,48 @@
-# Koolhydraten teller
+# Koolhydraten-Teller
 
-Android-app om koolhydraten te tellen, als hulp bij het invoeren in een insulinepomp of insuline-app (welk merk maakt niet uit).
+Android-app (Capacitor 8, HTML/JS) om koolhydraten te tellen als hulpmiddel bij het invoeren in een insulinepomp of insuline-app (welk merk maakt niet uit).
 
 © 2026 ƒ€€r$oƒt · AlwaysConnected
 
-**De app telt alleen koolhydraten. Hij rekent geen insuline uit.** De insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam. Controleer waarden altijd met het etiket.
+> **Belangrijk:** Deze app telt alleen koolhydraten. Hij rekent geen insuline uit en geeft geen medisch advies. De insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam. Controleer waarden altijd met het etiket.
 
-## Wat de app doet
+## Functies
 
-- **Maaltijd samenstellen:** product zoeken, hoeveelheid kiezen in gram, ml of een eigen eenheid (snee, stuk, reepje). De app telt de koolhydraten op.
-- **Zoeken in NEVO:** 2328 algemene producten uit NEVO-online 2025/9.0 van het RIVM. Je kunt ook op de gewone naam zoeken: "patat" vindt "Frites bereid gem".
-- **Eigen producten:** zelf toevoegen of de streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
-- **Streepjescode scannen:** live met de camera (scanner van Google Play-services: richten, geen foto nodig) of met een foto uit de galerij. Is de live scanner er niet, dan maakt Scan een foto. Een code die je al hebt, wordt herkend.
-- **Opzoeken in Open Food Facts:** staat een gescande code nog niet in je lijst, dan zoekt de app het product op in [Open Food Facts](https://world.openfoodfacts.org), een gratis open database. Daarvoor is internet nodig. De gevonden waarden gaan langs het controlescherm.
-- **Historie:** maaltijden met datum, tijd en moment (ontbijt, lunch, avondeten, snack, tussendoor, snoep). Per dag een totaal, plus een week- en maandoverzicht.
-- **Logboek:** alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
-- **Favorieten en gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
-- **Instellingen** (tandwiel rechtsboven): profiel, vergrendeling, back-up en over deze app.
-- **Profiel:** optioneel je naam, voor een persoonlijke begroeting. Gaat mee in de back-up.
-- **Vergrendeling:** optioneel (standaard uit) met vingerafdruk, gezicht of pincode van de telefoon, bij openen en na een minuut niet gebruiken. Heeft de telefoon geen schermvergrendeling meer, dan zet de app de vergrendeling uit in plaats van je buiten te sluiten.
-- **Back-up:** bij Instellingen. *Back-up maken* opent het deelmenu van Android, zodat je het bestand bewaart waar je wilt (bijvoorbeeld Google Drive). *Terugzetten* leest zo'n bestand weer in, ook uit Drive. De app laat eerst zien wat erin zit en vervangt pas na bevestiging; de gegevens van dat moment worden eerst als veiligheidskopie op de telefoon bewaard.
+- **Maaltijd samenstellen:** product zoeken (ook in gewone taal, zoals "2 sneeën volkorenbrood" of "blikje cola"), hoeveelheid kiezen in gram, ml, een RIVM-maat (Portie-online) of eigen eenheid. Inclusief *Deel van de pan* voor zelfgekookte gerechten.
+- **Zoeken in NEVO:** 2328 algemene producten uit NEVO-online 2025/9.0 van het RIVM, inclusief gewone namen/synoniemen (bijv. "patat" vindt "Frites bereid gem").
+- **Eigen producten & controle:** zelf toevoegen, dupliceren of streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
+- **Streepjescode scannen & Open Food Facts:** live met de camera (Google Play-services) of via een foto uit de galerij (fallback: foto maken). Onbekende codes worden optioneel opgezocht via Open Food Facts (API v2) — hiervoor is internet nodig.
+- **Offline etiket lezen:** foto van de voedingswaardetabel lokaal uitlezen met Google ML Kit (altijd ter controle).
+- **Historie & overzichten:** maaltijden met datum, tijd en moment (Ontbijt, Lunch, Avondeten, Tussendoor en Hypo). Dagtotalen, week- en maandoverzicht en gemiddelden per moment.
+- **Recent gebruikt, favorieten & gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
+- **Mijn plannen:** eigen Hypo- en Hyper-plan invoeren (alleen weergave van je eigen tekst, geen berekening of advies).
+- **Logboek:** overzicht van alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
+- **Instellingen & privacy:** optioneel profiel (naam), optionele biometrische/PIN-vergrendeling en handmatige back-up/export (alleen eigen producten, gerechten of volledige back-up) met veiligheidskopie vóór terugzetten. Automatische Android-cloudback-up staat uit (`allowBackup="false"`).
+- **Updates:** optioneel automatisch zoeken naar nieuwere NEVO-/Portie-lijsten en app-releases via GitHub.
 
-De app werkt **zonder internet**, behalve het opzoeken in Open Food Facts. Alle gegevens staan op de telefoon.
+Alle gegevens blijven op je telefoon. De app werkt offline, behalve voor Open Food Facts en het controleren/ophalen van updates.
 
 ## Verschil met de versie in Claude
 
-De eerste versie is in Claude gemaakt als web-app. Daar zitten drie extra functies in die Claude nodig hebben: etiket van een foto lezen, product online opzoeken en een bordfoto inschatten. In deze Android-app staan die knoppen uit, omdat er geen Claude bij is (via de betaalde Claude-API zou het kunnen, maar dat is bewust niet gedaan). Online opzoeken gaat in de app via Open Food Facts. Ze zitten nog wel in de code en worden alleen getoond als Claude beschikbaar is.
+De eerste versie is als web-app in Claude gemaakt en bevatte drie extra functies (etiket lezen via Claude, online opzoeken via Claude en bordfoto inschatten). In de Android-app staan die knoppen uit omdat er geen Claude-API wordt gebruikt. Online opzoeken gaat via Open Food Facts en offline etiket lezen via Google ML Kit.
 
-## De app installeren
+## Installeren en bijwerken
 
-Vanaf 1.34 kan bijwerken in de app zelf: Instellingen > **App bijwerken**. Elke build op `main` zet de APK ook als openbare release klaar (Releases), daar haalt de app hem op.
+### In de app zelf (vanaf 1.34)
 
-Handmatig:
+Ga naar **Instellingen > App bijwerken**. Elke build op main wordt als openbare release (`v<versie>`) op GitHub geplaatst; de app haalt de update daar op. Android vraagt altijd zelf om bevestiging bij installeren.
 
-1. Ga in deze repository naar **Actions** en open de laatste geslaagde run van "APK bouwen".
-2. Download onderaan bij **Artifacts** het bestand `koolhydraten-teller-apk` (een zip).
-3. Pak de zip uit op je telefoon en open `app-debug.apk`.
-4. Sta toe dat je browser of bestandsbeheerder apps mag installeren ("onbekende bronnen").
+### Handmatig
 
-Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sleutel (geheimen `KS_BASE64` en `KS_PASS` in de repository), zodat een update over de vorige versie heen gaat. Bewaar het sleutelbestand en het wachtwoord ook zelf, bijvoorbeeld in je wachtwoordmanager: zonder die sleutel kan een nieuwe versie niet meer over de oude heen. Voor eigen gebruik is dat prima. Een nieuwe versie installeer je over de oude heen; je gegevens blijven dan staan. **Verwijder je de app, dan zijn je gegevens weg**, tenzij je een back-up hebt gemaakt.
+1. Ga naar **Actions** in deze repository en open de laatste geslaagde run van "APK bouwen" (of download de nieuwste APK bij **Releases**).
+2. Download het artifact `koolhydraten-teller-apk` (zip), pak het uit en open `app-debug.apk`.
+3. Sta installeren uit onbekende bronnen toe voor je browser of bestandsbeheerder.
 
-## Zo is het opgebouwd
+> **Let op (signing):** Het is momenteel een debug-APK die vanaf versie 1.2 wordt ondertekend met een vaste sleutel (`KS_BASE64` en `KS_PASS` in repository-secrets). Een nieuwe versie installeer je over de oude heen zodat je gegevens behouden blijven. Zie [SECURITY.md](SECURITY.md) voor aanbevelingen over release-signing en sleutelbeheer.
+
+Alle wijzigingen per versie staan in [CHANGELOG.md](CHANGELOG.md).
+
+## Opbouw van het project
 
 | Map / bestand | Wat |
 |---|---|
