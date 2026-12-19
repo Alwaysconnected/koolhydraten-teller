@@ -11,6 +11,7 @@ Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bi
 - App bijwerken controleert de download met de SHA-256-controlecode die GitHub bij het release-bestand geeft (`digest`, via `KH.shaUitDigest`). Klopt die niet of ontbreekt hij, dan wordt er niets geïnstalleerd.
 - Doorverwijzingen bij het downloaden alleen naar `github.com` en `*.githubusercontent.com` (https).
 - Oude gedownloade APK's worden opgeruimd bij het starten van de app en vóór een nieuwe download.
+- Tests: 385 controles (5 nieuw voor `KH.shaUitDigest`).
 - Berekeningen: ongewijzigd.
 
 ## [1.37.3]
