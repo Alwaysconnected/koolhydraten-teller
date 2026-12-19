@@ -293,6 +293,12 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 .over dl{margin:0;padding:4px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr)}
 .over dt{font-size:11px;font-weight:600;color:var(--mut);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
 .over dd{margin:2px 0 0;font-size:13px;color:var(--ink)}
+.over .maker b{display:block;font-size:17px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.over .maker span{display:block;margin-top:2px;color:var(--mut)}
+.over .bron{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.over .bron:first-child{margin-top:4px;padding-top:0;border-top:0}
+.over .bron>b{display:block;font-weight:600}
+.over .bron>span{display:block;margin-top:4px;color:var(--mut)}
 #ai-blok .knoppen{flex-wrap:wrap}#ai-blok #ai-online{flex:1 1 100%}
 #top .extra{margin:4px 0 0;font-size:14px;opacity:.9}
 .extrablok{margin-top:12px}.extrablok summary{cursor:pointer;font-weight:600;padding:6px 0}
@@ -857,10 +863,14 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <details class="over" open>
     <summary><span>Over deze app</span><span>v__VERSIE__</span></summary>
     <dl>
-      <dt>Maker</dt><dd>© 2026 ƒ€€r$oƒt · AlwaysConnected</dd>
+      <dt>Maker</dt><dd class="maker"><b>ƒ€€r$oƒt</b><span>AlwaysConnected · © 2026</span></dd>
       <dt>Versie</dt><dd>__VERSIE__</dd>
       <dt>Let op</dt><dd>Deze app telt alleen koolhydraten. Controleer waarden altijd met het etiket. Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</dd>
-      <dt>Bronnen</dt><dd><span id="nevo-bron" hidden></span> <span id="portie-bron" hidden></span> Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database. Streepjescodes gelezen met ZXing.</dd>
+      <dt>Bronnen</dt><dd>
+        <div class="bron" id="nevo-blok" hidden><b>Voedingswaarden</b><span id="nevo-bron"></span><span id="nevo-extra" hidden></span></div>
+        <div class="bron" id="portie-blok" hidden><b>Maten en porties</b><span id="portie-bron"></span></div>
+        <div class="bron"><b>Scannen</b><span>Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database.</span><span>Streepjescodes gelezen met ZXing.</span></div>
+      </dd>
     </dl>
   </details>
 </section>
@@ -2257,8 +2267,13 @@ async function laadNevo() {
     if (pj && pj.codes) nevo.forEach(p => { const en = pj.codes[p.id.replace('nevo-', '')]; if (en) { KH.metPortie(p, en); if (p.eenheden.length) metMaten++; } else if (p.gPerMl) p.dichtheidBron = 'app'; });
     else nevo.forEach(p => { if (p.gPerMl) p.dichtheidBron = 'app'; });
     $('nevo-status').textContent = nevo.length + ' algemene producten uit NEVO-online (RIVM) doorzoekbaar bij Maaltijd' + (metMaten ? ', waarvan ' + metMaten + ' met maten zoals snee of glas uit Portie-online (RIVM)' : '') + '. Deze waarden kun je niet wijzigen. Wil je eigen eenheden, neem het product dan over in je eigen lijst.'; $('nevo-status').hidden = false;
-    if (pj && pj.bron) { $('portie-bron').textContent = String(pj.bron) + ' Maten en dichtheden ongewijzigd overgenomen.'; $('portie-bron').hidden = false; }
-    $('nevo-bron').textContent = String(j.bron || 'Nederlands Voedingsstoffenbestand, NEVO-online, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.'); $('nevo-bron').hidden = false;
+    if (pj && pj.bron) { $('portie-bron').textContent = String(pj.bron) + ' Maten en dichtheden ongewijzigd overgenomen.'; $('portie-blok').hidden = false; }
+    // Zelfde tekst als in de lijst, alleen de aanvulling van de app als apart stukje eronder
+    const nb = String(j.bron || 'Nederlands Voedingsstoffenbestand, NEVO-online, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.');
+    const ni = nb.indexOf('Aanvulling door deze app');
+    $('nevo-bron').textContent = ni > 0 ? nb.slice(0, ni).trim() : nb;
+    $('nevo-extra').textContent = ni > 0 ? nb.slice(ni) : ''; $('nevo-extra').hidden = !(ni > 0);
+    $('nevo-blok').hidden = false;
     tekenZoek(); tekenSnel();
   } catch (e) {}
 }
