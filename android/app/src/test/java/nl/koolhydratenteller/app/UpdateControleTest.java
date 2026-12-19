@@ -38,9 +38,18 @@ public class UpdateControleTest {
         File f = bestand("abc");
         assertFalse(UpdateControle.klopt(f, null));
         assertFalse(UpdateControle.klopt(f, ""));
-        assertFalse(UpdateControle.klopt(f, "sha256:" + ABC));
+        assertFalse(UpdateControle.klopt(f, "   "));
+        assertFalse(UpdateControle.klopt(f, "sha256:"));
         assertFalse(UpdateControle.klopt(f, "abc"));
+        assertFalse(UpdateControle.klopt(f, "md5:" + ABC));
         assertNull(UpdateControle.code("xyz"));
+    }
+
+    @Test public void voorvoegselEnHoofdlettersWordenGenegeerd() throws Exception {
+        File f = bestand("abc");
+        assertTrue(UpdateControle.klopt(f, "sha256:" + ABC));
+        assertTrue(UpdateControle.klopt(f, "SHA256:" + ABC.toUpperCase()));
+        assertTrue(UpdateControle.klopt(f, "  sha256:" + ABC + "  "));
     }
 
     @Test public void ontbrekendBestandWordtGeweigerd() throws Exception {

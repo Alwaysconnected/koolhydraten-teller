@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
 
@@ -28,10 +29,11 @@ public final class UpdateControle {
         return "https".equals(u.getProtocol()) && (h.equals("github.com") || h.endsWith(".githubusercontent.com"));
     }
 
-    /** Verwachte controlecode: 64 hex-tekens, terug in kleine letters; anders null. */
+    /** Verwachte controlecode: 64 hex-tekens, eventueel met "sha256:" ervoor; terug in kleine letters, anders null. */
     public static String code(String sha) {
         if (sha == null) return null;
         String s = sha.trim().toLowerCase(Locale.ROOT);
+        if (s.startsWith("sha256:")) s = s.substring(7).trim();
         return s.matches("[0-9a-f]{64}") ? s : null;
     }
 
@@ -55,6 +57,10 @@ public final class UpdateControle {
     /** Klopt het bestand met de verwachte code? Ontbrekende of ongeldige code telt als niet kloppend. */
     public static boolean klopt(File f, String verwacht) throws Exception {
         String v = code(verwacht);
-        return v != null && f != null && f.isFile() && v.equals(sha256(f));
+        if (v == null || f == null || !f.isFile()) return false;
+        String echt = sha256(f);
+        if (echt == null || echt.length() != 64) return false;
+        // Vergelijken in vaste tijd
+        return MessageDigest.isEqual(v.getBytes(StandardCharsets.US_ASCII), echt.getBytes(StandardCharsets.US_ASCII));
     }
 }

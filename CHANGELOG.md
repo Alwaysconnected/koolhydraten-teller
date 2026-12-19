@@ -5,7 +5,8 @@ Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bi
 ## [1.38.2]
 ### Beveiliging & tests
 - Controles van App bijwerken (adres, GitHub-hosts, SHA-256) verplaatst naar `UpdateControle.java`, zonder andere werking.
-- 7 Java-unit tests (`UpdateControleTest`): goede code klopt; andere inhoud, andere code, ontbrekende of ongeldige code en ontbrekend bestand worden geweigerd; alleen eigen release-adres en GitHub-hosts.
+- 8 Java-unit tests (`UpdateControleTest`): goede code klopt (ook met `sha256:` ervoor en hoofdletters); andere inhoud, andere code, ontbrekende, lege of ongeldige code en ontbrekend bestand worden geweigerd; alleen eigen release-adres en GitHub-hosts.
+- Vergelijking van de code in vaste tijd (`MessageDigest.isEqual`).
 - De build draait nu ook `testDebugUnitTest`; faalt een test, dan komt er geen nieuwe release.
 - Berekeningen: ongewijzigd.
 
