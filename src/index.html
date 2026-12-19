@@ -354,6 +354,9 @@ body.typen #melding{bottom:16px!important}
 .momenten,.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
 .momenten::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
 .momenten button,.filters button{flex:none;min-height:34px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+/* Momenten: alle vijf naast elkaar, zonder schuiven */
+.momenten{overflow:visible;margin:0 0 12px;padding:2px 0}
+.momenten button{flex:1 1 auto;min-width:0;padding:6px 2px;font-size:clamp(11.5px,3.5vw,13px);white-space:nowrap}
 .momenten button[aria-checked=true],.filters button[aria-checked=true]{background:var(--accz);color:var(--acc);box-shadow:none}
 .filters{margin:8px -16px 0}
 .momenten button[data-moment=Hypo][aria-checked=true]{background:rgba(224,137,30,.18);color:#e0891e}

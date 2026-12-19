@@ -2,6 +2,10 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.38.4]
+### Gewijzigd (uiterlijk)
+- Momentknopjes (Ontbijt, Lunch, Avondeten, Tussendoor, Hypo) passen nu alle vijf naast elkaar, zonder schuiven (getest op 320 tot 412 px breed). Alleen deze rij is aangepast; de filterknopjes elders blijven zoals ze waren.
+
 ## [1.38.3]
 ### Opgelost
 - Grens per product in een maaltijd: maximaal 5 kg (of 5 liter), net als bij eigen eenheden (`KH.MAX_GRAM`, `KH.hoeveelheidGoed`). Bij meer toont het productscherm "Te veel: maximaal 5 kg per product" en blijft Toevoegen uit. Ook één tik op Recent gebruikt houdt zich hieraan.
