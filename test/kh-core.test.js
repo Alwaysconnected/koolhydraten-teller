@@ -572,5 +572,42 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('echte portie ok', KH.controleerPortie(echtP).ok, true);
 }
 
+// 1.36: recent, gerechten, kopie, samenvoegen, portie
+{
+  const hist = [
+    { tijd: '2026-12-17T08:00', items: [{ pid: 'p1', aantal: 2, eenheid: 'snee' }, { pid: 'p2', aantal: 1, eenheid: 'stuk' }] },
+    { tijd: '2026-12-18T08:00', items: [{ pid: 'p2', aantal: 2, eenheid: 'stuk' }, { pid: 'p9', aantal: 100, eenheid: 'g', schatting: true }] }
+  ];
+  is('recent uit historie nieuwste eerst', KH.recentLijst([], hist).map(r => r.pid), ['p2', 'p1']);
+  is('recent laatste hoeveelheid', KH.recentLijst([], hist)[0].aantal, 2);
+  is('recent eigen lijst eerst, geen dubbele', KH.recentLijst([{ pid: 'p1', aantal: 3, eenheid: 'snee' }], hist).map(r => r.pid + r.aantal), ['p13', 'p22']);
+  is('recent geen schatting', KH.recentLijst([], hist).some(r => r.pid === 'p9'), false);
+  is('recent max', KH.recentLijst(Array.from({ length: 20 }, (_, i) => ({ pid: 'x' + i })), []).length, KH.RECENT_MAX);
+  is('recent rommel', KH.recentLijst([null, { pid: 5 }, 'x'], null), []);
+  is('zetRecent vooraan', KH.zetRecent([{ pid: 'a' }, { pid: 'b' }], { pid: 'b', aantal: 1, eenheid: 'g' }).map(r => r.pid), ['b', 'a']);
+  const zoek = id => lijst.find(p => p.id === id);
+  is('gerecht totaal', KH.gerechtTotaal({ items: [{ pid: 'p1', aantal: 2, eenheid: 'snee' }, { pid: 'p2', aantal: 1, eenheid: 'stuk' }] }, zoek), 46);
+  is('gerecht totaal ontbreekt', KH.gerechtTotaal({ items: [{ pid: 'weg', aantal: 1, eenheid: 'g' }] }, zoek), NaN);
+  const k = KH.kopieProduct(brood);
+  is('kopie naam', k.naam, 'Testbrood volkoren (kopie)');
+  is('kopie geen ean', k.ean, '');
+  is('kopie geen id', 'id' in k, false);
+  is('kopie zelfde kh', k.kh100, 40);
+  is('kopie van kopie', KH.kopieProduct(k).naam, 'Testbrood volkoren (kopie)');
+  is('kopie origineel heel', brood.eenheden.length, 1);
+  k.eenheden.push({ naam: 'x', gram: 1 }); is('kopie los van origineel', brood.eenheden.length, 1);
+  const s = KH.voegSamen({ producten: [brood], gerechten: [{ id: 'g1' }] }, { producten: [{ ...appel }, { ...brood }, { ...kaas, id: 'nieuw', ean: '04006381333931' }], gerechten: [{ id: 'g1' }, { id: 'g2' }] });
+  is('samen producten', s.producten.map(p => p.id), ['p1', 'p2']);
+  is('samen gerechten', s.gerechten.map(g => g.id), ['g1', 'g2']);
+  is('samen tellers', [s.toegevoegd.producten, s.toegevoegd.gerechten, s.dubbel], [1, 1, 3]);
+  is('portie kh', KH.khPortie('57', '40'), 22.8);
+  is('portie komma', KH.khPortie('12,5', 200), 25);
+  is('portie leeg', KH.khPortie('57', ''), NaN);
+  is('portie nul', KH.khPortie('57', 0), NaN);
+  const b = KH.maakBackup({ producten: [brood] }, new Date(2026, 11, 19), '1.36'); b.export = true;
+  is('export herkend', KH.leesBackup(JSON.stringify(b)).export, true);
+  is('gewone backup geen export', KH.leesBackup(JSON.stringify(KH.maakBackup({}, new Date(2026, 11, 19), '1.36'))).export, false);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

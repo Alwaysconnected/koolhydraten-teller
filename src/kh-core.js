@@ -531,6 +531,58 @@
     return { lijst: inApp, bron: 'app' };
   };
 
+  // ---------- recent gebruikt, gerechten, export (1.36) ----------
+  // Recent gebruikte producten: eerst wat je net hebt toegevoegd, daarna uit de historie (nieuwste eerst).
+  // Elk product maar één keer; geeft [{pid, aantal, eenheid}].
+  KH.RECENT_MAX = 8;
+  KH.recentLijst = function (recent, maaltijden, max) {
+    max = max || KH.RECENT_MAX;
+    const uit = [], gezien = new Set();
+    const neem = r => {
+      if (!r || typeof r.pid !== 'string' || !r.pid || gezien.has(r.pid) || uit.length >= max) return;
+      gezien.add(r.pid); uit.push({ pid: r.pid, aantal: r.aantal, eenheid: r.eenheid });
+    };
+    (Array.isArray(recent) ? recent : []).forEach(neem);
+    (Array.isArray(maaltijden) ? maaltijden : []).slice().sort((a, b) => String(b.tijd || '').localeCompare(String(a.tijd || '')))
+      .forEach(m => (m.items || []).forEach(i => { if (!i.schatting) neem(i); }));
+    return uit;
+  };
+  // Nieuw gebruikt product vooraan zetten (zonder dubbele)
+  KH.zetRecent = function (recent, item, max) {
+    const l = (Array.isArray(recent) ? recent : []).filter(r => r && r.pid !== item.pid);
+    return [{ pid: item.pid, aantal: item.aantal, eenheid: item.eenheid }].concat(l).slice(0, max || KH.RECENT_MAX);
+  };
+  // Totaal koolhydraten van een gerecht met de huidige productwaarden; NaN als een product ontbreekt
+  KH.gerechtTotaal = function (g, zoek) {
+    let t = 0;
+    for (const i of (g && g.items) || []) { const p = zoek(i.pid), kh = p ? KH.kh(p, i.aantal, i.eenheid) : NaN; if (!isFinite(kh)) return NaN; t += kh; }
+    return KH.rond(t);
+  };
+  // Kopie van een eigen product: zelfde waarden, naam met "(kopie)", zonder streepjescode (die hoort bij één product)
+  KH.kopieProduct = function (p) {
+    const k = JSON.parse(JSON.stringify(p || {}));
+    delete k.id; k.naam = String(k.naam || '').replace(/\s*\(kopie\)$/, '') + ' (kopie)'; k.ean = '';
+    return k;
+  };
+  // Producten en gerechten uit een export toevoegen aan wat er al is. Niets wordt overschreven:
+  // een product met hetzelfde id of dezelfde streepjescode, of een gerecht met hetzelfde id, wordt overgeslagen.
+  KH.voegSamen = function (huidig, extra) {
+    const p0 = huidig.producten || [], g0 = huidig.gerechten || [];
+    const ids = new Set(p0.map(p => p.id)), gids = new Set(g0.map(g => g.id));
+    const nieuwP = [], nieuwG = []; let dubbel = 0;
+    for (const p of extra.producten || []) {
+      if (ids.has(p.id) || (p.ean && p0.concat(nieuwP).some(x => KH.zelfdeEan(x.ean, p.ean)))) { dubbel++; continue; }
+      ids.add(p.id); nieuwP.push(p);
+    }
+    for (const g of extra.gerechten || []) { if (gids.has(g.id)) { dubbel++; continue; } gids.add(g.id); nieuwG.push(g); }
+    return { producten: p0.concat(nieuwP), gerechten: g0.concat(nieuwG), toegevoegd: { producten: nieuwP.length, gerechten: nieuwG.length }, dubbel };
+  };
+  // Portie: koolhydraten per portie = koolhydraten per 100 × portie / 100
+  KH.khPortie = function (kh100, portie) {
+    const a = KH.getal(kh100), b = KH.getal(portie);
+    return a >= 0 && b > 0 ? KH.rond(a * b / 100) : NaN;
+  };
+
   // ---------- back-up ----------
   // Formaat van het back-upbestand. Verhoog FORMAAT als de opbouw verandert.
   KH.BACKUP_FORMAAT = 1;
@@ -582,7 +634,9 @@
         // Oudere back-ups hebben geen hyperplan: dan null, zodat het plan op de telefoon blijft staan
         hyperplan: typeof o.hyperplan === 'string' ? KH.schoonPlan(o.hyperplan) : null,
         hypoplan: typeof o.hypoplan === 'string' ? KH.schoonPlan(o.hypoplan) : null },
-      gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : ''
+      gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : '',
+      // Export van alleen producten en gerechten: wordt toegevoegd, vervangt niets
+      export: o.export === true
     };
   };
 

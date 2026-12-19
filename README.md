@@ -46,7 +46,7 @@ Het is een *debug*-versie. Vanaf versie 1.2 is die ondertekend met een vaste sle
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 355 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.33 |
+| `test/kh-core.test.js` | 380 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.36 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -272,3 +272,14 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
   - **Lijsten** NEVO en Portie die door de controle komen en nieuwer zijn, installeert de app zelf. Hij meldt dat kort en zet het in het logboek ("Lijst bijgewerkt (automatisch)").
   - **Nieuwe app-versie**: bovenin verschijnt een melding met *Installeren* en *Later*. Installeren zelf moet je altijd bij Android bevestigen; stil installeren kan Android niet.
 - Code: `automatischZoeken`, `zoekLijsten`, `installeerLijsten`, `zoekAppVersie` in `src/index.html`. Opslag: `kh-update-auto`, `kh-update-laatst`.
+
+## Nieuw in 1.36 (layout en gebruiksgemak)
+
+- **Kopbalk compacter**: kleinere titel en logo, knop Plannen kleiner (op smalle schermen alleen het icoon). Het versienummer staat nu bij Instellingen (App bijwerken en Over deze app).
+- **Maaltijd**: zoekbalk bovenaan, totaalkaart lager en ring kleiner (176 → 140 px). Bovenin de kaart het aantal producten. Nieuwe knop **Bewaar als gerecht**. Leegmaken vraagt nog steeds om een tweede tik.
+- **Recent gebruikt** (`KH.recentLijst`, `KH.zetRecent`, opslag `kh-recent`): laatst gebruikte producten met hun hoeveelheid, aangevuld uit de historie, zonder dubbele en zonder fotoschattingen.
+- **Producten**: aantal eigen producten, filter Alles of ★ Favorieten (ook NEVO-favorieten), sorteren A-Z of Z-A, ster per product, *+ Maaltijd*, *Dupliceer* (`KH.kopieProduct`, gaat langs het controlescherm) en *Verwijder* (twee tikken). Notatie "57 g KH / 100 g".
+- **Gerechten**: totaal koolhydraten (`KH.gerechtTotaal`), *+ Maaltijd*, *Naam wijzigen* en *Verwijder*. Leeg: "Je hebt nog geen gerechten opgeslagen." met knop *Maak je eerste gerecht*.
+- **Toevoegen**: korte uitleg en drie knoppen naast elkaar (Zoek online, Lees etiket, Kies foto). Velden: productnaam, merk, streepjescode, koolhydraten per 100 g, **standaardportie** en daaronder de koolhydraten per portie (`KH.khPortie` = per 100 × portie / 100). De portie wordt bewaard als eenheid "portie". Een half ingevuld formulier blijft bewaard na herstarten (`kh-formulier-concept`).
+- **Exporteren** bij Instellingen > Back-up: alleen eigen producten, of gerechten met de eigen producten die erin zitten. Terugzetten van zo'n bestand **voegt toe** (`KH.voegSamen`): niets wordt vervangen, dubbele (zelfde id of streepjescode) worden overgeslagen.
+- Rekenregels voor koolhydraten zijn niet veranderd.

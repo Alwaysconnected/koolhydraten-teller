@@ -394,6 +394,57 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 .kaartjes .kh,#s-kh,#c-kh{font-weight:900}
 .slot-in h2{font-weight:900;font-size:24px}
 #d-blok summary{padding-top:0}#d-blok{margin-bottom:12px}
+/* 1.36: compacter en overzichtelijker */
+.appbalk{padding:10px 0 9px}
+.appbalk h1{font-size:16px;gap:8px}
+.appbalk h1 .logo{width:26px;height:26px;border-radius:7px}
+.appbalk .rechts{gap:6px;flex:none}
+#naar-plan{font-size:12px;padding:4px 9px;min-height:30px;gap:4px}
+#naar-plan .ic{width:15px;height:15px}
+.tw>span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:389px){.appbalk h1{font-size:15px}}
+@media (max-width:349px){.appbalk h1 .logo{display:none}}
+/* totaalkaart ongeveer 15% lager, ring 20% kleiner */
+#top{padding:12px 14px 11px;margin:12px 0}
+.ring{width:140px;height:140px;margin:2px auto 0}
+#totaal{font-size:38px}
+#totaal.lang{font-size:30px}
+.getal span{font-size:12px;margin-top:2px}
+#top p.hint{margin:2px 0 9px;font-size:12px}
+#top .knoppen{gap:6px}
+#top button{min-height:36px;padding:6px 12px;font-size:13px}
+#top .lab b{font-weight:700}
+/* recent en favorieten */
+.chips button{max-width:100%}
+.chips button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em;display:inline-block;vertical-align:bottom}
+/* producten */
+.p-kop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p-kop small{color:var(--mut);font-size:13px;font-weight:600}
+.lijst li:has(.p-acties){flex-wrap:wrap;row-gap:0}
+.p-acties{display:flex;flex-wrap:wrap;gap:0 2px;margin:0 0 0 -6px}
+.lijst li>.p-acties{flex:1 1 100%}
+.lijst li:has(.ster) .p-acties{padding-left:40px}
+.lijst .p-acties button{min-height:32px;padding:4px 6px;font-size:13px;background:none;color:var(--acc);border-radius:8px}
+#melding{width:max-content;border-radius:16px;text-align:center}
+.lijst .p-acties button.weg{color:var(--err)}
+.lijst li>button.ster,.ster{min-width:40px;min-height:40px;padding:0;background:none;font-size:22px;line-height:1;color:var(--mut);border-radius:10px;flex:none}
+.ster[aria-pressed=true]{color:var(--geel)}
+.lijst li{align-items:flex-start}.lijst li>.ster{margin:-4px -6px 0 -8px}.lijst li>.kh{padding-top:2px}
+.lijst .kh{text-align:right;font-size:14px}
+.lijst .kh small{display:block;margin:0;font-size:11px;font-weight:600;color:var(--mut)}
+.g-naamrij{display:flex;gap:6px;margin-top:6px}
+.g-naamrij input{min-height:38px}
+.g-naamrij button{min-height:38px}
+#g-eerste{margin-top:4px}
+/* toevoegen */
+#ai-blok .knoppen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ai-blok .knoppen>*{min-width:0;padding:8px 6px;font-size:13px;gap:5px;white-space:nowrap}
+#ai-blok #ai-online{flex:none}
+@media (max-width:359px){#ai-blok .knoppen>*{font-size:12px}#ai-blok .knoppen .ic{display:none}}
+#f-portie-kh{margin:6px 2px 0;font-size:14px;color:var(--mut)}
+#f-portie-kh b{color:var(--blauw);font-size:17px}
+/* invoervelden niet achter toetsenbord of tabbalk */
+input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-margin-bottom:120px}
 </style>
 </head>
 <body>
@@ -412,7 +463,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 </svg>
 
-<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span><span class="versie">v__VERSIE__</span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hypo- en hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Plannen</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
+<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hypo- en hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Plannen</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
@@ -427,21 +478,6 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 <div class="melding-blok" id="oud-versie" hidden role="alert" style="margin:0 0 12px"></div>
 <section id="v-maaltijd">
   <div class="momenten" id="m-momenten" role="radiogroup" aria-label="Moment van deze maaltijd"></div>
-  <header id="top">
-    <p class="lab"><span id="groet"></span>Deze maaltijd</p>
-    <div class="ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="spoor" cx="60" cy="60" r="52"/><g id="ring-delen" transform="rotate(-90 60 60)"></g></svg>
-      <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
-    </div>
-    <p class="extra" id="m-extra" hidden></p>
-    <p id="m-deel" hidden></p>
-    <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam. <button type="button" id="m-hypoplan">Mijn hypoplan</button></p>
-    <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
-    <div class="knoppen">
-      <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
-      <button type="button" id="leeg"><svg class="ic" aria-hidden="true"><use href="#i-prullenbak"/></svg>Leegmaken</button>
-    </div>
-  </header>
   <div class="rij">
     <div class="zoekveld"><svg class="ic" aria-hidden="true"><use href="#i-zoek"/></svg><input id="m-zoek" type="search" placeholder="Zoek, bv. 2 sneeën brood" aria-label="Zoek product" autocomplete="off"></div>
     <label class="scanlab"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Scan<input id="m-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
@@ -464,7 +500,24 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   </div>
   <ul class="res" id="m-res" hidden></ul>
   <div id="m-geen" hidden><p class="leeg" style="margin-bottom:8px" id="m-geentekst">Niet in je lijst.</p><div class="knoppen"><button type="button" class="hoofd" id="m-online" hidden><svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek online op</button><button type="button" id="m-nieuw"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Zelf invullen</button></div></div>
+  <header id="top">
+    <p class="lab"><span id="groet"></span>Deze maaltijd<span id="m-aantal"></span></p>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="spoor" cx="60" cy="60" r="52"/><g id="ring-delen" transform="rotate(-90 60 60)"></g></svg>
+      <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
+    </div>
+    <p class="extra" id="m-extra" hidden></p>
+    <p id="m-deel" hidden></p>
+    <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam. <button type="button" id="m-hypoplan">Mijn hypoplan</button></p>
+    <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
+    <div class="knoppen">
+      <button type="button" id="kopieer"><svg class="ic" aria-hidden="true"><use href="#i-kopieer"/></svg>Kopieer</button>
+      <button type="button" id="leeg"><svg class="ic" aria-hidden="true"><use href="#i-prullenbak"/></svg>Leegmaken</button>
+      <button type="button" id="m-gerecht" hidden><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Bewaar als gerecht</button>
+    </div>
+  </header>
   <div id="snel">
+    <div id="rec-blok" hidden><h3 class="kop">Recent gebruikt</h3><div class="chips" id="rec-lijst"></div></div>
     <div id="fav-blok" hidden><h3 class="kop">Favorieten</h3><div class="chips" id="fav-lijst"></div></div>
     <div id="ger-blok" hidden><h3 class="kop">Gerechten</h3><div class="chips" id="ger-lijst"></div></div>
   </div>
@@ -492,13 +545,19 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 </section>
 
 <section id="v-producten" hidden>
-  <h2>Mijn producten</h2>
+  <div class="p-kop"><h2>Mijn producten</h2><small id="p-aantal"></small></div>
   <input id="p-zoek" type="search" placeholder="Zoek in je producten" aria-label="Zoek in je producten" autocomplete="off">
+  <div class="filters" id="p-filter" role="radiogroup" aria-label="Welke producten">
+    <button type="button" role="radio" data-pf="alles" aria-checked="true">Alles</button>
+    <button type="button" role="radio" data-pf="fav" aria-checked="false">★ Favorieten</button>
+    <button type="button" role="radio" data-ps="az" aria-checked="true">A-Z</button>
+    <button type="button" role="radio" data-ps="za" aria-checked="false">Z-A</button>
+  </div>
   <ul class="lijst" id="p-lijst"></ul>
   <p class="leeg" id="p-leeg">Je eigen productenlijst is nog leeg. Voeg een product toe via Toevoegen.</p>
   <h2>Mijn gerechten</h2>
   <ul class="lijst" id="g-lijst"></ul>
-  <p class="leeg" id="g-leeg">Nog geen gerechten. Stel een maaltijd samen en kies Bewaar als gerecht.</p>
+  <div id="g-leeg"><p class="leeg">Je hebt nog geen gerechten opgeslagen.</p><button type="button" class="hoofd" id="g-eerste">Maak je eerste gerecht</button></div>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
   <p class="status" id="nevo-status" hidden></p>
 </section>
@@ -519,24 +578,27 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
   </div>
 
   <form id="f-form" novalidate class="kaart" style="margin-top:10px">
-    <label for="f-naam" style="margin-top:0">Naam</label>
+    <label for="f-naam" style="margin-top:0">Productnaam</label>
     <input id="f-naam" autocomplete="off" placeholder="bv. Volkorenbrood">
-    <label for="f-merk">Merk <span class="hint">(mag leeg)</span></label>
+    <label for="f-merk">Merk <span class="hint">(optioneel)</span></label>
     <input id="f-merk" autocomplete="off">
-    <label for="f-ean">Streepjescode <span class="hint">(mag leeg)</span></label>
+    <label for="f-ean">Streepjescode <span class="hint">(optioneel)</span></label>
     <div class="rij fotorij">
       <input id="f-ean" inputmode="numeric" autocomplete="off" placeholder="13 cijfers">
       <label class="scanlab">Scan<input id="f-scan" type="file" accept="image/*" aria-label="Streepjescode fotograferen"></label>
     </div>
     <div class="melding-blok" id="f-bestaat" hidden><b>Dit product staat al in je lijst:</b> <span id="f-bestaat-naam"></span>
       <div class="knoppen" style="margin-top:8px"><button type="button" class="hoofd" id="f-bestaat-maaltijd">Toevoegen aan maaltijd</button><button type="button" id="f-bestaat-wijzig">Wijzigen</button></div></div>
-    <label for="f-kh">Koolhydraten <span class="hint">(niet "waarvan suikers")</span></label>
+    <label for="f-kh">Koolhydraten per 100 gram <span class="hint">(niet "waarvan suikers")</span></label>
     <div class="rij">
       <input id="f-kh" inputmode="decimal" autocomplete="off" placeholder="bv. 41,5">
       <select id="f-basis" aria-label="Per 100 gram of per 100 milliliter" style="flex:0 0 auto;width:auto"><option value="g">g per 100 g</option><option value="ml">g per 100 ml</option></select>
     </div>
+    <label for="f-portie" id="f-portie-lab">Standaardportie in gram <span class="hint">(optioneel)</span></label>
+    <input id="f-portie" inputmode="decimal" autocomplete="off" placeholder="bv. 35">
+    <p id="f-portie-kh" aria-live="polite">Koolhydraten per portie: <b>–</b> <span class="hint">(wordt uitgerekend)</span></p>
     <div class="melding-blok" id="f-basis-let" hidden>Je hebt al eenheden ingevuld. Controleer of de hoeveelheden nog kloppen bij de nieuwe basis. De app rekent niet om, want gram en milliliter zijn niet altijd gelijk.</div>
-    <label>Eenheden <span class="hint" id="f-eh-hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
+    <label>Andere eenheden <span class="hint" id="f-eh-hint">(gram per snee, stuk… gram zit er standaard in)</span></label>
     <div id="f-eenheden"></div>
     <button type="button" id="f-eplus">+ Eenheid toevoegen</button>
     <details id="f-extra" class="extrablok"><summary>Overige voedingswaarden <span class="hint">(mag leeg)</span></summary>
@@ -609,6 +671,11 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
         <label class="scanlab">Terugzetten<input id="bk-bestand" type="file" accept="application/json,text/json,text/plain,application/octet-stream,.json" aria-label="Back-upbestand kiezen"></label>
       </div>
+      <div class="knoppen" style="margin-top:8px">
+        <button type="button" id="bk-exp-p">Producten exporteren</button>
+        <button type="button" id="bk-exp-g">Gerechten exporteren</button>
+      </div>
+      <p class="leeg" style="margin:10px 0 0;font-size:13px">Exporteren maakt een bestand met alleen je eigen producten of gerechten, bijvoorbeeld om mee te nemen naar een nieuwe telefoon. Zet je zo'n bestand terug, dan worden ze <b>toegevoegd</b>; er wordt niets vervangen.</p>
       <p class="leeg" style="margin:10px 0 0;font-size:13px">Bij Back-up maken kies je zelf waar het bestand komt, bijvoorbeeld Google Drive. Bij Terugzetten kies je het bestand dat begint met <b>koolhydraten-teller-backup</b>. Staat het in Drive, open dan in de bestandskiezer het menu (☰) en kies Drive.</p>
       <p id="bk-fout" style="color:var(--err);font-weight:600;font-size:14px;margin:10px 0 0"></p>
       <div id="bk-controle" hidden>
@@ -707,6 +774,16 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
         <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
         <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
         <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Recent, favorieten en eigen producten</summary>
+      <ul>
+        <li>Bij Maaltijd staat <b>Recent gebruikt</b>: tik erop en de hoeveelheid van de vorige keer staat al klaar.</li>
+        <li>Bij Producten zet je met de <b>ster</b> een product in je favorieten, of haal je het eruit. Het product zelf blijft bewaard.</li>
+        <li><b>Dupliceer</b> maakt een kopie die je eerst aanpast en controleert. <b>Verwijder</b> vraagt om nog een tik.</li>
+        <li>Vul je bij Toevoegen een <b>standaardportie</b> in, dan zie je meteen de koolhydraten per portie: per 100 gram × portie ÷ 100.</li>
+        <li>Bij Instellingen kun je je producten of gerechten <b>exporteren</b> en op een andere telefoon toevoegen.</li>
       </ul>
     </details>
     <details>
@@ -834,6 +911,7 @@ const basis = p => p && p.basis === 'ml' ? 'ml' : 'g';
 
 let producten = [], nevo = [], maaltijden = [], logdagen = [], favs = [], gerechten = [], periode = 'week', momentGekozen = false;
 let meal = lsGet(LS_M, []); if (!Array.isArray(meal)) meal = [];
+const LS_R = 'kh-recent';  // recent gebruikt: [{pid, aantal, eenheid}], nieuwste eerst
 const LS_D = 'kh-deel';  // deel van de pan: {pan, portie} zoals ingetypt
 const refs = {}; // p: producten, m: maaltijden, l: logboek, g: gerechten, fav: favorieten (null = alleen deze browser)
 let sample = null, limieten = {}, gekozen = null, bewerkId = null, bron = 'handmatig', controleDoc = null;
@@ -893,7 +971,7 @@ async function wisGerecht(id) {
 }
 let favRij = Promise.resolve();
 function zetFavs(ids) {
-  favs = ids; tekenSnel();
+  favs = ids; tekenSnel(); if (typeof tekenProducten === 'function') tekenProducten();
   if (!refs.fav) { lsSet(LS_F, favs); return favRij; }
   const kopie = favs.slice();
   favRij = favRij.then(() => refs.fav.set({ids: kopie})).catch(() => melding('Favorieten opslaan lukte niet.'));
@@ -958,6 +1036,8 @@ function tekenMaaltijd() {
   $('totaal').classList.toggle('lang', $('totaal').textContent.length > 4);
   $('m-leeg').hidden = meal.length > 0;
   $('m-opslaanblok').hidden = !meal.length;
+  $('m-aantal').textContent = meal.length ? ' · ' + meal.length + (meal.length === 1 ? ' product' : ' producten') : '';
+  $('m-gerecht').hidden = !meal.length;
   $('m-lijst').innerHTML = meal.map((r, i) => {
     const b = r.basis === 'ml' ? 'ml' : 'g';
     const hoeveel = r.eenheid === 'g' ? esc(fmt(r.aantal)) + ' ' + b : esc(fmt(r.aantal)) + ' ' + esc(r.eenheid) + ' (' + esc(fmt(r.gram)) + ' ' + b + ')';
@@ -1004,11 +1084,16 @@ function gerechtRegels(g) {
     return isFinite(kh) ? {pid: p.id, naam: p.naam, aantal: i.aantal, eenheid: i.eenheid, gram: KH.grammen(p, i.aantal, i.eenheid), kh100: p.kh100, basis: basis(p), kh} : null;
   });
 }
+function recentRijen() { return KH.recentLijst(lsGet(LS_R, []), maaltijden).filter(r => zoekProduct(r.pid)); }
 function tekenSnel() {
   const zoekt = !!$('m-zoek').value.trim();
+  const rec = recentRijen();
+  $('rec-blok').hidden = zoekt || !rec.length;
+  $('rec-lijst').innerHTML = rec.map(r => { const p = zoekProduct(r.pid), kh = KH.kh(p, r.aantal, r.eenheid);
+    return `<button type="button" data-recent="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${isFinite(kh) ? esc(KH.hoeveelheid({...r, basis: basis(p)})) + ' · ' + esc(fmt(kh)) + ' g' : esc(fmt(p.kh100)) + ' g KH / 100 ' + basis(p)}</small></button>`; }).join('');
   const fp = favs.map(zoekProduct).filter(Boolean);
   $('fav-blok').hidden = zoekt || !fp.length;
-  $('fav-lijst').innerHTML = fp.map(p => `<button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc(fmt(p.kh100))} g/100</small></button>`).join('');
+  $('fav-lijst').innerHTML = fp.map(p => `<button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc(fmt(p.kh100))} g KH / 100 ${basis(p)}</small></button>`).join('');
   $('ger-blok').hidden = zoekt || !gerechten.length;
   $('ger-lijst').innerHTML = gerechten.slice().sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl')).map(g => {
     const r = gerechtRegels(g), ok = r.every(Boolean);
@@ -1016,8 +1101,9 @@ function tekenSnel() {
   }).join('');
 }
 $('snel').addEventListener('click', e => {
-  const k = e.target.closest('[data-kies]'), g = e.target.closest('[data-gerecht]');
+  const k = e.target.closest('[data-kies]'), g = e.target.closest('[data-gerecht]'), rc = e.target.closest('[data-recent]');
   if (k) { const p = zoekProduct(k.dataset.kies); if (p) kies(p); }
+  if (rc) { const p = zoekProduct(rc.dataset.recent), r = recentRijen().find(x => x.pid === rc.dataset.recent); if (p) { kies(p); if (r) zetHoeveelheid(r.aantal, r.eenheid); } }
   if (g) voegGerechtToe(g.dataset.gerecht);
 });
 function voegGerechtToe(id) {
@@ -1027,6 +1113,9 @@ function voegGerechtToe(id) {
   meal = meal.concat(r.filter(Boolean)); tekenMaaltijd();
   melding(mist.length ? 'Niet gevonden en overgeslagen: ' + mist.join(', ') : ger.naam + ' toegevoegd. Controleer de hoeveelheden.');
 }
+$('m-gerecht').addEventListener('click', () => {
+  $('g-maak').open = true; $('g-maak').scrollIntoView({block: 'center'}); setTimeout(() => $('g-naam').focus(), 250);
+});
 $('g-bewaar').addEventListener('click', async () => {
   const naam = $('g-naam').value.trim();
   if (!naam) { melding('Geef het gerecht een naam.'); $('g-naam').focus(); return; }
@@ -1039,9 +1128,30 @@ $('g-bewaar').addEventListener('click', async () => {
 function tekenGerechten() {
   tekenSnel();
   $('g-leeg').hidden = gerechten.length > 0;
-  $('g-lijst').innerHTML = gerechten.slice().sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl')).map(g => `<li><div><b>${esc(g.naam)}</b><small>${esc((g.items || []).map(i => i.naam + ' ' + KH.hoeveelheid(i)).join(', '))}</small></div><button type="button" data-gwis="${esc(g.id)}">Verwijderen</button></li>`).join('');
+  $('g-lijst').innerHTML = gerechten.slice().sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl')).map(g => {
+    const tot = KH.gerechtTotaal(g, zoekProduct);
+    return `<li><div><b>${esc(g.naam)}</b><small>${esc((g.items || []).map(i => i.naam + ' ' + KH.hoeveelheid(i)).join(', '))}</small>` +
+      `<div class="g-naamrij" data-gnaamrij="${esc(g.id)}" hidden><input aria-label="Nieuwe naam" maxlength="60" autocomplete="off"><button type="button" class="hoofd" data-gnaamok="${esc(g.id)}">Bewaar</button></div>` +
+      `</div><span class="kh">${isFinite(tot) ? esc(fmt(tot)) + ' g KH' : '–'}<small>${isFinite(tot) ? 'totaal' : 'product ontbreekt'}</small></span>` +
+      `<div class="p-acties"><button type="button" data-ggebruik="${esc(g.id)}">+ Maaltijd</button><button type="button" data-gnaam="${esc(g.id)}">Naam wijzigen</button><button type="button" class="weg" data-gwis="${esc(g.id)}">Verwijder</button></div></li>`;
+  }).join('');
 }
+$('g-eerste').addEventListener('click', () => {
+  location.hash = '#maaltijd';
+  melding(meal.length ? 'Tik op Bewaar als gerecht om deze maaltijd te bewaren.' : 'Zoek de producten voor je gerecht en tik daarna op Bewaar als gerecht.');
+  setTimeout(() => { if (meal.length) $('m-gerecht').click(); else $('m-zoek').focus(); }, 100);
+});
 $('g-lijst').addEventListener('click', async e => {
+  const gb = e.target.closest('[data-ggebruik]'), gn = e.target.closest('[data-gnaam]'), ok = e.target.closest('[data-gnaamok]');
+  if (gb) { voegGerechtToe(gb.dataset.ggebruik); location.hash = '#maaltijd'; return; }
+  if (gn) { const rij = $('g-lijst').querySelector(`[data-gnaamrij="${CSS.escape(gn.dataset.gnaam)}"]`), g = gerechten.find(x => x.id === gn.dataset.gnaam); if (!rij || !g) return; rij.hidden = false; rij.querySelector('input').value = g.naam; rij.querySelector('input').focus(); return; }
+  if (ok) {
+    const g = gerechten.find(x => x.id === ok.dataset.gnaamok), inp = ok.parentElement.querySelector('input'), naam = inp.value.trim().slice(0, 60);
+    if (!g) return; if (!naam) { melding('Geef het gerecht een naam.'); inp.focus(); return; }
+    const {id, ...rest} = g;
+    try { await zetGerecht(id, {...rest, naam}); } catch (er) { melding(dbFout(er)); return; }
+    logboek('Gerecht hernoemd', naam, [g.naam + ' → ' + naam]); melding('Naam gewijzigd'); return;
+  }
   const b = e.target.closest('[data-gwis]'); if (!b || !tweeTik(b)) return;
   const g = gerechten.find(x => x.id === b.dataset.gwis); if (!g) return;
   try { await wisGerecht(g.id); } catch (er) { melding(dbFout(er)); return; }
@@ -1072,7 +1182,7 @@ function tekenZoek() {
     const bronnen = zoekFilter === 'eigen' ? producten : producten.concat(nevo);
     const lijst = KH.zoek(bronnen, q).slice(0, 40);
     n = lijst.length;
-    html = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc([bronLabel(p), p.merk || p.syn].filter(Boolean).join(' · '))}</small><span>${esc(fmt(p.kh100))} g per 100 ${basis(p)}${p.gPerMl ? ' · ook in ml' : ''}</span></button></li>`).join('');
+    html = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc([bronLabel(p), p.merk || p.syn].filter(Boolean).join(' · '))}</small><span>${esc(fmt(p.kh100))} g KH / 100 ${basis(p)}${p.gPerMl ? ' · ook in ml' : ''}</span></button></li>`).join('');
   }
   $('m-res').hidden = !n;
   $('m-res').innerHTML = html;
@@ -1123,6 +1233,11 @@ function kies(p, vraag) {
   // Volledig scherm openen; geen toetsenbord, je kunt plus en min gebruiken of op het getal tikken
   document.activeElement && document.activeElement.blur();
   $('sheet').hidden = false; $('sheet').querySelector('.s-inhoud').scrollTop = 0;
+}
+// Laatst gebruikte hoeveelheid alvast invullen (alleen als die eenheid bij het product hoort)
+function zetHoeveelheid(aantal, eenheid) {
+  if (!gekozen || !(aantal > 0) || ![...$('s-eenheid').options].some(o => o.value === eenheid)) return;
+  $('s-eenheid').value = eenheid; $('s-eenheid').dataset.was = eenheid; $('s-aantal').value = String(aantal).replace('.', ','); rekenSheet();
 }
 function rekenSheet() {
   if (!gekozen) return;
@@ -1185,6 +1300,7 @@ $('s-ok').addEventListener('click', () => {
   const kh = KH.kh(gekozen, a, e); if (!isFinite(kh)) return;
   if (!meal.length) zetTijd(new Date());
   meal.push({pid: gekozen.id, naam: gekozen.naam, aantal: a, eenheid: e, gram: KH.grammen(gekozen, a, e), kh100: gekozen.kh100, basis: basis(gekozen), kh});
+  lsSet(LS_R, KH.zetRecent(lsGet(LS_R, []), {pid: gekozen.id, aantal: a, eenheid: e}));
   const naam = gekozen.naam;
   sluitSheet(); $('m-zoek').value = ''; tekenZoek(); tekenMaaltijd();
   melding(naam + ' toegevoegd. Zoek het volgende product.');
@@ -1383,16 +1499,53 @@ async function liveScanKlaarzetten() {
 }
 
 // ---------- producten ----------
+let pFilter = 'alles', pSort = 'az';
 function tekenProducten() {
-  const lijst = KH.zoek(producten, $('p-zoek').value);
-  $('p-leeg').hidden = producten.length > 0;
-  $('p-lijst').innerHTML = lijst.map(p => `<li><div><b>${esc(p.naam)}</b><small>${[p.merk, (p.eenheden || []).map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div><span class="kh">${esc(fmt(p.kh100))}<small>per 100 ${basis(p)}</small></span><button type="button" data-bewerk="${esc(p.id)}">Wijzig</button></li>`).join('');
+  const q = $('p-zoek').value.trim();
+  document.querySelectorAll('#p-filter [data-pf]').forEach(b => b.setAttribute('aria-checked', b.dataset.pf === pFilter));
+  document.querySelectorAll('#p-filter [data-ps]').forEach(b => b.setAttribute('aria-checked', b.dataset.ps === pSort));
+  $('p-aantal').textContent = producten.length + (producten.length === 1 ? ' eigen product' : ' eigen producten');
+  // Favorieten: eigen producten én algemene (NEVO) producten die je als favoriet hebt
+  let bronnen = pFilter === 'fav' ? favs.map(zoekProduct).filter(Boolean) : producten;
+  let lijst = q ? KH.zoek(bronnen, q) : bronnen.slice();
+  if (!q) lijst.sort((a, b) => KH.norm(a.naam).localeCompare(KH.norm(b.naam), 'nl') * (pSort === 'za' ? -1 : 1));
+  $('p-leeg').hidden = lijst.length > 0;
+  $('p-leeg').textContent = pFilter === 'fav' ? (favs.length ? 'Geen favoriet gevonden.' : 'Nog geen favorieten. Tik op de ster bij een product om het hier te zetten.') : producten.length ? 'Geen product gevonden.' : 'Je eigen productenlijst is nog leeg. Voeg een product toe via Toevoegen.';
+  $('p-lijst').innerHTML = lijst.map(p => {
+    const fav = favs.includes(p.id), eigen = !p.nevo;
+    const info = [p.nevo ? 'Algemeen (NEVO)' : p.merk, (p.eenheden || []).filter(e => e.gram > 0).slice(0, 3).map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ')].filter(Boolean).map(esc).join(' · ');
+    return `<li><button type="button" class="ster" data-ster="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Uit favorieten halen' : 'Zet in favorieten'}: ${esc(p.naam)}">${fav ? '★' : '☆'}</button><div><b>${esc(p.naam)}</b><small>${info}</small></div>` +
+      `<span class="kh">${esc(fmt(p.kh100))} g KH<small>per 100 ${basis(p)}</small></span>` +
+      `<div class="p-acties"><button type="button" data-pgebruik="${esc(p.id)}">+ Maaltijd</button>${eigen ? `<button type="button" data-bewerk="${esc(p.id)}">Wijzig</button><button type="button" data-kopie="${esc(p.id)}">Dupliceer</button><button type="button" class="weg" data-pwis="${esc(p.id)}">Verwijder</button>` : ''}</div></li>`;
+  }).join('');
 }
 $('p-zoek').addEventListener('input', tekenProducten);
-$('p-lijst').addEventListener('click', e => {
-  const b = e.target.closest('[data-bewerk]'); if (!b) return;
-  const p = producten.find(x => x.id === b.dataset.bewerk);
-  if (p) { vulForm(p); location.hash = '#nieuw'; }
+$('p-filter').addEventListener('click', e => {
+  const f = e.target.closest('[data-pf]'), so = e.target.closest('[data-ps]');
+  if (f) pFilter = f.dataset.pf; if (so) pSort = so.dataset.ps; tekenProducten();
+});
+$('p-lijst').addEventListener('click', async e => {
+  const b = e.target.closest('[data-bewerk]'), st = e.target.closest('[data-ster]'), k = e.target.closest('[data-kopie]'), w = e.target.closest('[data-pwis]'), g = e.target.closest('[data-pgebruik]');
+  if (b) { const p = producten.find(x => x.id === b.dataset.bewerk); if (p) { vulForm(p); location.hash = '#nieuw'; } }
+  if (st) {
+    const p = zoekProduct(st.dataset.ster); if (!p) return;
+    const aan = !favs.includes(p.id);
+    zetFavs(aan ? favs.concat(p.id) : favs.filter(x => x !== p.id)); tekenProducten();
+    logboek(aan ? 'Favoriet toegevoegd' : 'Favoriet verwijderd', p.naam); melding(aan ? 'In favorieten gezet' : 'Uit favorieten gehaald (product blijft bewaard)');
+  }
+  if (g) { const p = zoekProduct(g.dataset.pgebruik); if (p) { location.hash = '#maaltijd'; kies(p); } }
+  if (k) {
+    const p = producten.find(x => x.id === k.dataset.kopie); if (!p) return;
+    vulForm(KH.kopieProduct(p)); bron = p.bron || 'handmatig'; location.hash = '#nieuw'; scrollTo(0, 0);
+    melding('Kopie gemaakt. Pas aan en tik op Controleren.');
+  }
+  if (w) {
+    if (!tweeTik(w)) return;
+    const p = producten.find(x => x.id === w.dataset.pwis); if (!p) return;
+    try { await wisProduct(p.id); } catch (er) { melding(dbFout(er)); return; }
+    if (favs.includes(p.id)) zetFavs(favs.filter(x => x !== p.id));
+    logboek('Product verwijderd', p.naam, KH.verschil(null, p)); melding('Product verwijderd');
+  }
 });
 function tekenAlles() {
   tekenProducten(); tekenZoek(); tekenSnel();
@@ -1408,12 +1561,25 @@ function eenheidRij(e = {}) {
   r.querySelector('.x').onclick = () => r.remove();
   $('f-eenheden').append(r);
 }
-$('f-kh').addEventListener('input', () => { berekend = false; });
+$('f-kh').addEventListener('input', () => { berekend = false; tekenPortie(); });
+// Koolhydraten per portie = koolhydraten per 100 × portie / 100, meteen zichtbaar
+function tekenPortie() {
+  const kh = KH.khPortie($('f-kh').value, $('f-portie').value), b = $('f-basis').value === 'ml' ? 'ml' : 'g';
+  const fout = $('f-portie').value.trim() && !(KH.getal($('f-portie').value) > 0);
+  $('f-portie-kh').innerHTML = fout ? '<span style="color:var(--err)">Vul de portie in als getal, bijvoorbeeld 35.</span>'
+    : 'Koolhydraten per portie: <b>' + (isFinite(kh) ? esc(fmt(kh)) + ' g' : '–') + '</b>' + (isFinite(kh) ? ' <span class="hint">(' + esc(fmt(KH.getal($('f-kh').value))) + ' × ' + esc(fmt(KH.getal($('f-portie').value))) + ' ' + b + ' / 100)</span>' : ' <span class="hint">(wordt uitgerekend)</span>');
+}
+$('f-portie').addEventListener('input', tekenPortie);
+$('f-form').addEventListener('input', () => { const f = formRuw(); lsSet(LS_FC, (f.naam || f.kh100 || f.ean || f.merk || f.portie) ? {form: f, bewerkId, bron} : null); });
 // Teksten in het formulier volgen de keuze per 100 g of per 100 ml
 function basisTeksten() {
   const ml = $('f-basis').value === 'ml';
   $('f-eh-hint').textContent = ml ? '(ml per glas, fles… ml zit er standaard in)' : '(gram per snee, stuk… gram zit er standaard in)';
   $('f-extra-hint').textContent = ml ? 'Per 100 ml, net als de koolhydraten.' : 'Per 100 g, net als de koolhydraten.';
+  $('f-portie-lab').firstChild.textContent = ml ? 'Standaardportie in ml ' : 'Standaardportie in gram ';
+  $('f-portie').placeholder = ml ? 'bv. 250' : 'bv. 35';
+  document.querySelector('label[for=f-kh]').firstChild.textContent = ml ? 'Koolhydraten per 100 ml ' : 'Koolhydraten per 100 gram ';
+  if (typeof tekenPortie === 'function') tekenPortie();
   document.querySelectorAll('#f-eenheden .e-gram').forEach(i => { i.placeholder = ml ? 'ml' : 'gram'; i.setAttribute('aria-label', (ml ? 'Milliliter' : 'Gram') + ' per eenheid'); });
 }
 $('f-basis').addEventListener('change', () => {
@@ -1424,13 +1590,20 @@ $('f-basis').addEventListener('change', () => {
 });
 $('f-eplus').addEventListener('click', () => { eenheidRij(); $('f-eenheden').lastChild.querySelector('input').focus(); });
 function toonControle(aan) { $('f-blok').hidden = aan; $('controle').hidden = !aan; if (!aan) controleDoc = null; }
+// Ingevuld formulier bewaren, zodat het blijft staan na herstarten van de app
+const LS_FC = 'kh-formulier-concept';
+let formHerstel = false;
 function vulForm(p) {
+  if (!formHerstel) lsSet(LS_FC, null);
   bewerkId = p?.id || null; bron = p?.bron || 'handmatig';
   $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   $('f-naam').value = p?.naam || ''; $('f-merk').value = p?.merk || ''; $('f-ean').value = p?.ean || '';
   $('f-kh').value = isFinite(p?.kh100) ? String(p.kh100).replace('.', ',') : '';
   $('f-basis').value = p?.basis === 'ml' ? 'ml' : 'g'; $('f-basis-let').hidden = true;
-  $('f-eenheden').innerHTML = ''; (p?.eenheden || []).forEach(e => eenheidRij(e)); basisTeksten();
+  // Eenheid "portie" staat in een eigen veld (standaardportie); de rest bij Andere eenheden
+  const pe = (p?.eenheden || []).find(e => KH.norm(e.naam) === 'portie');
+  $('f-portie').value = pe && pe.gram > 0 ? String(pe.gram).replace('.', ',') : '';
+  $('f-eenheden').innerHTML = ''; (p?.eenheden || []).filter(e => e !== pe).forEach(e => eenheidRij(e)); basisTeksten(); tekenPortie();
   let extraGevuld = false;
   for (const [k, veld] of KH.EXTRA) { const v = p?.[veld]; $('f-' + k).value = isFinite(v) && v !== null && v !== '' ? String(v).replace('.', ',') : ''; if ($('f-' + k).value) extraGevuld = true; }
   $('f-extra').open = extraGevuld;
@@ -1443,11 +1616,11 @@ function leesForm() {
   return {
     naam: $('f-naam').value.trim(), merk: $('f-merk').value.trim(),
     ean: $('f-ean').value.replace(/\D/g, ''), kh100: KH.getal($('f-kh').value), basis: $('f-basis').value === 'ml' ? 'ml' : 'g',
-    eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value.trim(), gram: KH.getal(r.querySelector('.e-gram').value)})).filter(e => e.naam || isFinite(e.gram)),
+    eenheden: ($('f-portie').value.trim() ? [{naam: 'portie', gram: KH.getal($('f-portie').value)}] : []).concat([...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value.trim(), gram: KH.getal(r.querySelector('.e-gram').value)})).filter(e => e.naam || isFinite(e.gram))),
     ...Object.fromEntries(KH.EXTRA.filter(([k]) => $('f-' + k).value.trim()).map(([k, veld]) => [veld, KH.getal($('f-' + k).value)]))
   };
 }
-function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, basis: $('f-basis').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
+function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, basis: $('f-basis').value, portie: $('f-portie').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
 
 const BRONTEKST = {off: 'Deze waarden komen uit Open Food Facts, een open database die door gebruikers wordt bijgehouden.', etiket: 'Deze waarden zijn door Claude van een foto van het etiket gelezen.', etiketApp: 'Deze waarden zijn op je telefoon van de foto van het etiket gelezen. Tekstherkenning kan zich vergissen.', online: 'Deze waarden zijn door Claude online opgezocht.', NEVO: 'Koolhydraten overgenomen uit NEVO-online (RIVM).', scan: 'De streepjescode is gescand.'};
 $('f-form').addEventListener('submit', ev => {
@@ -1609,7 +1782,10 @@ function verwerkAI(o, soort, stil, geenRuw) {
   if (!$('f-merk').value.trim() && r.merk) $('f-merk').value = r.merk;
   $('f-kh').value = String(r.kh100).replace('.', ',');
   const bestaand = new Set([...document.querySelectorAll('#f-eenheden .e-naam')].map(i => KH.norm(i.value)));
-  r.eenheden.filter(e => !bestaand.has(KH.norm(e.naam)) && !['g', 'gram'].includes(KH.norm(e.naam))).forEach(e => eenheidRij(e));
+  if ($('f-portie').value.trim()) bestaand.add('portie');
+  r.eenheden.filter(e => !bestaand.has(KH.norm(e.naam)) && !['g', 'gram'].includes(KH.norm(e.naam))).forEach(e => {
+    if (KH.norm(e.naam) === 'portie' && e.gram > 0) $('f-portie').value = String(e.gram).replace('.', ','); else eenheidRij(e);
+  });
   let extraNieuw = false;
   for (const [k, veld] of KH.EXTRA) if (veld in r && !$('f-' + k).value.trim()) { $('f-' + k).value = String(r[veld]).replace('.', ','); extraNieuw = true; }
   if (extraNieuw) $('f-extra').open = true;
@@ -1741,6 +1917,34 @@ function bkTekenLaatst() {
 function verzamel() {
   return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo')};
 }
+// Bestand bewaren: in de app via het deelmenu van Android, in de browser als download. Geeft false bij annuleren.
+async function bewaarBestand(naam, json, titel) {
+  if (isApp) {
+    const FS = plugin('Filesystem'), SH = plugin('Share');
+    await FS.writeFile({path: naam, data: json, directory: 'CACHE', encoding: 'utf8'});
+    const {uri} = await FS.getUri({path: naam, directory: 'CACHE'});
+    await SH.share({title: titel, files: [uri], dialogTitle: 'Waar wil je het bestand bewaren?'});
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'})); a.download = naam; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+}
+async function exporteer(soort) {
+  const nu = new Date();
+  // Bij gerechten gaan de eigen producten die erin zitten mee, zodat het gerecht op een andere telefoon werkt
+  const gebruikt = new Set(gerechten.flatMap(g => (g.items || []).map(i => i.pid)));
+  const d = soort === 'producten' ? {producten: producten.map(p => ({...p}))} : {gerechten: gerechten.map(g => ({...g})), producten: producten.filter(p => gebruikt.has(p.id)).map(p => ({...p}))};
+  if (soort === 'producten' ? !producten.length : !gerechten.length) { melding(soort === 'producten' ? 'Je hebt nog geen eigen producten.' : 'Je hebt nog geen gerechten.'); return; }
+  const b = KH.maakBackup(d, nu, '__VERSIE__'); b.export = true;
+  const naam = 'koolhydraten-teller-' + soort + '-' + KH.datum(nu) + '.json';
+  try { await bewaarBestand(naam, JSON.stringify(b, null, 1), 'Koolhydraten-Teller ' + soort); }
+  catch (e) { const t = String((e && e.message) || e); if (/cancel/i.test(t)) { melding('Niet bewaard'); return; } $('bk-fout').textContent = 'Exporteren lukte niet (' + t + ').'; return; }
+  logboek('Geëxporteerd', naam, [(d.producten || []).length + ' producten', (d.gerechten || []).length + ' gerechten']);
+  melding(soort === 'producten' ? 'Producten geëxporteerd' : 'Gerechten geëxporteerd');
+}
+$('bk-exp-p').addEventListener('click', () => exporteer('producten'));
+$('bk-exp-g').addEventListener('click', () => exporteer('gerechten'));
 $('bk-maak').addEventListener('click', async () => {
   const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
   const naam = 'koolhydraten-teller-backup-' + KH.datum(nu) + '.json';
@@ -1778,6 +1982,14 @@ $('bk-bestand').addEventListener('change', async ev => {
   const r = KH.leesBackup(tekst);
   if (!r.ok) { $('bk-fout').textContent = r.fout + ' Gekozen bestand: ' + (f.name || 'onbekend') + '.' + hulp; return; }
   bkData = r; const d = r.data;
+  if (r.export) {
+    const m = KH.voegSamen({producten, gerechten}, d);
+    $('bk-samenvatting').innerHTML = `Export van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>: ${d.producten.length} producten en ${d.gerechten.length} gerechten. Nieuw voor deze telefoon: <b>${m.toegevoegd.producten} producten en ${m.toegevoegd.gerechten} gerechten</b>.` + (m.dubbel ? ` ${m.dubbel} heb je al; die worden overgeslagen.` : '');
+    $('bk-nu').textContent = 'Ze worden toegevoegd aan wat er nu staat. Er wordt niets vervangen of verwijderd.';
+    $('bk-vervang').textContent = 'Toevoegen'; $('bk-vervang').disabled = !(m.toegevoegd.producten + m.toegevoegd.gerechten);
+    $('bk-controle').hidden = false; return;
+  }
+  $('bk-vervang').textContent = 'Vervangen door back-up'; $('bk-vervang').disabled = false;
   $('bk-samenvatting').innerHTML = `Back-up van <b>${esc(r.gemaakt ? kortDatum(r.gemaakt) : 'onbekende datum')}</b>${r.versie ? ' (versie ' + esc(r.versie) + ')' : ''}: ${d.producten.length} producten, ${d.maaltijden.length} maaltijden, ${d.gerechten.length} gerechten en ${d.favorieten.length} favorieten${(d.hypoplan || d.hyperplan) ? ', plus je ' + [d.hypoplan && 'hypoplan', d.hyperplan && 'hyperplan'].filter(Boolean).join(' en ') : ''}.` +
     (r.overgeslagen ? ` ${r.overgeslagen} onbruikbare regels worden overgeslagen.` : '') +
     (KH.versieNieuwer(r.versie, '__VERSIE__') ? `<br><b>Let op:</b> deze back-up is gemaakt met een nieuwere versie (${esc(r.versie)}) dan deze app (__VERSIE__). Installeer eerst de nieuwste versie en zet de back-up daarna terug.` : '');
@@ -1785,6 +1997,14 @@ $('bk-bestand').addEventListener('change', async ev => {
   $('bk-controle').hidden = false;
 });
 $('bk-vervang').addEventListener('click', () => {
+  if (bkData && bkData.export) {
+    const m = KH.voegSamen({producten, gerechten}, bkData.data);
+    lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
+    lsSet(LS_P, m.producten); lsSet(LS_G, m.gerechten);
+    bkData = null; $('bk-controle').hidden = true; lokaal();
+    logboek('Export toegevoegd', '', [m.toegevoegd.producten + ' producten', m.toegevoegd.gerechten + ' gerechten', m.dubbel + ' overgeslagen']);
+    melding(m.toegevoegd.producten + ' producten en ' + m.toegevoegd.gerechten + ' gerechten toegevoegd'); return;
+  }
   if (!bkData || !tweeTik($('bk-vervang'))) return;
   // Eerst een veiligheidskopie van wat er nu staat, voor het geval dat
   lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
@@ -2084,9 +2304,9 @@ $('upd-auto').addEventListener('change', e => { lsSet(LS_AUTO, e.target.checked)
 $('lijst-annuleer').addEventListener('click', () => { lijstNieuw = null; $('lijst-controle').hidden = true; });
 async function startAI() {
   if (isApp) {
-    $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek in Open Food Facts';
+    $('ai-blok').hidden = false; $('ai-online').hidden = false; $('ai-online').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-online"/></svg>Zoek online';
     $('ai-etiket').hidden = false; { const t = [...$('ai-etiket').childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = 'Lees etiket'; } if (!$('ai-etiket').querySelector('.ic')) $('ai-etiket').insertAdjacentHTML('afterbegin', '<svg class="ic" aria-hidden="true"><use href="#i-etiket"/></svg>');
-    $('ai-blok').querySelector('p').textContent = 'Zoek het product op in Open Food Facts (streepjescode, internet nodig), of maak een foto van de voedingswaardetabel: die wordt op je telefoon gelezen, ook zonder internet. Je controleert de waarden daarna zelf.';
+    $('ai-blok').querySelector('p').textContent = 'Zoek een product via Open Food Facts of lees de voedingswaardetabel met je camera. Controleer daarna de gevonden waarden.';
     return;
   }
   const use = window.claude?.use; if (!use) return;
@@ -2104,7 +2324,7 @@ function cameraEnGalerij() {
   document.querySelectorAll('label.scanlab > input[type=file][accept^="image"]').forEach(orig => {
     orig.setAttribute('capture', 'environment');
     const lab = document.createElement('label');
-    lab.className = 'scanlab'; lab.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-galerij"/></svg>Galerij';
+    lab.className = 'scanlab'; lab.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-galerij"/></svg>' + (orig.id === 'ai-foto' ? 'Kies foto' : 'Galerij');
     if (orig.parentElement.style.width) lab.style.cssText = orig.parentElement.style.cssText;
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('aria-label', 'Foto uit galerij');
@@ -2190,11 +2410,14 @@ function start(d) {
   if (!momentGekozen) $('m-moment').value = KH.momentVoor(new Date());
   versieControle();
   tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
-  route(); vulForm(null); tekenMaaltijd();
+  const concept = lsGet(LS_FC, null);
+  route(); formHerstel = true; vulForm(null); formHerstel = false; tekenMaaltijd();
+  if (!(d && d.form) && concept && concept.form && (!concept.bewerkId || producten.some(x => x.id === concept.bewerkId))) d = {...(d || {}), ...concept};
   if (d && d.form) {
     const f = d.form; bewerkId = d.bewerkId || null; bron = d.bron || 'handmatig';
-    $('f-naam').value = f.naam || ''; $('f-merk').value = f.merk || ''; $('f-ean').value = f.ean || ''; $('f-kh').value = f.kh100 || '';
-    (f.eenheden || []).forEach(e => eenheidRij({naam: e.naam, gram: e.gram}));
+    $('f-naam').value = f.naam || ''; $('f-merk').value = f.merk || ''; $('f-ean').value = f.ean || ''; $('f-kh').value = f.kh100 || ''; $('f-portie').value = f.portie || '';
+    if (f.basis === 'ml') $('f-basis').value = 'ml';
+    (f.eenheden || []).forEach(e => eenheidRij({naam: e.naam, gram: e.gram})); basisTeksten();
     $('f-del').hidden = !bewerkId; $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   }
   if (d && d.tijd) $('m-tijd').value = d.tijd;
