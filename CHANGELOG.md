@@ -2,6 +2,10 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.38.1]
+### Test
+- Alleen een nieuw versienummer om de SHA-256-controle van App bijwerken in de praktijk te testen.
+
 ## [1.38]
 ### Beveiliging
 - App bijwerken controleert de download met de SHA-256-controlecode die GitHub bij het release-bestand geeft (`digest`, via `KH.shaUitDigest`). Klopt die niet of ontbreekt hij, dan wordt er niets geïnstalleerd.
