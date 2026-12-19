@@ -1,0 +1,188 @@
+# Changelog
+
+Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
+
+## [1.37.3]
+### Gewijzigd
+- Maaltijd: staat er één product in de maaltijd, dan gebruikt de kaart de volle breedte (`.kaartjes li:only-child`). Bij meerdere producten blijft het raster zoals het was.
+- Zoekveld en invoervelden: na Toevoegen staat het zoekveld meteen klaar om verder te zoeken. Gaat het toetsenbord dicht, dan wordt het veld losgelaten (via `visualViewport`), zodat de blauwe focusrand verdwijnt.
+- Berekeningen: ongewijzigd.
+
+## [1.37.2]
+### Gewijzigd (uiterlijk)
+- Over deze app: makernaam ƒ€€r$oƒt in de huisstijl van de titel (ƒ€€r wit, $oƒt geel, zelfde dikke letter).
+
+## [1.37.1]
+### Gewijzigd (uiterlijk)
+- Over deze app: maker op een eigen regel (naam groot, AlwaysConnected · © 2026 eronder).
+- Bronnen in drie blokjes met kopje: Voedingswaarden, Maten en porties, Scannen. De tekst van de bronvermelding is niet veranderd.
+
+## [1.37]
+### Gewijzigd & verbeterd
+- Cirkeldiagram: getal en "g koolhydraten" iets hoger en kleiner geplaatst, zodat ook 125,7 binnen de binnenring past.
+- Recent gebruikt: staat nu direct als lijst op het maaltijdscherm (maximaal 5, `KH.RECENT_MAX`). Eén tik voegt het product toe met de vorige hoeveelheid (`voegToe`); als dat niet kan, opent het keuzescherm. Blijft bewaard na afsluiten.
+- Volgorde maaltijdscherm: zoeken, totaalkaart (aantal producten, Kopieer, Leegmaken, Bewaar als gerecht), producten van de maaltijd, opslaan, en daaronder Recent gebruikt, Favorieten en Gerechten.
+- Beveiliging: kortere uitleg.
+- Back-up: toont nu "Laatste back-up" met datum en tijd, plus een uitklapbare lijst van wat er in een volledige back-up zit.
+- Help: ingedeeld in drie groepen (Dagelijks gebruik, Gegevens en instellingen, Veiligheid).
+- Navigatie: tandwiel bovenin wordt blauw gemarkeerd wanneer je in Instellingen of Help bent.
+- Berekeningen: ongewijzigd (totalen worden met niet-afgeronde waarden berekend en pas aan het eind op één decimaal afgerond).
+
+## [1.36]
+### Toegevoegd & verbeterd
+- Kopbalk: compacter met kleinere titel, logo en knop Plannen (op smalle schermen alleen icoon). Versienummer verplaatst naar Instellingen (App bijwerken en Over deze app).
+- Maaltijd: zoekbalk bovenaan, lagere totaalkaart en kleinere ring (176 → 140 px), aantal producten bovenin de kaart en nieuwe knop Bewaar als gerecht. Leegmaken vraagt nog steeds om een tweede tik.
+- Recent gebruikt: `KH.recentLijst`, `KH.zetRecent` (opslag `kh-recent`) met laatst gebruikte producten en hoeveelheden, aangevuld uit historie, zonder dubbele en zonder fotoschattingen.
+- Producten: aantal eigen producten, filter Alles / ★ Favorieten (ook NEVO-favorieten), sorteren A-Z / Z-A, ster per product, + Maaltijd, Dupliceer (`KH.kopieProduct`, via controlescherm) en Verwijder (twee tikken). Notatie: 57 g KH / 100 g.
+- Gerechten: totaal koolhydraten (`KH.gerechtTotaal`), + Maaltijd, Naam wijzigen en Verwijder. Lege state met knop Maak je eerste gerecht.
+- Toevoegen: korte uitleg en drie knoppen naast elkaar (Zoek online, Lees etiket, Kies foto). Velden voor naam, merk, streepjescode, KH per 100 g, standaardportie en KH per portie (`KH.khPortie`). Concept blijft bewaard na herstart (`kh-formulier-concept`).
+- Exporteren / importeren: alleen eigen producten of gerechten met bijbehorende producten exporteren. Terugzetten voegt samen (`KH.voegSamen`) zonder te vervangen; dubbele (zelfde id of streepjescode) worden overgeslagen.
+
+## [1.35]
+### Toegevoegd
+- Automatisch zoeken naar updates (Instellingen > App bijwerken, standaard aan): bij opstarten, maximaal eens per 20 uur en alleen met internet.
+- Nieuwe, gecontroleerde NEVO- en Portie-lijsten worden automatisch geïnstalleerd met melding in het logboek.
+- Nieuwe app-versie toont een melding bovenin met Installeren en Later (installatie vereist altijd Android-bevestiging).
+- Code: `automatischZoeken`, `zoekLijsten`, `installeerLijsten`, `zoekAppVersie` in `src/index.html`; opslag: `kh-update-auto`, `kh-update-laatst`.
+
+## [1.34.1]
+### Test
+- Alleen een nieuw versienummer om App bijwerken in de praktijk te testen.
+
+## [1.34]
+### Toegevoegd
+- App bijwerken in Instellingen: controleert de nieuwste GitHub-release (`releases/latest`), downloadt de APK en start de Android-installatie (`REQUEST_INSTALL_PACKAGES`).
+- Eigen plugin AppBijwerken (`android/app/src/main/java/nl/koolhydratenteller/app/AppBijwerken.java`), accepteert alleen APK's uit de releases van deze repository.
+- GitHub-workflow publiceert elke build op main als openbare release `v<versie>`.
+
+## [1.33]
+### Toegevoegd
+- Lijsten bijwerken in de app: Zoek nieuwe lijsten haalt `data/nevo.json` en `data/portie.json` op van main via raw.githubusercontent.com.
+- Voorafcontrole via `KH.controleerNevo` en `KH.controleerPortie`.
+- Lokale lijsten (`lijst-nevo.json`, `lijst-portie.json`) winnen alleen als ze nieuwer zijn dan de APK (`KH.kiesLijst`).
+- Let op: werkt alleen zolang de repository openbaar is.
+
+## [1.32]
+### Toegevoegd
+- Mijn plannen: naast het hyperplan nu ook een eigen hypoplan. De knop in de kopbalk heet Plannen en opent een scherm met tabs Hypo (oranje streep) en Hyper.
+- Link Mijn hypoplan toegevoegd bij het moment Hypo.
+- Opslag: `kh-hypoplan` en `kh-hyperplan`; mee in de back-up als `hypoplan` en `hyperplan`.
+
+## [1.31]
+### Toegevoegd
+- Mijn hyperplan: knop Hyper in de kopbalk om eigen instructies van het diabetesteam op te slaan (max. 4000 tekens, geen berekening of advies door de app).
+- Opslag in `kh-hyperplan` en back-upveld `hyperplan`. Logboek bewaart alleen het aantal tekens.
+- Versienummer klein onder de titel geplaatst.
+
+## [1.30.2]
+### Opgelost
+- Donker thema: titel in de kopbalk, versienummer en tandwiel rustiger (gebroken wit, minder vet, gedempt geel).
+
+## [1.30.1]
+### Opgelost
+- Donker thema: kopbalk en totaalkaart rustiger grijsblauw en zonder gloed.
+
+## [1.30]
+### Gewijzigd
+- Blauw iets zachter en lichter gemaakt.
+- Naam in app en Android-instellingen: Koolhydraten-Teller; onder het icoon: KH-Teller.
+- Beleid: elke uitgegeven APK krijgt voortaan een uniek versienummer.
+
+## [1.29]
+### Gewijzigd (uiterlijk)
+- Eigen stijl uit het logo: blauwe kopbalk/totaalkaart, logo in kopbalk, "Teller" in geel en ringkleuren uit het logo.
+- Lokaal meegeleverd lettertype Nunito (`@fontsource-variable/nunito`, SIL Open Font License 1.1).
+
+## [1.28]
+### Toegevoegd
+- Deel van de pan: hele pan invoeren (gewicht vóór koken), gaar gewicht van pan en eigen portie invullen. Ring en opgeslagen maaltijd rekenen om naar portie, terwijl de lijst de hele pan toont.
+- Validatie tegen onvolledige invoer of portie zwaarder dan de pan.
+
+## [1.27]
+### Gewijzigd
+- Eetmomenten vereenvoudigd naar Ontbijt, Lunch, Avondeten, Tussendoor en Hypo (oude Snack/Snoep blijven behouden en tellen mee bij Tussendoor).
+- Hypo wordt apart getoond in historie en overzicht met korte oranje uitleg.
+
+## [1.26]
+### Toegevoegd
+- Help in Instellingen (boven Over deze app) met inklapbare onderwerpen (blok `<div class="help">` in `src/index.html`).
+
+## [1.25]
+### Gewijzigd
+- Compactere zoekresultaten en productlijsten.
+- Zoekbalk blijft bovenaan plakken tijdens scrollen; Scan en Galerij als ronde icoonknoppen ernaast.
+
+## [1.24]
+### Gewijzigd
+- Productdetail als volledig scherm met terugpijl, grote KH-weergave, eenheid/aantal onder elkaar en grote knop Toevoegen.
+- Min- en plusknoppen voor aantal (`KH.stap` in `src/kh-core.js`).
+- Wisselen van eenheid behoudt het gewicht (bijv. 2 snee → 70 g).
+- Android-terugknop sluit eerst het productscherm.
+
+## [1.23]
+### Toegevoegd
+- Momentknopjes bovenaan Maaltijd (vooraf gekozen op basis van de tijd).
+- Zoekveld wordt na Toevoegen direct leeggemaakt.
+- Zoekfilter: Alles, Mijn producten of Gerechten.
+- Bronvermelding onder de productnaam (Algemeen (NEVO) of Eigen product).
+- App is niet meer merkgebonden ("insulinepomp of insuline-app").
+
+## [1.22]
+### Gewijzigd
+- Actieknoppen onderaan (Controleren, Leegmaken, Toevoegen, Annuleren, Klopt opslaan) compacter en rechts uitgelijnd.
+
+## [1.21]
+### Opgelost
+- Bij Streepjescode staan Scan en Galerij onder het invulveld naast elkaar, zodat ze bij grotere lettergrootte niet buiten de rand vallen.
+
+## [1.20]
+### Gewijzigd (uiterlijk)
+- Subtielere knoppen, rustiger groen, omlijnde secundaire knoppen en icoontjes bij fotoknoppen.
+
+## [1.19]
+### Gewijzigd (uiterlijk)
+- Tabs onderin met icoontjes (verbergen tijdens typen).
+- Totaal weergegeven in een gekleurde ring gekoppeld aan productkaartjes.
+- Eigen SVG-icoontjes in `src/index.html`.
+
+## [1.18]
+### Toegevoegd & verbeterd
+- Zoeken in gewone taal: zoals "brood per snee", "blikje cola" of "2 sneeën volkorenbrood" (`KH.leesVraag`, `KH.zoekScore`, `KH.maatUitVraag`).
+- Betere sortering: product vooraan in de NEVO-naam weegt zwaarder; light/zero en dieetvarianten zakken tenzij expliciet gezocht.
+
+## [1.17]
+### Toegevoegd
+- Maten uit Portie-online (RIVM): bij 2111 NEVO-producten (snee, stuks, blikje, glas, eetlepel, etc.).
+- Dichtheid van het RIVM: gebruikt bij ml-omrekening (bijv. cola 1,00, melk 1,03); eigen schatting dient alleen als fallback.
+- Overnemen als eigen product neemt maten in gram uit Portie-online mee.
+
+## [1.16]
+### Toegevoegd
+- NEVO-dranken invullen in ml met eigen dichtheidsschatting (toont bijv. 250 ml ≈ 260 g en in historie 250 ml (260 g)).
+- NEVO-bronvermelding volgens RIVM/CC BY 4.0.
+
+## [1.15]
+### Verbeterd
+- Slimmer zoeken met relevantiescore (`KH.zoekScore` in `src/kh-core.js`): heel woord in naam, heel woord in synoniem, samengesteld woord, begin van woord.
+
+## [1.14]
+### Verbeterd
+- Elke maaltijdregel bewaart of hij in gram of ml is (oude regels gelden als gram).
+- Formulier en meldingen schakelen mee met g per 100 ml.
+- Waarschuwing bij wisselen tussen gram en ml als er al eenheden zijn ingevuld.
+- Waarschuwing en logboekmelding bij downgrade of back-up van een nieuwere versie.
+
+## [1.13] & [1.12]
+### Toegevoegd & verbeterd
+- Dranken per 100 ml bijgehouden in etiket, Open Food Facts en formulier.
+- Validatie bij terugzetten van back-up (foutieve maaltijdregels worden overgeslagen en geteld).
+- Vingerafdrukscherm zonder dubbele tekst.
+- Automatische Android-cloudback-up uitgeschakeld (`allowBackup="false"`, `res/xml/geen_backup.xml`).
+
+## [1.11]
+### Toegevoegd
+- Offline etiket lezen via Google ML Kit tekstherkenning (altijd via controlescherm).
+- Overige voedingswaarden (kcal, eiwit, vet, vezels).
+- Waarschuwing bij rauwe/droge zetmeelproducten met knop naar bereide variant.
+- Gemiddelde koolhydraten per eetmoment over week of maand.
+- Eigen logo als app-icoon (`assets/logo-bron.png`, `scripts/maak-icoon.py`).
