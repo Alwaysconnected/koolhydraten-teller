@@ -2,6 +2,12 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.38.3]
+### Opgelost
+- Grens per product in een maaltijd: maximaal 5 kg (of 5 liter), net als bij eigen eenheden (`KH.MAX_GRAM`, `KH.hoeveelheidGoed`). Bij meer toont het productscherm "Te veel: maximaal 5 kg per product" en blijft Toevoegen uit. Ook één tik op Recent gebruikt houdt zich hieraan.
+- Tests: 390 controles (5 nieuw).
+- Berekeningen: ongewijzigd.
+
 ## [1.38.2]
 ### Beveiliging & tests
 - Controles van App bijwerken (adres, GitHub-hosts, SHA-256) verplaatst naar `UpdateControle.java`, zonder andere werking.

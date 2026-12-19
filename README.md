@@ -48,7 +48,7 @@ Alle wijzigingen per versie staan in [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 385 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.38 |
+| `test/kh-core.test.js` | 390 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.38.3 |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |

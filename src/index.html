@@ -1296,17 +1296,18 @@ function rekenSheet() {
   else if (em && em.portie && isFinite(gr)) uitleg = 'Maat uit Portie-online (RIVM).';
   $('s-ml').textContent = uitleg; $('s-ml').hidden = !uitleg;
   const kh = KH.kh(gekozen, KH.getal($('s-aantal').value), $('s-eenheid').value);
-  $('s-kh').innerHTML = isFinite(kh) ? esc(fmt(kh)) + ' g<small>koolhydraten</small>' : '–<small>Vul een aantal in</small>';
+  const teVeel = isFinite(gr) && gr > KH.MAX_GRAM;
+  $('s-kh').innerHTML = teVeel ? '–<small>Te veel: maximaal 5 kg per product</small>' : isFinite(kh) ? esc(fmt(kh)) + ' g<small>koolhydraten</small>' : '–<small>Vul een aantal in</small>';
   // Wat je kiest, in gewone woorden: "2 snee = 70 g"
   const b = basis(gekozen), eLab = eNaam === 'g' ? b : eNaam;
   $('s-hoeveel').textContent = isFinite(gr) ? fmt(a) + ' ' + eLab + (eNaam === 'g' || (eNaam === 'ml' && b === 'ml') ? '' : ' = ' + fmt(KH.rond(gr)) + ' ' + (b === 'ml' && !inMl ? 'ml' : 'g')) : '';
-  const v = isFinite(gr) ? KH.voeding(gekozen, gr) : {}, vt = [];
+  const v = isFinite(gr) && !teVeel ? KH.voeding(gekozen, gr) : {}, vt = [];
   if (isFinite(v.kcal)) vt.push(fmt(Math.round(v.kcal)) + ' kcal');
   if (isFinite(v.eiwit)) vt.push('eiwit ' + fmt(KH.rond(v.eiwit)) + ' g');
   if (isFinite(v.vet)) vt.push('vet ' + fmt(KH.rond(v.vet)) + ' g');
   if (isFinite(v.vezel)) vt.push('vezels ' + fmt(KH.rond(v.vezel)) + ' g');
   $('s-extra').textContent = vt.join(' · '); $('s-extra').hidden = !vt.length;
-  $('s-ok').disabled = !isFinite(kh) || !(kh >= 0) || !(a > 0);
+  $('s-ok').disabled = !isFinite(kh) || !(kh >= 0) || !(a > 0) || teVeel;
 }
 // Plus en min bij het aantal
 for (const [id, r] of [['s-min', -1], ['s-plus', 1]]) $(id).addEventListener('click', () => {
@@ -1354,7 +1355,7 @@ $('s-fav').addEventListener('click', () => {
   addEventListener('orientationchange', () => { hoog = 0; open = false; });
 })();
 function voegToe(p, a, e) {
-  const kh = KH.kh(p, a, e); if (!isFinite(kh)) return false;
+  const kh = KH.kh(p, a, e); if (!isFinite(kh) || !KH.hoeveelheidGoed(KH.grammen(p, a, e))) return false;
   if (!meal.length) zetTijd(new Date());
   meal.push({pid: p.id, naam: p.naam, aantal: a, eenheid: e, gram: KH.grammen(p, a, e), kh100: p.kh100, basis: basis(p), kh});
   lsSet(LS_R, KH.zetRecent(lsGet(LS_R, []), {pid: p.id, aantal: a, eenheid: e}));

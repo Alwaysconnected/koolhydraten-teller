@@ -495,6 +495,10 @@
   // Versies vergelijken op hun getallen: "2027/10.0" is nieuwer dan "2025/9.0", "2.1 (01-12-2026)" nieuwer dan "2.0 (…)".
   // Geeft 1 als a nieuwer is, -1 als b nieuwer is, 0 als gelijk of niet te vergelijken.
   // Controlecode van een GitHub-release-bestand ("sha256:<64 hex>") -> 64 kleine hex-tekens, anders ''
+  // Grens per product in een maaltijd: 5 kg (of 5 liter), net als bij eigen eenheden.
+  // Voorkomt tikfouten zoals 999999999 tabletten; aan de berekening zelf verandert niets.
+  KH.MAX_GRAM = 5000;
+  KH.hoeveelheidGoed = gr => isFinite(gr) && gr > 0 && gr <= KH.MAX_GRAM;
   KH.shaUitDigest = function (d) {
     const m = /^sha256:([0-9a-f]{64})$/i.exec(String(d || '').trim());
     return m ? m[1].toLowerCase() : '';

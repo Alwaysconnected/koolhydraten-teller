@@ -619,5 +619,14 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('digest ander soort', KH.shaUitDigest('md5:' + h), '');
 }
 
+// Grens per product
+{
+  is('5000 g mag', KH.hoeveelheidGoed(5000), true);
+  is('5001 g te veel', KH.hoeveelheidGoed(5001), false);
+  is('0 g niet', KH.hoeveelheidGoed(0), false);
+  is('NaN niet', KH.hoeveelheidGoed(NaN), false);
+  is('999999999 tabletten te veel', KH.hoeveelheidGoed(999999999 * 3), false);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);
