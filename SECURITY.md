@@ -22,13 +22,13 @@ Omdat de app `REQUEST_INSTALL_PACKAGES` gebruikt om APK's te downloaden en de An
 - De beginadres moet beginnen met `https://github.com/Alwaysconnected/koolhydraten-teller/releases/download/` en eindigen op `.apk`.
 - Ontbreekt de controlecode in de release, dan weigert de app de update (bewuste keuze: liever niet bijwerken dan ongecontroleerd installeren). Handmatig installeren via Releases blijft dan mogelijk.
 - De overstap naar 1.38 zelf ging nog via de oude updater zonder controle; vanaf 1.38 geldt de controle voor elke volgende update (getest met 1.38.1).
-- 1.38 en 1.38.1 ruimen bij het starten van de app alle oude downloads op. Wordt de app opnieuw gestart terwijl de installatievraag van Android nog openstaat, dan kan het bestand al weg zijn; installeren lukt dan niet en je tikt opnieuw op Installeren.
+- Vanaf 1.38 ruimt de app bij het starten van de app alle oude downloads op. Wordt de app opnieuw gestart terwijl de installatievraag van Android nog openstaat, dan kan het bestand al weg zijn; installeren lukt dan niet en je tikt opnieuw op Installeren.
 
 ## Play Protect en verificatie-ervaring
 
 - **Google Play Protect:** Omdat APK-updates buiten de Google Play Store worden uitgerold, kan Android bij een nieuwe release een Play Protect-melding of scanvraag tonen. Dat komt door het ontbreken van Play Store-reputatie en niet door een falende SHA-256-controle.
-- **Praktijktest (1.38 → 1.38.1):** De update-flow via *App bijwerken* van `1.38` naar `1.38.1` is end-to-end getest; de release-digest kwam overeen en opende de Android-installatiedialoog. Dit bevestigt het geslaagde pad, niet automatisch dat een kunstmatige hash-mismatch of ontbrekende digest wordt geblokkeerd (dek dat bij voorkeur af met een unit test of mock).
-- **Faalpad getest (1.38.2):** `UpdateControleTest` bewijst met unit tests dat een afwijkende of ontbrekende SHA-256, een ander adres of een andere host wordt geweigerd. Deze tests draaien bij elke build; faalt er één, dan wordt er niets uitgebracht.
+- **Eerste praktijktest (1.38 → 1.38.1):** De update-flow via *App bijwerken* van `1.38` naar `1.38.1` is end-to-end getest; de release-digest kwam overeen en opende de Android-installatiedialoog. Dit bevestigt het geslaagde pad, niet automatisch dat een kunstmatige hash-mismatch of ontbrekende digest wordt geblokkeerd (dat is in 1.38.2 met unit tests afgedekt, zie hieronder). Ook 1.38.1 → 1.38.2 is daarna via App bijwerken gelukt.
+- **Faalpad getest (1.38.2):** De controles (adres, host, SHA-256 met vergelijking in vaste tijd) zitten sinds 1.38.2 in een aparte helper, `UpdateControle.java`. `UpdateControleTest` (8 JUnit-tests) bewijst met unit tests dat een afwijkende of ontbrekende SHA-256, een ander adres of een andere host wordt geweigerd. Deze tests draaien bij elke build; faalt er één, dan wordt er niets uitgebracht.
 
 ## 3. Privacy & lokale opslag
 
