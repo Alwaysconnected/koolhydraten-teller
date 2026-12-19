@@ -24,6 +24,11 @@ Omdat de app `REQUEST_INSTALL_PACKAGES` gebruikt om APK's te downloaden en de An
 - De overstap naar 1.38 zelf ging nog via de oude updater zonder controle; vanaf 1.38 geldt de controle voor elke volgende update (getest met 1.38.1).
 - 1.38 en 1.38.1 ruimen bij het starten van de app alle oude downloads op. Wordt de app opnieuw gestart terwijl de installatievraag van Android nog openstaat, dan kan het bestand al weg zijn; installeren lukt dan niet en je tikt opnieuw op Installeren.
 
+## Play Protect en verificatie-ervaring
+
+- **Google Play Protect:** Omdat APK-updates buiten de Google Play Store worden uitgerold, kan Android bij een nieuwe release een Play Protect-melding of scanvraag tonen. Dat komt door het ontbreken van Play Store-reputatie en niet door een falende SHA-256-controle.
+- **Praktijktest (1.38 → 1.38.1):** De update-flow via *App bijwerken* van `1.38` naar `1.38.1` is end-to-end getest; de release-digest kwam overeen en opende de Android-installatiedialoog. Dit bevestigt het geslaagde pad, niet automatisch dat een kunstmatige hash-mismatch of ontbrekende digest wordt geblokkeerd (dek dat bij voorkeur af met een unit test of mock).
+
 ## 3. Privacy & lokale opslag
 
 - `allowBackup="false"` is ingeschakeld zodat gezondheids-/maaltijdgegevens niet stilzwijgend naar Google Drive worden gekopieerd.
