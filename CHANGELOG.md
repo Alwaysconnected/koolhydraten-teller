@@ -5,7 +5,7 @@ Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bi
 ## [1.38.5]
 ### Opgelost
 - Knoppen met twee tikken (Leegmaken, Verwijder, Vervangen door back-up enz.) bleven na de bevestiging "Zeker? Tik nog een keer" heten en verloren hun icoon. Nu komen tekst en icoon terug, na de tweede tik en na 3 seconden.
-- Gevonden tijdens het testplan 1.38 (63 automatische controles in een testbrowser, alle geslaagd).
+- Gevonden tijdens het testplan 1.38 (63 automatische controles in een testbrowser, alle geslaagd). Zie [testrapport](testrapporten/v1.38.5.md).
 - Berekeningen: ongewijzigd.
 
 ## [1.38.4]
