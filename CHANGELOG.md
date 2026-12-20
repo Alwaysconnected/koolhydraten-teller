@@ -2,6 +2,12 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.38.5]
+### Opgelost
+- Knoppen met twee tikken (Leegmaken, Verwijder, Vervangen door back-up enz.) bleven na de bevestiging "Zeker? Tik nog een keer" heten en verloren hun icoon. Nu komen tekst en icoon terug, na de tweede tik en na 3 seconden.
+- Gevonden tijdens het testplan 1.38 (63 automatische controles in een testbrowser, alle geslaagd).
+- Berekeningen: ongewijzigd.
+
 ## [1.38.4]
 ### Gewijzigd (uiterlijk)
 - Momentknopjes (Ontbijt, Lunch, Avondeten, Tussendoor, Hypo) passen nu alle vijf naast elkaar, zonder schuiven (getest op 320 tot 412 px breed). Alleen deze rij is aangepast; de filterknopjes elders blijven zoals ze waren.

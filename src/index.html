@@ -965,10 +965,14 @@ let sample = null, limieten = {}, gekozen = null, bewerkId = null, bron = 'handm
 let mTimer;
 function melding(t) { const m = $('melding'); m.textContent = t; m.hidden = false; clearTimeout(mTimer); mTimer = setTimeout(() => m.hidden = true, 2800); }
 // Knop die twee tikken vraagt (geen confirm() in deze omgeving)
+// Oorspronkelijke inhoud (tekst en icoon) per knop, zodat die na de tweede tik of na 3 seconden terugkomt
+const tweeTikOud = new WeakMap();
 function tweeTik(knop, tekst) {
-  if (knop.dataset.zeker && Date.now() - +knop.dataset.zeker < 3000) { delete knop.dataset.zeker; return true; }
-  knop.dataset.zeker = Date.now(); const oud = knop.textContent; knop.textContent = 'Zeker? Tik nog een keer';
-  setTimeout(() => { if (knop.dataset.zeker) { delete knop.dataset.zeker; knop.textContent = oud; } }, 3000);
+  const herstel = () => { delete knop.dataset.zeker; if (tweeTikOud.has(knop)) { knop.innerHTML = tweeTikOud.get(knop); tweeTikOud.delete(knop); } };
+  if (knop.dataset.zeker && Date.now() - +knop.dataset.zeker < 3000) { herstel(); return true; }
+  knop.dataset.zeker = Date.now(); if (!tweeTikOud.has(knop)) tweeTikOud.set(knop, knop.innerHTML); knop.textContent = 'Zeker? Tik nog een keer';
+  const nu = knop.dataset.zeker;
+  setTimeout(() => { if (knop.dataset.zeker === nu) herstel(); }, 3000);
   return false;
 }
 const alleProducten = () => producten.concat(nevo);
