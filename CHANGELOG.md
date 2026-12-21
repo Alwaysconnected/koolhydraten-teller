@@ -2,6 +2,19 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.39.0]
+### Gewijzigd
+- Mijn plannen: het grote tekstvak is vervangen door losse stappen. Stappen toevoegen, wijzigen, verwijderen en van volgorde veranderen (maximaal 50).
+- Bekijken en bewerken zijn gescheiden. Gewone weergave: genummerde lijst in grote letters, zonder invoervelden. Bewerken: Opslaan en Annuleren blijven onderin in beeld.
+- Per plan een contactpersoon met telefoonnummer en een knop Bellen (opent de telefoon met het nummer, je belt zelf).
+- Per plan "Laatst aangepast" en "Laatst gecontroleerd" (zelf in te vullen; de app keurt niets goed).
+- De app onthoudt welk tabblad (Hypo of Hyper) je het laatst bekeek.
+- Weggaan uit bewerken met niet-opgeslagen wijzigingen vraagt eerst een tweede tik.
+### Bestaande plannen
+- Een plan dat nog als vrije tekst staat, blijft precies zo zichtbaar. Met "Omzetten naar stappen" zie je eerst een voorstel naast je oude tekst. Pas na "Omzetten en opslaan" en een tweede tik wordt de oude tekst vervangen.
+- Back-ups bevatten nu de plannen in stappen, en daarnaast nog de tekstvorm, zodat oudere versies ze ook kunnen terugzetten. Een oudere back-up met dezelfde tekst laat je stappenplan staan.
+- Berekeningen: ongewijzigd. De app geeft geen advies en rekent geen insuline.
+
 ## [1.38.5]
 ### Opgelost
 - Knoppen met twee tikken (Leegmaken, Verwijder, Vervangen door back-up enz.) bleven na de bevestiging "Zeker? Tik nog een keer" heten en verloren hun icoon. Nu komen tekst en icoon terug, na de tweede tik en na 3 seconden.

@@ -223,9 +223,39 @@ form .hint{font-weight:400}
 #hp-terug{background:none;color:#fff;min-width:44px;min-height:44px;padding:0;border-radius:999px;box-shadow:none}#hp-terug .ic{width:24px;height:24px}
 #hp-tekst{white-space:pre-wrap;font-size:18px;line-height:1.55;margin:0;overflow-wrap:anywhere}
 #hp-leeg{color:var(--mut);margin:0;line-height:1.5}
-#hp-invoer{width:100%;min-height:300px;font:inherit;font-size:16px;line-height:1.5;padding:12px;border-radius:14px;border:1px solid transparent;background:var(--chip);color:inherit;resize:vertical}
-#hp-teller,.hp-noot{font-size:13px;color:var(--mut);margin:6px 0 0}
+.hp-noot{font-size:13px;color:var(--mut);margin:6px 0 0}
 #hplan.hypo #hp-tekst{border-left:4px solid #e0891e;padding-left:12px}
+/* Mijn plannen in stappen (1.39) */
+#hp-stappen{list-style:none;margin:0;padding:0;counter-reset:hp}
+#hp-stappen li{counter-increment:hp;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;line-height:1.5;padding:8px 0;overflow-wrap:anywhere}
+#hp-stappen li+li{border-top:1px solid var(--chip)}
+#hp-stappen li::before{content:counter(hp);display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--opacc);font-size:15px;font-weight:800;margin-top:-1px}
+#hplan.hypo #hp-stappen li::before{background:#e0891e;color:#fff}
+.hp-contact{display:flex;align-items:center;gap:12px;margin-top:12px}
+.hp-contact>div{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.hp-contact small{color:var(--mut);font-size:13px}
+.hp-contact b{font-size:17px}
+#hp-bel{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:14px;background:var(--acc);color:var(--opacc);font-weight:700;text-decoration:none;flex:none}
+.hp-data{font-size:13px;color:var(--mut);margin:10px 0 0;line-height:1.5}
+.hp-oud{font-size:14px;color:var(--mut);margin:12px 0 0;line-height:1.5}
+#hp-orig{margin:0 0 12px;background:var(--card);border-radius:14px;padding:10px 12px}
+#hp-orig summary{font-weight:700;font-size:14px;cursor:pointer}
+#hp-orig p{white-space:pre-wrap;margin:8px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+#hp-schrijf h3{font-size:15px;margin:18px 0 6px}
+#hp-schrijf .hp-lab2{font-weight:600;margin:0 0 8px}
+#hp-lijst{list-style:none;margin:0;padding:0}
+#hp-lijst li{background:var(--card);border-radius:14px;padding:8px;margin:0 0 8px}
+#hp-lijst .hp-r1{display:flex;gap:8px;align-items:flex-start}
+#hp-lijst .nr{flex:none;width:24px;font-weight:800;text-align:center;padding-top:10px}
+#hp-lijst textarea{flex:1;min-width:0;min-height:48px;font:inherit;font-size:16px;line-height:1.4;padding:10px;border-radius:10px;border:1px solid transparent;background:var(--chip);color:inherit;resize:vertical}
+#hp-lijst .hp-r2{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+#hp-lijst .hp-r2 button{min-height:36px;padding:6px 12px;font-size:14px}
+#hp-schrijf input{width:100%;box-sizing:border-box}
+#hp-schrijf label{display:block;margin:8px 0 4px;font-size:14px}
+.hp-rij{display:flex;gap:8px;align-items:center}
+.hp-rij input{flex:1;min-width:0}
+.hp-balk{position:sticky;bottom:-20px;display:flex;gap:10px;padding:12px 0 32px;margin-top:14px;background:var(--bg)}
+.hp-balk button{flex:1}
 #hplan.hypo #hp-kies-hypo[aria-pressed=true]{color:#e0891e}
 #m-hypo{margin-bottom:10px}
 #top .hypo-uitleg button,.hypo-uitleg button{background:none;border-radius:0;border:0;box-shadow:none;padding:0;min-height:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -860,7 +890,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
         <li>De app <b>telt alleen koolhydraten</b> en rekent geen insuline.</li>
         <li>Waarden uit NEVO zijn gemiddelden. Heb je de verpakking, controleer dan het etiket.</li>
         <li>Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</li>
-        <li><b>Mijn plannen</b> (knop <b>Plannen</b> bovenin): typ bij <b>Hypo</b> en <b>Hyper</b> de stappen die je van je diabetesteam hebt gekregen voor een te lage of te hoge bloedsuiker. Je hypoplan open je ook via <b>Mijn hypoplan</b> in de oranje uitleg bij Hypo. De app laat alleen jouw tekst zien en geeft zelf geen advies. De plannen gaan mee in je back-up.</li>
+        <li><b>Mijn plannen</b> (knop <b>Plannen</b> bovenin): zet bij <b>Hypo</b> en <b>Hyper</b> de stappen die je van je diabetesteam hebt gekregen voor een te lage of te hoge bloedsuiker, met een contactpersoon en wanneer je het plan voor het laatst met je team hebt gecontroleerd. Je hypoplan open je ook via <b>Mijn hypoplan</b> in de oranje uitleg bij Hypo. De app laat alleen jouw stappen zien en geeft zelf geen advies. De plannen gaan mee in je back-up.</li>
       </ul>
     </details>
   </div>
@@ -888,14 +918,24 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <div class="s-inhoud"><div class="wrap">
     <div class="wissel" role="group" aria-label="Welk plan"><button type="button" id="hp-kies-hypo" aria-pressed="false">Hypo (te laag)</button><button type="button" id="hp-kies-hyper" aria-pressed="true">Hyper (te hoog)</button></div>
     <div id="hp-lezen">
-      <div class="kaart"><p id="hp-tekst"></p><p id="hp-leeg"></p></div>
+      <div class="kaart"><ol id="hp-stappen"></ol><p id="hp-tekst"></p><p id="hp-leeg"></p></div>
+      <div class="kaart hp-contact" id="hp-contact" hidden><div><small>Contactpersoon</small><b id="hp-c-naam"></b><span id="hp-c-tel"></span></div><a id="hp-bel" href="#">Bellen</a></div>
+      <p class="hp-data" id="hp-data"></p>
+      <p class="hp-oud" id="hp-oud" hidden>Dit plan staat nog als één tekst. Met <b>Omzetten naar stappen</b> zie je eerst een voorstel. Je oude tekst blijft staan tot je het voorstel zelf hebt gecontroleerd en opgeslagen.</p>
       <div class="hp-knoppen"><button type="button" id="hp-bewerk">Plan invullen</button></div>
     </div>
     <div id="hp-schrijf" hidden>
-      <label for="hp-invoer">Jouw stappen, zoals je ze van je diabetesteam hebt gekregen</label>
-      <textarea id="hp-invoer" maxlength="4000" placeholder="1. …&#10;2. …&#10;Bellen: …"></textarea>
-      <p id="hp-teller"></p>
-      <div class="hp-knoppen"><button type="button" class="hoofd" id="hp-opslaan">Opslaan</button><button type="button" id="hp-annuleer">Annuleren</button></div>
+      <details id="hp-orig" open hidden><summary>Je oude tekst, ter controle</summary><p id="hp-orig-tekst"></p></details>
+      <p class="hp-lab2">Jouw stappen, zoals je ze van je diabetesteam hebt gekregen</p>
+      <ol id="hp-lijst"></ol>
+      <button type="button" id="hp-stap-erbij">+ Stap toevoegen</button>
+      <h3>Contactpersoon</h3>
+      <label for="hp-naam">Naam</label><input id="hp-naam" maxlength="60" autocomplete="off" placeholder="Bijvoorbeeld diabetesverpleegkundige">
+      <label for="hp-tel">Telefoonnummer</label><input id="hp-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off">
+      <h3>Laatst gecontroleerd met je diabetesteam</h3>
+      <div class="hp-rij"><input id="hp-contr" type="date" aria-label="Datum laatst gecontroleerd"><button type="button" id="hp-vandaag">Vandaag</button></div>
+      <p class="hp-noot">Vul dit zelf in als je het plan met je team hebt besproken. De app keurt niets goed.</p>
+      <div class="hp-balk"><button type="button" class="hoofd" id="hp-opslaan">Opslaan</button><button type="button" id="hp-annuleer">Annuleren</button></div>
     </div>
     <p class="hp-noot">Dit is je eigen tekst. De app rekent niets uit en geeft geen medisch advies. Twijfel je, neem dan contact op met je diabetesteam.</p>
   </div></div>
@@ -970,7 +1010,7 @@ const tweeTikOud = new WeakMap();
 function tweeTik(knop, tekst) {
   const herstel = () => { delete knop.dataset.zeker; if (tweeTikOud.has(knop)) { knop.innerHTML = tweeTikOud.get(knop); tweeTikOud.delete(knop); } };
   if (knop.dataset.zeker && Date.now() - +knop.dataset.zeker < 3000) { herstel(); return true; }
-  knop.dataset.zeker = Date.now(); if (!tweeTikOud.has(knop)) tweeTikOud.set(knop, knop.innerHTML); knop.textContent = 'Zeker? Tik nog een keer';
+  knop.dataset.zeker = Date.now(); if (!tweeTikOud.has(knop)) tweeTikOud.set(knop, knop.innerHTML); knop.textContent = tekst || 'Zeker? Tik nog een keer';
   const nu = knop.dataset.zeker;
   setTimeout(() => { if (knop.dataset.zeker === nu) herstel(); }, 3000);
   return false;
@@ -1985,7 +2025,7 @@ function bkTekenLaatst() {
   $('bk-laatst').innerHTML = t ? '<b>Laatste back-up:</b> ' + esc(kortDatum(t)) : '<b>Laatste back-up:</b> nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
 }
 function verzamel() {
-  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo')};
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo'), plannen: {hypo: planData('hypo').obj || undefined, hyper: planData('hyper').obj || undefined}};
 }
 // Bestand bewaren: in de app via het deelmenu van Android, in de browser als download. Geeft false bij annuleren.
 async function bewaarBestand(naam, json, titel) {
@@ -2081,8 +2121,7 @@ $('bk-vervang').addEventListener('click', () => {
   const d = bkData.data;
   lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
   if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
-  if (d.hyperplan !== null) lsSet(PLANNEN.hyper.ls, d.hyperplan);
-  if (d.hypoplan !== null) lsSet(PLANNEN.hypo.ls, d.hypoplan);
+  ['hypo', 'hyper'].forEach(k => planUitBackup(k, d.plannen && d.plannen[k], d[k + 'plan']));
   bkData = null; $('bk-controle').hidden = true;
   lokaal();
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
@@ -2435,44 +2474,148 @@ document.addEventListener('focusin', e => { if (e.target.matches('input:not([typ
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
 // Terugknop van Android: eerst het productscherm sluiten, anders een stap terug of de app uit
 // ---------- mijn plannen (hypo en hyper) ----------
-// Eigen tekst van de gebruiker, zoals afgesproken met het diabetesteam. De app toont alleen, rekent niets.
+// Eigen stappen van de gebruiker, zoals afgesproken met het diabetesteam. De app toont alleen, rekent niets.
+// Sinds 1.39 per soort een object {stappen, naam, tel, gewijzigd, gecontroleerd} in 'kh-plan-<soort>'.
+// De oude sleutel (kh-hypoplan / kh-hyperplan) houdt altijd de tekstvorm, zodat oudere versies en back-ups blijven werken.
+// Staat er alleen oude vrije tekst, dan blijft die precies zo tot de gebruiker zelf omzetten en opslaan bevestigt.
 const PLANNEN = {
-  hypo: {ls: 'kh-hypoplan', naam: 'Hypoplan', leeg: 'Nog geen hypoplan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te laag is. Dan heb je ze snel bij de hand.'},
-  hyper: {ls: 'kh-hyperplan', naam: 'Hyperplan', leeg: 'Nog geen hyperplan ingevuld. Typ hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te hoog is. Dan heb je ze snel bij de hand.'}
+  hypo: {ls: 'kh-hypoplan', nieuw: 'kh-plan-hypo', naam: 'Hypoplan', leeg: 'Nog geen hypoplan ingevuld. Zet hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te laag is. Dan heb je ze snel bij de hand.'},
+  hyper: {ls: 'kh-hyperplan', nieuw: 'kh-plan-hyper', naam: 'Hyperplan', leeg: 'Nog geen hyperplan ingevuld. Zet hier de stappen die je van je diabetesteam hebt gekregen voor als je bloedsuiker te hoog is. Dan heb je ze snel bij de hand.'}
 };
-let planSoort = 'hyper';
+const LS_PLAN_TAB = 'kh-plan-tab';
+let planSoort = lsGet(LS_PLAN_TAB, 'hyper') === 'hypo' ? 'hypo' : 'hyper';
 const planTekst = soort => KH.schoonPlan(lsGet(PLANNEN[soort].ls, ''));
+// {obj, tekst}: obj = plan in stappen (of null), tekst = oude vrije tekst als er nog geen stappenplan is
+function planData(soort) {
+  const n = lsGet(PLANNEN[soort].nieuw, null);
+  return n && typeof n === 'object' ? {obj: KH.schoonPlanObj(n), tekst: ''} : {obj: null, tekst: planTekst(soort)};
+}
+function planBewaar(soort, obj) {
+  const P = PLANNEN[soort];
+  if (obj && !(KH.planLeeg(obj) && !obj.gecontroleerd)) { lsSet(P.nieuw, obj); lsSet(P.ls, KH.planAlsTekst(obj)); }
+  else { try { localStorage.removeItem(P.nieuw); } catch (e) {} lsSet(P.ls, ''); }
+}
+// Back-up terugzetten: stappenplan uit de back-up, anders de tekst (oudere back-up).
+// Is die tekst precies wat er nu al staat, dan blijft het huidige stappenplan met contact en datums staan.
+function planUitBackup(soort, obj, tekst) {
+  if (obj) { planBewaar(soort, obj); return; }
+  if (tekst === null || tekst === undefined) return;
+  const nu = planData(soort);
+  if (nu.obj && KH.planAlsTekst(nu.obj) === tekst) return;
+  try { localStorage.removeItem(PLANNEN[soort].nieuw); } catch (e) {}
+  lsSet(PLANNEN[soort].ls, tekst);
+}
+const nlDag = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+let planBewerk = null; // {start, omzetten} tijdens bewerken
 function tekenPlan() {
-  const t = planTekst(planSoort), P = PLANNEN[planSoort];
+  const {obj, tekst} = planData(planSoort), P = PLANNEN[planSoort];
+  planBewerk = null;
   $('hplan').classList.toggle('hypo', planSoort === 'hypo');
   $('hp-kies-hypo').setAttribute('aria-pressed', planSoort === 'hypo'); $('hp-kies-hyper').setAttribute('aria-pressed', planSoort === 'hyper');
-  $('hp-leeg').textContent = P.leeg;
-  $('hp-tekst').textContent = t; $('hp-tekst').hidden = !t; $('hp-leeg').hidden = !!t;
-  $('hp-bewerk').textContent = t ? 'Bewerken' : 'Plan invullen';
+  const stappen = obj ? obj.stappen : [];
+  $('hp-stappen').innerHTML = stappen.map(t => '<li><span>' + esc(t) + '</span></li>').join('');
+  $('hp-stappen').hidden = !stappen.length;
+  $('hp-tekst').textContent = tekst; $('hp-tekst').hidden = !tekst;
+  $('hp-leeg').textContent = P.leeg; $('hp-leeg').hidden = !!(tekst || stappen.length);
+  const heeftC = obj && (obj.naam || obj.tel);
+  $('hp-contact').hidden = !heeftC;
+  if (heeftC) {
+    $('hp-c-naam').textContent = obj.naam; $('hp-c-naam').hidden = !obj.naam;
+    $('hp-c-tel').textContent = obj.tel; $('hp-c-tel').hidden = !obj.tel;
+    const nr = obj.tel.replace(/[^0-9+]/g, '');
+    $('hp-bel').hidden = !nr; $('hp-bel').href = nr ? 'tel:' + nr : '#';
+  }
+  $('hp-data').innerHTML = obj ? '<b>Laatst aangepast:</b> ' + (nlDag(obj.gewijzigd) || 'onbekend') + '<br><b>Laatst gecontroleerd:</b> ' + (obj.gecontroleerd ? nlDag(obj.gecontroleerd) + ' (door jou ingevuld)' : 'nog niet ingevuld') : '';
+  $('hp-data').hidden = !obj;
+  $('hp-oud').hidden = !tekst;
+  $('hp-bewerk').textContent = tekst ? 'Omzetten naar stappen' : (obj ? 'Bewerken' : 'Plan invullen');
   $('hp-lezen').hidden = false; $('hp-schrijf').hidden = true;
 }
-function planTeller() { $('hp-teller').textContent = $('hp-invoer').value.length + ' van ' + KH.HYPERPLAN_MAX + ' tekens'; }
-function openPlan(soort) { if (soort) planSoort = soort; tekenPlan(); $('hplan').hidden = false; $('hplan').querySelector('.s-inhoud').scrollTop = 0; }
-function sluitPlan() { $('hplan').hidden = true; }
+function planRegel(t) {
+  const li = document.createElement('li');
+  li.innerHTML = '<div class="hp-r1"><span class="nr"></span><textarea rows="2" maxlength="' + KH.PLAN_STAP_MAX + '" aria-label="Stap"></textarea></div>' +
+    '<div class="hp-r2"><button type="button" data-hp="op" aria-label="Stap omhoog">↑</button><button type="button" data-hp="neer" aria-label="Stap omlaag">↓</button><button type="button" data-hp="weg">Verwijderen</button></div>';
+  li.querySelector('textarea').value = t || '';
+  return li;
+}
+function planNummers() {
+  const rijen = [...$('hp-lijst').children];
+  rijen.forEach((li, i) => {
+    li.querySelector('.nr').textContent = i + 1;
+    li.querySelector('textarea').setAttribute('aria-label', 'Stap ' + (i + 1));
+    li.querySelector('[data-hp=op]').disabled = i === 0; li.querySelector('[data-hp=neer]').disabled = i === rijen.length - 1;
+  });
+  $('hp-stap-erbij').disabled = rijen.length >= KH.PLAN_MAX_STAPPEN;
+}
+function planInvoer() {
+  return KH.schoonPlanObj({stappen: [...$('hp-lijst').querySelectorAll('textarea')].map(t => t.value), naam: $('hp-naam').value, tel: $('hp-tel').value, gecontroleerd: $('hp-contr').value});
+}
+const planInhoud = o => JSON.stringify([o.stappen, o.naam, o.tel, o.gecontroleerd]);
+function planGewijzigd() { return planBewerk && planInhoud(planInvoer()) !== planBewerk.start; }
+function bewerkPlan() {
+  const {obj, tekst} = planData(planSoort);
+  const o = obj || KH.schoonPlanObj({stappen: tekst ? KH.planVoorstel(tekst) : []});
+  const stappen = o.stappen.length ? o.stappen : ['', '', ''];
+  $('hp-lijst').innerHTML = ''; stappen.forEach(t => $('hp-lijst').appendChild(planRegel(t))); planNummers();
+  $('hp-naam').value = o.naam; $('hp-tel').value = o.tel; $('hp-contr').value = o.gecontroleerd;
+  $('hp-orig').hidden = !tekst; $('hp-orig-tekst').textContent = tekst;
+  $('hp-opslaan').textContent = tekst ? 'Omzetten en opslaan' : 'Opslaan';
+  planBewerk = {start: planInhoud(planInvoer()), omzetten: !!tekst, oud: obj};
+  $('hp-lezen').hidden = true; $('hp-schrijf').hidden = false;
+  $('hplan').querySelector('.s-inhoud').scrollTop = 0;
+}
+// Bewerken verlaten: bij niet-opgeslagen wijzigingen eerst bevestigen (twee keer tikken)
+function verlaatBewerk(doorgaan) {
+  if (!planGewijzigd()) { doorgaan(); return; }
+  if (tweeTik($('hp-annuleer'), 'Weggooien? Tik nog een keer')) { doorgaan(); return; }
+  melding('Je wijzigingen zijn nog niet opgeslagen');
+}
+const inBewerk = () => !$('hp-schrijf').hidden;
+function kiesPlan(soort) { planSoort = soort; lsSet(LS_PLAN_TAB, soort); tekenPlan(); }
+function openPlan(soort) { if (soort) planSoort = soort; lsSet(LS_PLAN_TAB, planSoort); tekenPlan(); $('hplan').hidden = false; $('hplan').querySelector('.s-inhoud').scrollTop = 0; }
+function sluitPlan() { planBewerk = null; $('hplan').hidden = true; }
 $('naar-plan').addEventListener('click', () => openPlan());
 $('m-hypoplan').addEventListener('click', () => openPlan('hypo'));
-$('hp-kies-hypo').addEventListener('click', () => { planSoort = 'hypo'; tekenPlan(); });
-$('hp-kies-hyper').addEventListener('click', () => { planSoort = 'hyper'; tekenPlan(); });
-$('hp-terug').addEventListener('click', sluitPlan);
-$('hp-bewerk').addEventListener('click', () => { $('hp-invoer').value = planTekst(planSoort); planTeller(); $('hp-lezen').hidden = true; $('hp-schrijf').hidden = false; $('hp-invoer').focus(); });
-$('hp-invoer').addEventListener('input', planTeller);
-$('hp-annuleer').addEventListener('click', tekenPlan);
+$('hp-kies-hypo').addEventListener('click', () => { if (planSoort === 'hypo') return; if (inBewerk()) verlaatBewerk(() => kiesPlan('hypo')); else kiesPlan('hypo'); });
+$('hp-kies-hyper').addEventListener('click', () => { if (planSoort === 'hyper') return; if (inBewerk()) verlaatBewerk(() => kiesPlan('hyper')); else kiesPlan('hyper'); });
+$('hp-terug').addEventListener('click', () => { if (inBewerk()) verlaatBewerk(sluitPlan); else sluitPlan(); });
+$('hp-bewerk').addEventListener('click', bewerkPlan);
+$('hp-annuleer').addEventListener('click', () => verlaatBewerk(tekenPlan));
+$('hp-stap-erbij').addEventListener('click', () => {
+  if ($('hp-lijst').children.length >= KH.PLAN_MAX_STAPPEN) return;
+  const li = planRegel(''); $('hp-lijst').appendChild(li); planNummers(); li.querySelector('textarea').focus();
+});
+$('hp-lijst').addEventListener('click', e => {
+  const b = e.target.closest('[data-hp]'); if (!b) return;
+  const li = b.closest('li'), lijst = $('hp-lijst');
+  if (b.dataset.hp === 'op' && li.previousElementSibling) lijst.insertBefore(li, li.previousElementSibling);
+  else if (b.dataset.hp === 'neer' && li.nextElementSibling) lijst.insertBefore(li.nextElementSibling, li);
+  else if (b.dataset.hp === 'weg') { li.remove(); if (!lijst.children.length) lijst.appendChild(planRegel('')); }
+  planNummers();
+  if (b.dataset.hp !== 'weg' && !b.disabled) b.focus();
+});
+$('hp-vandaag').addEventListener('click', () => { $('hp-contr').value = KH.datum(new Date()); });
 $('hp-opslaan').addEventListener('click', () => {
-  const P = PLANNEN[planSoort], t = KH.schoonPlan($('hp-invoer').value), was = planTekst(planSoort);
-  lsSet(P.ls, t); tekenPlan();
-  if (t !== was) { logboek(P.naam + (t ? ' opgeslagen' : ' leeggemaakt'), '', [t.length + ' tekens']); melding(P.naam + (t ? ' opgeslagen' : ' leeggemaakt')); }
+  if (!planBewerk) return;
+  const P = PLANNEN[planSoort], o = planInvoer();
+  // Omzetten vervangt de oude tekst: dat eerst bevestigen
+  if (planBewerk.omzetten && !tweeTik($('hp-opslaan'), 'Oude tekst vervangen? Tik nog een keer')) return;
+  const veranderd = planBewerk.omzetten || planInhoud(o) !== planBewerk.start;
+  if (!veranderd) { tekenPlan(); return; }
+  o.gewijzigd = KH.datum(new Date());
+  const leeg = KH.planLeeg(o) && !o.gecontroleerd;
+  planBewaar(planSoort, leeg ? null : o);
+  tekenPlan();
+  const wat = leeg ? ' leeggemaakt' : ' opgeslagen';
+  logboek(P.naam + wat, '', [o.stappen.length + ' stappen']);
+  melding(P.naam + wat);
 });
 
 function terugknop() {
   if (!isApp) return;
   try {
     plugin('App').addListener('backButton', ({canGoBack}) => {
-      if (!$('hplan').hidden) { if (!$('hp-schrijf').hidden) tekenPlan(); else sluitPlan(); return; }
+      if (!$('hplan').hidden) { if (inBewerk()) verlaatBewerk(tekenPlan); else sluitPlan(); return; }
       if (!$('sheet').hidden) { sluitSheet(); return; }
       if (canGoBack) history.back(); else plugin('App').exitApp();
     });

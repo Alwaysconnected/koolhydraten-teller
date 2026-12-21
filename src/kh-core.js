@@ -490,6 +490,33 @@
   // Eigen tekst van de gebruiker (stappen van het diabetesteam). De app toont hem alleen, rekent niets.
   KH.HYPERPLAN_MAX = 4000;
   KH.schoonPlan = t => String(typeof t === 'string' ? t : '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, KH.HYPERPLAN_MAX);
+  // Sinds 1.39: plan als losse stappen + contact + datums. Alles door de gebruiker zelf ingevuld.
+  KH.PLAN_MAX_STAPPEN = 50;
+  KH.PLAN_STAP_MAX = 500;
+  KH.schoonStap = t => String(typeof t === 'string' ? t : '').replace(/\s+/g, ' ').trim().slice(0, KH.PLAN_STAP_MAX);
+  KH.schoonTel = t => String(typeof t === 'string' ? t : '').replace(/[^0-9+()\- ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  const isDag = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+  // Geeft altijd een schoon plan-object; onbekende of foute velden worden leeg
+  KH.schoonPlanObj = function (o) {
+    o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    return {
+      stappen: (Array.isArray(o.stappen) ? o.stappen : []).map(KH.schoonStap).filter(Boolean).slice(0, KH.PLAN_MAX_STAPPEN),
+      naam: String(typeof o.naam === 'string' ? o.naam : '').replace(/\s+/g, ' ').trim().slice(0, 60),
+      tel: KH.schoonTel(o.tel),
+      gewijzigd: isDag(o.gewijzigd), gecontroleerd: isDag(o.gecontroleerd)
+    };
+  };
+  KH.planLeeg = o => !o || (!o.stappen.length && !o.naam && !o.tel);
+  // Als gewone tekst, voor de back-up van oudere app-versies (die kennen alleen tekst)
+  KH.planAlsTekst = function (o) {
+    if (KH.planLeeg(o)) return '';
+    const r = o.stappen.map((s, i) => (i + 1) + '. ' + s);
+    if (o.naam || o.tel) r.push('', 'Contact: ' + [o.naam, o.tel].filter(Boolean).join(', '));
+    return KH.schoonPlan(r.join('\n'));
+  };
+  // Voorstel om oude vrije tekst in stappen te zetten: één stap per regel, nummering ervoor weg.
+  // Alleen een voorstel: de gebruiker controleert het, de oude tekst blijft tot hij bevestigt.
+  KH.planVoorstel = t => KH.schoonPlan(t).split('\n').map(r => KH.schoonStap(r.replace(/^\s*(\d{1,2}\s*[.):-]|[-•*–])\s*/, ''))).filter(Boolean).slice(0, KH.PLAN_MAX_STAPPEN);
 
   // ---------- lijsten bijwerken (NEVO en Portie-online) ----------
   // Versies vergelijken op hun getallen: "2027/10.0" is nieuwer dan "2025/9.0", "2.1 (01-12-2026)" nieuwer dan "2.0 (…)".
@@ -601,13 +628,16 @@
       producten: d.producten || [], maaltijden: d.maaltijden || [], logboek: d.logboek || {},
       favorieten: d.favorieten || [], gerechten: d.gerechten || [],
       profiel: { naam: (d.profiel && typeof d.profiel.naam === 'string') ? d.profiel.naam : '' },
-      hyperplan: KH.schoonPlan(d.hyperplan), hypoplan: KH.schoonPlan(d.hypoplan)
+      hyperplan: KH.schoonPlan(d.hyperplan), hypoplan: KH.schoonPlan(d.hypoplan),
+      // Sinds 1.39: plannen in stappen. hyperplan/hypoplan blijven als tekst voor oudere versies.
+      plannen: d.plannen || {}
     };
   };
   // Naam netjes maken: spaties weg, maximaal 40 tekens
   KH.schoneNaam = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   // Back-uptekst controleren. Geeft {ok:false, fout} of {ok:true, data, overgeslagen}.
   // Onbruikbare regels worden overgeslagen en geteld, nooit stilletjes "gerepareerd".
+  const planUit = (o, k) => o.plannen && typeof o.plannen === 'object' && o.plannen[k] && typeof o.plannen[k] === 'object' && !Array.isArray(o.plannen[k]) ? KH.schoonPlanObj(o.plannen[k]) : null;
   KH.leesBackup = function (tekst) {
     let o;
     // Een onzichtbaar BOM-teken of witruimte aan het begin (kan gebeuren via Drive of mail) is geen probleem
@@ -642,7 +672,9 @@
       data: { producten, maaltijden, gerechten, logboek, favorieten, profiel: { naam: KH.schoneNaam(o.profiel && o.profiel.naam) },
         // Oudere back-ups hebben geen hyperplan: dan null, zodat het plan op de telefoon blijft staan
         hyperplan: typeof o.hyperplan === 'string' ? KH.schoonPlan(o.hyperplan) : null,
-        hypoplan: typeof o.hypoplan === 'string' ? KH.schoonPlan(o.hypoplan) : null },
+        hypoplan: typeof o.hypoplan === 'string' ? KH.schoonPlan(o.hypoplan) : null,
+        // Sinds 1.39: per soort een plan in stappen, of null als de back-up er geen heeft
+        plannen: { hypo: planUit(o, 'hypo'), hyper: planUit(o, 'hyper') } },
       gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : '',
       // Export van alleen producten en gerechten: wordt toegevoegd, vervangt niets
       export: o.export === true

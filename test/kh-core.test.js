@@ -240,7 +240,7 @@ const bk = KH.maakBackup(bdata, new Date(2026, 11, 17, 21, 20), '1.7');
 is('backup kop', [bk.app, bk.formaat, bk.versie, bk.gemaakt], ['koolhydraten-teller', 1, '1.7', '2026-12-17T21:20']);
 const terug = KH.leesBackup(JSON.stringify(bk));
 is('backup terug ok', terug.ok, true);
-is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '', hypoplan: '' });
+is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '', hypoplan: '', plannen: { hypo: null, hyper: null } });
 is('backup met naam', KH.leesBackup(JSON.stringify(KH.maakBackup({ ...bdata, profiel: { naam: 'Pieter' } }, new Date(), '1.8'))).data.profiel.naam, 'Pieter');
 is('backup oude zonder profiel', KH.leesBackup(JSON.stringify({ ...bk, profiel: undefined })).data.profiel.naam, '');
 is('naam opschonen', KH.schoneNaam('  Pieter   de  Vries '), 'Pieter de Vries');
@@ -626,6 +626,37 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('0 g niet', KH.hoeveelheidGoed(0), false);
   is('NaN niet', KH.hoeveelheidGoed(NaN), false);
   is('999999999 tabletten te veel', KH.hoeveelheidGoed(999999999 * 3), false);
+}
+
+// Mijn plannen in stappen (1.39)
+{
+  const o = KH.schoonPlanObj({ stappen: ['  Meet je  suiker ', '', 42, 'Neem 15 g'], naam: ' Mama ', tel: '06-12 34 56 78abc', gewijzigd: '2026-12-21', gecontroleerd: 'gisteren' });
+  is('plan stappen schoon', JSON.stringify(o.stappen), JSON.stringify(['Meet je suiker', 'Neem 15 g']));
+  is('plan naam schoon', o.naam, 'Mama');
+  is('plan tel schoon', o.tel, '06-12 34 56 78');
+  is('plan datum goed', o.gewijzigd, '2026-12-21');
+  is('plan datum fout wordt leeg', o.gecontroleerd, '');
+  is('plan rare waarde', JSON.stringify(KH.schoonPlanObj('tekst')), JSON.stringify({ stappen: [], naam: '', tel: '', gewijzigd: '', gecontroleerd: '' }));
+  is('plan max stappen', KH.schoonPlanObj({ stappen: Array(80).fill('x') }).stappen.length, 50);
+  is('plan stap max lengte', KH.schoonStap('y'.repeat(900)).length, 500);
+  is('plan leeg', KH.planLeeg(KH.schoonPlanObj({})), true);
+  is('plan alleen contact niet leeg', KH.planLeeg(KH.schoonPlanObj({ tel: '112' })), false);
+  is('plan als tekst', KH.planAlsTekst(o), '1. Meet je suiker\n2. Neem 15 g\n\nContact: Mama, 06-12 34 56 78');
+  is('leeg plan als tekst', KH.planAlsTekst(KH.schoonPlanObj({})), '');
+  is('voorstel nummers weg', JSON.stringify(KH.planVoorstel('1. Meten\n2) Eten\n\n- Wachten 15 min\n• Opnieuw meten\nBellen: 0612345678')), JSON.stringify(['Meten', 'Eten', 'Wachten 15 min', 'Opnieuw meten', 'Bellen: 0612345678']));
+  is('voorstel getal in tekst blijft', JSON.stringify(KH.planVoorstel('15 g druivensuiker')), JSON.stringify(['15 g druivensuiker']));
+  is('voorstel leeg', KH.planVoorstel('').length, 0);
+  const b = KH.maakBackup({ hypoplan: KH.planAlsTekst(o), plannen: { hypo: o } }, new Date(2026, 11, 21), '1.39');
+  const t = KH.leesBackup(JSON.stringify(b)).data;
+  is('backup plan stappen terug', JSON.stringify(t.plannen.hypo), JSON.stringify(o));
+  is('backup hyper zonder stappenplan', t.plannen.hyper, null);
+  is('backup tekst voor oude versie', t.hypoplan, '1. Meet je suiker\n2. Neem 15 g\n\nContact: Mama, 06-12 34 56 78');
+  const oud = KH.leesBackup(JSON.stringify(KH.maakBackup({ hypoplan: 'oud' }, new Date(), '1.38.5'))).data;
+  is('oude backup zonder stappen', oud.plannen.hypo, null);
+  is('oude backup tekst blijft', oud.hypoplan, 'oud');
+  const raar = { ...b, plannen: { hypo: 'x', hyper: [1] } };
+  is('backup rare plannen', KH.leesBackup(JSON.stringify(raar)).data.plannen.hypo, null);
+  is('backup rare plannen 2', KH.leesBackup(JSON.stringify(raar)).data.plannen.hyper, null);
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
