@@ -2,6 +2,16 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.42.0]
+### Nieuw
+- Totaal altijd in beeld: scrol je de ring uit beeld, dan staat onderin een balkje met het totaal en Opslaan (of Wijziging opslaan).
+- Vandaag op het maaltijdscherm: "Vandaag al opgeslagen: … g in … maaltijden", met een link naar Historie. Zelfde dagtotaal als in Historie.
+- Snelkoppelingen op het app-icoon (icoon ingedrukt houden): Scannen en Mijn hypoplan. Is de app vergrendeld, dan eerst ontgrendelen.
+### Gewijzigd (uiterlijk)
+- Lege maaltijd: kleine ring zonder knoppen, zodat Recent gebruikt hoger staat. Zodra er iets in zit, is alles weer zoals voorheen.
+- Productlijst: onder een eigen product alleen + Maaltijd en ⋮ Meer. Wijzig, Dupliceer en Verwijder staan achter Meer. Verwijderen vraagt nog steeds een tweede tik.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.42.0.md).
+
 ## [1.41.0]
 ### Nieuw
 - Hoeveelheid aanpassen in een maaltijd: tik op een product en pas het aantal of de eenheid aan. Werkt ook bij Opnieuw gebruiken (dupliceren, met de tijd van nu) en bij Aanpassen.

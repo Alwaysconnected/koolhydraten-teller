@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icoon snelkoppeling Scannen: streepjescode -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#2F80D4" android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M14,15h2v18h-2zM18,15h1v18h-1zM21,15h3v18h-3zM26,15h1v18h-1zM29,15h2v18h-2zM33,15h1v18h-1z"/>
+</vector>

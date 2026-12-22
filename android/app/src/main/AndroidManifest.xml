@@ -24,6 +24,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Snelkoppelingen op het app-icoon: Scannen en Mijn hypoplan -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+
         </activity>
 
         <!-- Live scannen met de Google-scanner (Play-services), geen camera-toestemming nodig -->

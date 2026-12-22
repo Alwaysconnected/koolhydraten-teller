@@ -4,4 +4,8 @@
     <string name="title_activity_main">KH-Teller</string>
     <string name="package_name">nl.koolhydratenteller.app</string>
     <string name="custom_url_scheme">nl.koolhydratenteller.app</string>
+    <string name="snel_scan_kort">Scannen</string>
+    <string name="snel_scan_lang">Streepjescode scannen</string>
+    <string name="snel_plan_kort">Mijn hypoplan</string>
+    <string name="snel_plan_lang">Mijn hypoplan openen</string>
 </resources>

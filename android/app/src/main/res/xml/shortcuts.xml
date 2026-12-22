@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Snelkoppelingen: houd het app-icoon ingedrukt (sinds 1.42) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scannen"
+        android:enabled="true"
+        android:icon="@drawable/snel_scan"
+        android:shortcutShortLabel="@string/snel_scan_kort"
+        android:shortcutLongLabel="@string/snel_scan_lang">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="nl.koolhydratenteller.app"
+            android:targetClass="nl.koolhydratenteller.app.MainActivity"
+            android:data="nl.koolhydratenteller.app://scan" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="hypoplan"
+        android:enabled="true"
+        android:icon="@drawable/snel_plan"
+        android:shortcutShortLabel="@string/snel_plan_kort"
+        android:shortcutLongLabel="@string/snel_plan_lang">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="nl.koolhydratenteller.app"
+            android:targetClass="nl.koolhydratenteller.app.MainActivity"
+            android:data="nl.koolhydratenteller.app://hypoplan" />
+    </shortcut>
+</shortcuts>

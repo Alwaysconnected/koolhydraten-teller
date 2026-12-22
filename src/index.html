@@ -49,6 +49,29 @@ button,.scanlab{display:inline-flex;align-items:center;justify-content:center;ga
 .acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acties>*{flex:1 1 auto}
 .acties .hoofd{flex:2 1 auto}
+/* 1.42 */
+/* lege maaltijd: kleine ring, geen knoppen */
+#top.leeg .ring{width:84px;height:84px;margin:2px auto 0}
+#top.leeg .ring circle{stroke-width:10}
+#top.leeg #totaal{font-size:26px}
+#top.leeg .getal span{font-size:10px;margin-top:0}
+#top.leeg .knoppen{display:none}
+#top.leeg p.hint{margin-bottom:2px}
+#m-vandaag{margin:6px 0 0;font-size:13px}
+#m-vandaag a{color:inherit;font-weight:700}
+/* totaal altijd in beeld */
+#m-balk{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:center;pointer-events:none}
+#m-balk[hidden]{display:none}
+#m-balk>div{pointer-events:auto;display:flex;align-items:center;gap:12px;background:linear-gradient(155deg,var(--held1),var(--held2));color:#fff;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
+#m-balk b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#m-balk small{font-size:12px;opacity:.85;white-space:nowrap}
+#m-balk button{min-height:40px;padding:8px 16px;background:#fff;color:var(--navy);border-radius:999px;font-weight:700;white-space:nowrap}
+body.typen #m-balk{display:none}
+body.balk #melding,body.balk #ongedaan{bottom:calc(140px + env(safe-area-inset-bottom))!important}
+/* productlijst: alleen + Maaltijd, de rest achter Meer */
+.lijst .p-acties button.meer{color:var(--mut)}
+.p-meer{display:contents}
+.p-meer[hidden]{display:none}
 /* 1.41 */
 .kaartjes li[data-wijzig]{cursor:pointer}
 #ongedaan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:16px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -593,6 +616,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <div class="getal" aria-live="polite"><b id="totaal">0</b><span>g koolhydraten</span></div>
     </div>
     <p class="extra" id="m-extra" hidden></p>
+    <p class="extra" id="m-vandaag" hidden></p>
     <p id="m-deel" hidden></p>
     <p class="hypo-uitleg" id="m-hypo" hidden>Hypo: koolhydraten om een lage suiker op te vangen. De app noteert ze apart. Of en hoe je dit invult bij je pomp of app, bespreek je met je diabetesteam. <button type="button" id="m-hypoplan">Mijn hypoplan</button></p>
     <p class="hint">Vul dit in bij je insulinepomp of insuline-app. Deze app rekent geen insuline.</p>
@@ -1007,6 +1031,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   </div></div>
   <div class="s-voet"><div class="wrap"><button type="button" class="hoofd" id="s-ok">Toevoegen</button></div></div>
 </div>
+<div id="m-balk" hidden><div><span><b id="mb-totaal">0</b> <small>g koolhydraten</small></span><button type="button" id="mb-opslaan">Opslaan</button></div></div>
 <div id="melding" hidden role="status"></div>
 <div id="ongedaan" hidden role="status"><span id="og-tekst"></span><button type="button" id="og-knop">Ongedaan maken</button></div>
 <div id="upd-banner" hidden role="status"><span id="upd-banner-tekst"></span><span class="upd-banner-knoppen"><button type="button" class="hoofd" id="upd-banner-ja">Installeren</button><button type="button" id="upd-banner-nee">Later</button></span></div>
@@ -1063,6 +1088,7 @@ function route() {
   const v = ['maaltijd', 'producten', 'nieuw', 'historie', 'instellingen'].includes(r) ? r : 'maaltijd';
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
   for (const a of document.querySelectorAll('nav a, #naar-inst')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  if (typeof tekenBalk === 'function') tekenBalk();
 }
 addEventListener('hashchange', route);
 
@@ -1179,8 +1205,25 @@ function tekenMaaltijd() {
   tekenDeel();
   if (!meal.length && aanpas()) stopAanpassen();
   tekenAanpas();
+  $('top').classList.toggle('leeg', !meal.length);
+  tekenVandaag(); tekenBalk();
   lsSet(LS_M, meal); tekenSnel();
 }
+// Vandaag al opgeslagen (1.42): zelfde dagtotaal als in Historie
+function tekenVandaag() {
+  const d = KH.datum(new Date()), ms = maaltijden.filter(m => m && m.datum === d && isFinite(m.totaal));
+  $('m-vandaag').hidden = !ms.length;
+  if (ms.length) $('m-vandaag').innerHTML = 'Vandaag al opgeslagen: <b>' + esc(fmt(ms.reduce((t, m) => t + m.totaal, 0))) + ' g</b> in ' + ms.length + (ms.length === 1 ? ' maaltijd' : ' maaltijden') + ' · <a href="#historie">Historie</a>';
+}
+// Balkje met het totaal als de ring uit beeld is (1.42)
+let ringZichtbaar = true;
+function tekenBalk() {
+  const aan = !!meal.length && !ringZichtbaar && !$('v-maaltijd').hidden;
+  $('m-balk').hidden = !aan; document.body.classList.toggle('balk', aan);
+  if (aan) { $('mb-totaal').textContent = $('totaal').textContent; const a = aanpas(); $('mb-opslaan').textContent = a ? 'Wijziging opslaan' : 'Opslaan'; }
+}
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { ringZichtbaar = es[es.length - 1].isIntersecting; tekenBalk(); }, {rootMargin: '-80px 0px 0px 0px'}).observe(document.querySelector('#top .ring'));
+$('mb-opslaan').addEventListener('click', () => $('m-opslaan').click());
 // ---------- opgeslagen maaltijd aanpassen (1.40) ----------
 // De regels komen terug zoals ze zijn opgeslagen (geen nieuwe productwaarden), zodat alleen verandert wat jij aanpast.
 const LS_AANPAS = 'kh-maaltijd-aanpassen', LS_NOTITIE = 'kh-maaltijd-notitie';
@@ -1674,7 +1717,7 @@ $('f-scan').addEventListener('change', e => scan(e.target, codeFormulier));
 // ---------- live scannen (Android) ----------
 // Gebruikt de scanner van Google Play-services: camera richten, geen foto nodig.
 // Is die niet beschikbaar, dan blijft de knop Scan gewoon een foto maken.
-let liveScanAan = false;
+let liveScanAan = false, liveScanKlaar = Promise.resolve();
 const plugin = naam => { const C = window.Capacitor; return (C.Plugins && C.Plugins[naam]) || C.registerPlugin(naam); };
 async function liveScanKlaarzetten() {
   if (!isApp) return;
@@ -1702,6 +1745,7 @@ async function liveScanKlaarzetten() {
 
 // ---------- producten ----------
 let pFilter = 'alles', pSort = 'az';
+const pMeer = new Set();  // producten waarvan Meer open staat
 function tekenProducten() {
   const q = $('p-zoek').value.trim();
   document.querySelectorAll('#p-filter [data-pf]').forEach(b => b.setAttribute('aria-checked', b.dataset.pf === pFilter));
@@ -1718,7 +1762,7 @@ function tekenProducten() {
     const info = [p.nevo ? 'Algemeen (NEVO)' : p.merk, (p.eenheden || []).filter(e => e.gram > 0).slice(0, 3).map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ')].filter(Boolean).map(esc).join(' · ');
     return `<li><button type="button" class="ster" data-ster="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Uit favorieten halen' : 'Zet in favorieten'}: ${esc(p.naam)}">${fav ? '★' : '☆'}</button><div><b>${esc(p.naam)}</b><small>${info}</small></div>` +
       `<span class="kh">${esc(fmt(p.kh100))} g KH<small>per 100 ${basis(p)}</small></span>` +
-      `<div class="p-acties"><button type="button" data-pgebruik="${esc(p.id)}">+ Maaltijd</button>${eigen ? `<button type="button" data-bewerk="${esc(p.id)}">Wijzig</button><button type="button" data-kopie="${esc(p.id)}">Dupliceer</button><button type="button" class="weg" data-pwis="${esc(p.id)}">Verwijder</button>` : ''}</div></li>`;
+      `<div class="p-acties"><button type="button" data-pgebruik="${esc(p.id)}">+ Maaltijd</button>${eigen ? `<button type="button" class="meer" data-meer="${esc(p.id)}" aria-expanded="${pMeer.has(p.id)}" aria-label="Meer acties voor ${esc(p.naam)}">${pMeer.has(p.id) ? '⋮ Minder' : '⋮ Meer'}</button><span class="p-meer"${pMeer.has(p.id) ? '' : ' hidden'}><button type="button" data-bewerk="${esc(p.id)}">Wijzig</button><button type="button" data-kopie="${esc(p.id)}">Dupliceer</button><button type="button" class="weg" data-pwis="${esc(p.id)}">Verwijder</button></span>` : ''}</div></li>`;
   }).join('');
 }
 $('p-zoek').addEventListener('input', tekenProducten);
@@ -1727,6 +1771,8 @@ $('p-filter').addEventListener('click', e => {
   if (f) pFilter = f.dataset.pf; if (so) pSort = so.dataset.ps; tekenProducten();
 });
 $('p-lijst').addEventListener('click', async e => {
+  const mr = e.target.closest('[data-meer]');
+  if (mr) { const id = mr.dataset.meer; if (pMeer.has(id)) pMeer.delete(id); else pMeer.add(id); tekenProducten(); return; }
   const b = e.target.closest('[data-bewerk]'), st = e.target.closest('[data-ster]'), k = e.target.closest('[data-kopie]'), w = e.target.closest('[data-pwis]'), g = e.target.closest('[data-pgebruik]');
   if (b) { const p = producten.find(x => x.id === b.dataset.bewerk); if (p) { vulForm(p); location.hash = '#nieuw'; } }
   if (st) {
@@ -1896,7 +1942,7 @@ function dagNaam(datum) {
   return isNaN(d) ? datum : d.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
 }
 function tekenHistorie() {
-  tekenOverzicht();
+  tekenOverzicht(); tekenVandaag();
   const q = $('h-zoek').value, alle = maaltijden.filter(m => m && m.datum && m.tijd && Array.isArray(m.items));
   const gevonden = alle.filter(m => KH.maaltijdPast(m, q)), dagen = KH.perDag(gevonden);
   $('h-leeg').hidden = alle.length > 0;
@@ -2777,6 +2823,24 @@ $('hp-opslaan').addEventListener('click', () => {
   melding(P.naam + wat);
 });
 
+// Snelkoppelingen op het app-icoon (1.42): kh://scan en kh://hypoplan via res/xml/shortcuts.xml
+async function snelkoppeling(url) {
+  const m = /:\/\/(scan|hypoplan)/.exec(String(url || '')); if (!m) return;
+  if (m[1] === 'hypoplan') { openPlan('hypo'); return; }
+  if (!$('hplan').hidden && !inBewerk()) sluitPlan();
+  sluitSheet(); location.hash = '#maaltijd';
+  await liveScanKlaar;
+  // Vergrendeld? Dan eerst ontgrendelen; scannen doe je daarna zelf met de knop Scan
+  if (liveScanAan && $('slot').hidden) $('m-scan').parentElement.click(); else melding('Tik op Scan om een streepjescode te scannen');
+}
+function snelkoppelingen() {
+  if (!isApp) return;
+  try {
+    const A = plugin('App');
+    A.addListener('appUrlOpen', ({url}) => snelkoppeling(url));
+    A.getLaunchUrl().then(r => { if (r && r.url) setTimeout(() => snelkoppeling(r.url), 600); }).catch(() => {});
+  } catch (e) {}
+}
 function terugknop() {
   if (!isApp) return;
   try {
@@ -2791,10 +2855,10 @@ function terugknop() {
 function kopHoogte() { const h = document.querySelector('.appbalk'); if (h) document.documentElement.style.setProperty('--kop', h.offsetHeight + 'px'); }
 addEventListener('resize', kopHoogte);
 function start(d) {
-  icoontjes(); terugknop(); kopHoogte();
+  icoontjes(); terugknop(); kopHoogte(); snelkoppelingen();
   if (!momentGekozen) $('m-moment').value = KH.momentVoor(new Date());
   versieControle();
-  tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaarzetten();
+  tekenProfiel(); slotKlaarzetten(); cameraEnGalerij(); bkTekenLaatst(); liveScanKlaar = liveScanKlaarzetten();
   const concept = lsGet(LS_FC, null);
   route(); formHerstel = true; vulForm(null); formHerstel = false; tekenMaaltijd();
   if (!(d && d.form) && concept && concept.form && (!concept.bewerkId || producten.some(x => x.id === concept.bewerkId))) d = {...(d || {}), ...concept};
