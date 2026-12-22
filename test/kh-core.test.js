@@ -709,5 +709,22 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('pdf haakjes ontsnapt', KH.maakPdf([{ t: 'a (b) c\\' }]).includes('(a \\(b\\) c\\\\)'), true);
 }
 
+// 1.41: historie zoeken, back-updatum
+{
+  const m = { moment: 'Avondeten', notitie: 'uit eten', items: [{ naam: 'Pasta gekookt' }, { naam: 'Crème fraîche' }] };
+  is('zoek leeg past', KH.maaltijdPast(m, '  '), true);
+  is('zoek product', KH.maaltijdPast(m, 'pasta'), true);
+  is('zoek zonder accent', KH.maaltijdPast(m, 'creme'), true);
+  is('zoek moment', KH.maaltijdPast(m, 'avond'), true);
+  is('zoek notitie', KH.maaltijdPast(m, 'Uit Eten'), true);
+  is('zoek twee woorden', KH.maaltijdPast(m, 'pasta eten'), true);
+  is('zoek niet', KH.maaltijdPast(m, 'rijst'), false);
+  const nu = new Date(2026, 11, 22, 21, 0);
+  is('datum lang vandaag', KH.datumTijdLang('2026-12-22T19:59', nu), 'dinsdag 22 december 2026 om 19:59 (vandaag)');
+  is('datum lang gisteren', KH.datumTijdLang('2026-12-21T08:00', nu), 'maandag 21 december 2026 om 08:00 (gisteren)');
+  is('datum lang dagen', KH.datumTijdLang('2026-12-08T08:00', nu), 'dinsdag 8 december 2026 om 08:00 (14 dagen geleden)');
+  is('datum lang onleesbaar', KH.datumTijdLang('x', nu), 'x');
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

@@ -49,6 +49,17 @@ button,.scanlab{display:inline-flex;align-items:center;justify-content:center;ga
 .acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acties>*{flex:1 1 auto}
 .acties .hoofd{flex:2 1 auto}
+/* 1.41 */
+.kaartjes li[data-wijzig]{cursor:pointer}
+#ongedaan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:16px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#ongedaan[hidden]{display:none}
+#ongedaan{width:max-content}
+#ongedaan span{white-space:nowrap}
+#ongedaan button{min-height:40px;padding:8px 14px;background:var(--acc);color:var(--opacc);white-space:nowrap}
+#h-zoekrij{margin:0 0 10px}
+#h-zoek{width:100%;box-sizing:border-box}
+#h-gevonden{font-size:13px;color:var(--mut);margin:0 0 8px}
+#bk-mislukt{color:var(--err);font-weight:600;font-size:14px;margin:0 0 8px}
 /* 1.40 */
 #bk-herinner{margin:0 0 12px}
 #bk-herinner .acties{margin-top:8px}
@@ -725,6 +736,8 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <div class="rij2"><button type="button" class="hoofd" id="dl-pdf">PDF maken</button><button type="button" id="dl-csv">CSV (Excel)</button></div>
   </div>
   <h2>Maaltijden</h2>
+  <div id="h-zoekrij"><div class="zoekveld"><svg class="ic" aria-hidden="true"><use href="#i-zoek"/></svg><input id="h-zoek" type="search" placeholder="Zoek in je maaltijden, bv. pasta" aria-label="Zoek in historie" autocomplete="off"></div></div>
+  <p id="h-gevonden" hidden></p>
   <div id="h-lijst"></div>
   <p class="leeg" id="h-leeg">Nog geen maaltijden opgeslagen. Stel een maaltijd samen en tik op Opslaan in historie.</p>
   <h2>Logboek</h2>
@@ -751,6 +764,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <h3 class="kop">Back-up</h3>
     <div class="kaart">
       <p style="margin:0 0 8px;font-size:14px" id="bk-laatst"></p>
+      <p id="bk-mislukt" hidden></p>
       <label class="bk-int"><span>Herinnering om een back-up te maken</span><select id="bk-interval"><option value="7">elke week</option><option value="14">elke 2 weken</option><option value="30">elke maand</option><option value="0">uit</option></select></label>
       <details class="bk-inhoud"><summary>Wat zit er in een volledige back-up?</summary>
         <ul><li>Eigen producten</li><li>Gerechten</li><li>Maaltijden en historie</li><li>Logboek</li><li>Favorieten</li><li>Hypo- en hyperplan</li><li>Je naam (profiel)</li></ul>
@@ -994,6 +1008,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <div class="s-voet"><div class="wrap"><button type="button" class="hoofd" id="s-ok">Toevoegen</button></div></div>
 </div>
 <div id="melding" hidden role="status"></div>
+<div id="ongedaan" hidden role="status"><span id="og-tekst"></span><button type="button" id="og-knop">Ongedaan maken</button></div>
 <div id="upd-banner" hidden role="status"><span id="upd-banner-tekst"></span><span class="upd-banner-knoppen"><button type="button" class="hoofd" id="upd-banner-ja">Installeren</button><button type="button" id="upd-banner-nee">Later</button></span></div>
 <div id="slot" hidden role="dialog" aria-labelledby="slot-titel">
   <div class="slot-in">
@@ -1155,7 +1170,7 @@ function tekenMaaltijd() {
   $('m-lijst').innerHTML = meal.map((r, i) => {
     const b = r.basis === 'ml' ? 'ml' : 'g';
     const hoeveel = r.eenheid === 'g' ? esc(fmt(r.aantal)) + ' ' + b : esc(fmt(r.aantal)) + ' ' + esc(r.eenheid) + ' (' + esc(fmt(r.gram)) + ' ' + b + ')';
-    return `<li style="--kleur:${RINGKLEUR[i % RINGKLEUR.length]}"><b>${esc(r.naam)}</b>${r.schatting ? '<span class="tag schat">schatting</span>' : ''}<small>${hoeveel}</small><span class="kh">${esc(fmt(r.kh))} g</span><button type="button" class="x" data-del="${i}" aria-label="Verwijder ${esc(r.naam)}">×</button></li>`;
+    return `<li style="--kleur:${RINGKLEUR[i % RINGKLEUR.length]}" data-wijzig="${i}" title="Tik om de hoeveelheid aan te passen"><b>${esc(r.naam)}</b>${r.schatting ? '<span class="tag schat">schatting</span>' : ''}<small>${hoeveel}</small><span class="kh">${esc(fmt(r.kh))} g</span><button type="button" class="x" data-del="${i}" aria-label="Verwijder ${esc(r.naam)}">×</button></li>`;
   }).join('');
   tekenRing();
   const ex = meal.length ? extraVanMaaltijd(portieRijen()) : null, ext = extraTekst(ex);
@@ -1187,7 +1202,7 @@ function beginAanpassen(m) {
   $('m-tijd').value = String(m.tijd).slice(0, 16);
   if (m.moment) { $('m-moment').value = m.moment; momentGekozen = true; }
   zetNotitie(m.notitie || ''); tekenMomenten(); tekenMaaltijd(); location.hash = '#maaltijd';
-  melding('Pas de maaltijd aan en tik op Wijziging opslaan');
+  melding('Tik op een product om de hoeveelheid aan te passen');
 }
 $('m-aanpas-stop').addEventListener('click', e => {
   if (!tweeTik(e.currentTarget, 'Wijzigingen weggooien? Tik nog een keer')) return;
@@ -1311,8 +1326,16 @@ $('g-lijst').addEventListener('click', async e => {
 });
 
 $('m-lijst').addEventListener('click', e => {
-  const b = e.target.closest('[data-del]'); if (!b) return;
-  meal.splice(+b.dataset.del, 1); tekenMaaltijd();
+  const b = e.target.closest('[data-del]');
+  if (b) { meal.splice(+b.dataset.del, 1); tekenMaaltijd(); return; }
+  // Tik op een product: hoeveelheid aanpassen in hetzelfde scherm als bij toevoegen (1.41)
+  const li = e.target.closest('[data-wijzig]'); if (!li) return;
+  const i = +li.dataset.wijzig, r = meal[i], p = r && zoekProduct(r.pid);
+  if (!p) { melding('Dit product staat niet (meer) in je lijst. Verwijder het en voeg het opnieuw toe.'); return; }
+  kies(p);
+  const opties = [...$('s-eenheid').options].map(o => o.value);
+  if (opties.includes(r.eenheid)) { $('s-eenheid').value = r.eenheid; $('s-eenheid').dataset.was = r.eenheid; $('s-aantal').value = String(r.aantal).replace('.', ','); }
+  wijzigRij = i; $('s-ok').textContent = 'Hoeveelheid aanpassen'; rekenSheet();
 });
 
 let zoekFilter = 'alles';
@@ -1429,7 +1452,8 @@ $('s-eenheid').addEventListener('change', () => {
   }
   $('s-eenheid').dataset.was = nu; rekenSheet();
 });
-function sluitSheet() { $('sheet').hidden = true; gekozen = null; }
+let wijzigRij = null;  // index in de maaltijd als je een hoeveelheid aanpast
+function sluitSheet() { $('sheet').hidden = true; gekozen = null; wijzigRij = null; $('s-ok').textContent = 'Toevoegen'; }
 $('s-terug').addEventListener('click', sluitSheet);
 $('s-bereid').addEventListener('click', () => {
   const term = KH.bereidZoekterm(gekozen && gekozen.naam); sluitSheet();
@@ -1465,6 +1489,13 @@ function voegToe(p, a, e) {
 }
 $('s-ok').addEventListener('click', () => {
   const a = KH.getal($('s-aantal').value), e = $('s-eenheid').value;
+  if (wijzigRij !== null && meal[wijzigRij]) {
+    const p = gekozen, kh = KH.kh(p, a, e), gr = KH.grammen(p, a, e);
+    if (!isFinite(kh) || !KH.hoeveelheidGoed(gr)) return;
+    meal[wijzigRij] = {...meal[wijzigRij], pid: p.id, naam: p.naam, aantal: a, eenheid: e, gram: gr, kh100: p.kh100, basis: basis(p), kh};
+    delete meal[wijzigRij].schatting;
+    sluitSheet(); tekenMaaltijd(); melding(p.naam + ' aangepast'); return;
+  }
   if (!voegToe(gekozen, a, e)) return;
   const naam = gekozen.naam;
   sluitSheet(); $('m-zoek').value = ''; tekenZoek(); tekenMaaltijd();
@@ -1866,10 +1897,19 @@ function dagNaam(datum) {
 }
 function tekenHistorie() {
   tekenOverzicht();
-  const dagen = KH.perDag(maaltijden.filter(m => m && m.datum && m.tijd && Array.isArray(m.items)));
-  $('h-leeg').hidden = dagen.length > 0;
+  const q = $('h-zoek').value, alle = maaltijden.filter(m => m && m.datum && m.tijd && Array.isArray(m.items));
+  const gevonden = alle.filter(m => KH.maaltijdPast(m, q)), dagen = KH.perDag(gevonden);
+  $('h-leeg').hidden = alle.length > 0;
+  $('h-zoekrij').hidden = !alle.length;
+  $('h-gevonden').hidden = !q.trim();
+  $('h-gevonden').textContent = gevonden.length ? gevonden.length + (gevonden.length === 1 ? ' maaltijd' : ' maaltijden') + ' gevonden' : 'Niets gevonden voor "' + q.trim() + '"';
   $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}${m.notitie ? '<p class="h-extra"><b>Notitie:</b> ' + esc(m.notitie) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-haanpas="${esc(m.id)}">Aanpassen</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
 }
+$('h-zoek').addEventListener('input', () => {
+  tekenHistorie();
+  // Bij zoeken de gevonden maaltijden meteen openklappen
+  if ($('h-zoek').value.trim()) $('h-lijst').querySelectorAll('details').forEach(d => d.open = true);
+});
 function tekenOverzicht() {
   const n = periode === 'week' ? 7 : 30;
   const dagen = KH.dagTotalen(maaltijden, new Date(), n), gem = KH.gemiddelde(dagen);
@@ -1931,15 +1971,31 @@ $('h-lijst').addEventListener('click', async e => {
       return isFinite(kh) ? {pid: p.id, naam: p.naam, aantal: i.aantal, eenheid: i.eenheid, gram: KH.grammen(p, i.aantal, i.eenheid), kh100: p.kh100, basis: basis(p), kh} : {...i};
     });
     stopAanpassen(); zetNotitie(''); wisDeel(); zetTijd(new Date()); tekenMaaltijd(); location.hash = '#maaltijd';
-    melding('Maaltijd overgenomen. Controleer de hoeveelheden.');
+    melding('Maaltijd overgenomen met de tijd van nu. Tik op een product om de hoeveelheid aan te passen.');
   }
   if (w) {
-    if (!tweeTik(w)) return;
     const m = maaltijden.find(x => x.id === w.dataset.hwis); if (!m) return;
     try { await wisMaaltijd(m.id); } catch (er) { melding(dbFout(er)); return; }
     logboek('Maaltijd verwijderd', (m.moment ? m.moment + ' ' : '') + kortDatum(m.tijd) + ' · ' + fmt(m.totaal) + ' g', m.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + ': ' + fmt(i.kh) + ' g'));
-    melding('Maaltijd verwijderd');
+    toonOngedaan('Maaltijd verwijderd', async () => {
+      const {id, ...doc} = m;  // alles terug, ook notitie, deel van de pan en tijd
+      await zetMaaltijd(id, doc);
+      logboek('Verwijderen ongedaan gemaakt', (m.moment ? m.moment + ' ' : '') + kortDatum(m.tijd) + ' · ' + fmt(m.totaal) + ' g');
+      melding('Maaltijd teruggezet');
+    });
   }
+});
+
+// Balk "Ongedaan maken" na verwijderen (8 seconden)
+let ogTimer = null, ogActie = null;
+function toonOngedaan(tekst, actie) {
+  ogActie = actie; $('og-tekst').textContent = tekst; $('ongedaan').hidden = false; $('melding').hidden = true;
+  clearTimeout(ogTimer); ogTimer = setTimeout(() => { $('ongedaan').hidden = true; ogActie = null; }, 8000);
+}
+$('og-knop').addEventListener('click', async () => {
+  const a = ogActie; ogActie = null; clearTimeout(ogTimer); $('ongedaan').hidden = true;
+  if (!a) return;
+  try { await a(); } catch (e) { melding(dbFout(e)); }
 });
 
 // ---------- Claude: etiket lezen en online zoeken ----------
@@ -2089,8 +2145,14 @@ async function naScan(file) {
 const LS_BK = 'kh-laatste-backup';
 function bkTekenLaatst() {
   const t = lsGet(LS_BK, ''); if (typeof tekenHerinnering === 'function') setTimeout(tekenHerinnering);
-  $('bk-laatst').innerHTML = t ? '<b>Laatste back-up:</b> ' + esc(kortDatum(t)) : '<b>Laatste back-up:</b> nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
+  $('bk-laatst').innerHTML = t ? '<b>Laatste geslaagde back-up:</b> ' + esc(KH.datumTijdLang(t, new Date())) : '<b>Laatste back-up:</b> nog geen back-up gemaakt. Je gegevens staan nu alleen op deze telefoon.';
+  const f = bkFout();
+  $('bk-mislukt').hidden = !f;
+  if (f) $('bk-mislukt').textContent = 'Back-up mislukt op ' + KH.datumTijdLang(f.tijd, new Date()) + '.' + (f.reden ? ' Reden: ' + f.reden + '.' : '') + ' Probeer het opnieuw.';
 }
+// Mislukte back-up onthouden tot de volgende geslaagde (1.41). Annuleren telt niet als mislukt.
+const LS_BKFOUT = 'kh-backup-mislukt';
+function bkFout() { const f = lsGet(LS_BKFOUT, null), t = lsGet(LS_BK, ''); return f && typeof f.tijd === 'string' && (!t || f.tijd >= t) ? f : null; }
 function verzamel() {
   return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo'), plannen: {hypo: planData('hypo').obj || undefined, hyper: planData('hyper').obj || undefined}};
 }
@@ -2147,9 +2209,9 @@ function tekenHerinnering() {
   const o = bkh(), nu = new Date();
   $('bk-interval').value = String(o.dagen);
   const r = KH.backupHerinnering(lsGet(LS_BK, ''), nu, o.dagen, !!(producten.length || maaltijden.length || gerechten.length), o.later);
-  const tonen = r.tonen && !$('bk-sectie').hidden;
+  const fout = o.dagen > 0 && !(o.later >= KH.datum(nu)) && bkFout(), tonen = (r.tonen || !!fout) && !$('bk-sectie').hidden;
   $('bk-herinner').hidden = !tonen;
-  if (tonen) $('bk-h-tekst').textContent = r.oud === null ? 'Je hebt nog geen back-up gemaakt. Je gegevens staan alleen op deze telefoon.' : 'Je laatste back-up is ' + r.oud + ' dagen oud. Je gegevens staan alleen op deze telefoon.';
+  if (tonen) $('bk-h-tekst').textContent = fout ? 'Je laatste back-up is mislukt: ' + KH.datumTijdLang(fout.tijd, nu) + '. Probeer het opnieuw.' : r.oud === null ? 'Je hebt nog geen back-up gemaakt. Je gegevens staan alleen op deze telefoon.' : 'Je laatste back-up is ' + r.oud + ' dagen oud. Je gegevens staan alleen op deze telefoon.';
 }
 $('bk-interval').addEventListener('change', () => { lsSet(LS_BKH, {...bkh(), dagen: +$('bk-interval').value, later: ''}); tekenHerinnering(); });
 $('bk-h-later').addEventListener('click', () => { const d = new Date(); d.setDate(d.getDate() + 2); lsSet(LS_BKH, {...bkh(), later: KH.datum(d)}); tekenHerinnering(); melding('Over 3 dagen herinner ik je weer'); });
@@ -2176,8 +2238,11 @@ $('bk-maak').addEventListener('click', async () => {
   } catch (e) {
     const t = String((e && e.message) || e);
     if (/cancel/i.test(t)) { melding('Back-up niet bewaard'); return; }
-    $('bk-fout').textContent = 'Back-up maken lukte niet (' + t + ').'; return;
+    $('bk-fout').textContent = 'Back-up maken lukte niet (' + t + ').';
+    lsSet(LS_BKFOUT, {tijd: KH.lokaalVeld(nu), reden: t.slice(0, 120)}); bkTekenLaatst();
+    logboek('Back-up mislukt', naam, [t.slice(0, 120)]); melding('Back-up mislukt. Probeer het opnieuw.'); return;
   }
+  try { localStorage.removeItem(LS_BKFOUT); } catch (e) {}
   lsSet(LS_BK, KH.lokaalVeld(nu)); bkTekenLaatst();
   logboek('Back-up gemaakt', naam, [producten.length + ' producten', maaltijden.length + ' maaltijden', gerechten.length + ' gerechten']);
   melding('Back-up gemaakt');

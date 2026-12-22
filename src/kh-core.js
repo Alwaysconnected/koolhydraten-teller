@@ -985,6 +985,22 @@
     return pdf;
   };
 
+  // ---------- 1.41: historie zoeken, back-updatum ----------
+  // Past een maaltijd bij een zoekterm? Kijkt naar productnamen, moment en notitie; alle woorden moeten ergens voorkomen.
+  KH.maaltijdPast = function (m, q) {
+    const woorden = KH.norm(q).split(/\s+/).filter(Boolean);
+    if (!woorden.length) return true;
+    const tekst = KH.norm([m.moment, m.notitie].concat((m.items || []).map(i => i.naam)).join(' '));
+    return woorden.every(w => tekst.includes(w));
+  };
+  // "2026-12-22T19:59" -> "dinsdag 22 december 2026 om 19:59 (vandaag)"
+  KH.datumTijdLang = function (t, nu) {
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(String(t || '')); if (!m) return String(t || '');
+    const r = KH.backupHerinnering(t, nu, 1, true, '').oud;
+    const wanneer = r === 0 ? 'vandaag' : r === 1 ? 'gisteren' : r > 1 ? r + ' dagen geleden' : '';
+    return KH.datumLang(m[1]) + ' om ' + m[2] + (wanneer ? ' (' + wanneer + ')' : '');
+  };
+
   g.KH = KH;
   if (typeof module !== 'undefined') module.exports = KH;
 })(typeof window !== 'undefined' ? window : globalThis);

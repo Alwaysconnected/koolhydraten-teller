@@ -2,6 +2,18 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.41.0]
+### Nieuw
+- Hoeveelheid aanpassen in een maaltijd: tik op een product en pas het aantal of de eenheid aan. Werkt ook bij Opnieuw gebruiken (dupliceren, met de tijd van nu) en bij Aanpassen.
+- Verwijderen ongedaan maken: na het verwijderen van een maaltijd in Historie staat 8 seconden de knop Ongedaan maken. De maaltijd komt volledig terug, met tijd, notitie en deel van de pan.
+- Historie doorzoeken op product, moment of notitie, zonder op accenten te letten. Gevonden maaltijden staan meteen open.
+- Back-up: datum en tijd van de laatste geslaagde back-up voluit. Een mislukte back-up blijft zichtbaar (met reden) in Instellingen en bovenaan, tot de volgende lukt. Annuleren telt niet als mislukt.
+### Gewijzigd
+- Maaltijd verwijderen in Historie vraagt geen tweede tik meer, omdat je het nu ongedaan kunt maken. Producten en gerechten verwijderen vraagt nog wel een tweede tik.
+### Bewust niet gedaan
+- Maaltijd dupliceren bestond al (Opnieuw gebruiken). Favoriete maaltijden bestaan al als Gerechten. Een dagdoel zou een nieuwe instelling zijn; het dagtotaal staat al in Historie.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.41.0.md).
+
 ## [1.40.0]
 ### Nieuw
 - Back-upherinnering: is je laatste back-up ouder dan de gekozen tijd (standaard 2 weken), of heb je er nog nooit een gemaakt, dan staat er bovenaan een melding met Back-up maken en Later (3 dagen). In te stellen bij Instellingen > Back-up: elke week, 2 weken, maand of uit.
