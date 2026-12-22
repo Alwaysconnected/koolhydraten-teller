@@ -659,5 +659,55 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('backup rare plannen 2', KH.leesBackup(JSON.stringify(raar)).data.plannen.hyper, null);
 }
 
+// 1.40: notitie, back-upherinnering, aanpassen, delen
+{
+  is('notitie schoon', KH.schoneNotitie('  uit   eten\n gesport '), 'uit eten gesport');
+  is('notitie max', KH.schoneNotitie('x'.repeat(300)).length, 200);
+  is('notitie geen tekst', KH.schoneNotitie(5), '');
+  const nu = new Date(2026, 11, 22, 20, 0);
+  is('herinnering nooit back-up', KH.backupHerinnering('', nu, 14, true, ''), { tonen: true, oud: null });
+  is('herinnering zonder gegevens niet', KH.backupHerinnering('', nu, 14, false, '').tonen, false);
+  is('herinnering 13 dagen niet', KH.backupHerinnering('2026-12-09T10:00', nu, 14, true, ''), { tonen: false, oud: 13 });
+  is('herinnering 14 dagen wel', KH.backupHerinnering('2026-12-08T23:59', nu, 14, true, ''), { tonen: true, oud: 14 });
+  is('herinnering uit', KH.backupHerinnering('2026-01-01T10:00', nu, 0, true, '').tonen, false);
+  is('herinnering later t/m vandaag', KH.backupHerinnering('2026-01-01T10:00', nu, 7, true, '2026-12-22').tonen, false);
+  is('herinnering later voorbij', KH.backupHerinnering('2026-01-01T10:00', nu, 7, true, '2026-12-21').tonen, true);
+  is('herinnering over jaargrens', KH.backupHerinnering('2026-12-25T10:00', new Date(2027, 0, 8), 14, true, '').oud, 14);
+  const pan = [{ naam: 'Pasta', pid: 'a', aantal: 300, eenheid: 'g', gram: 300, kh100: 72, kh: 216 }, { naam: 'Saus', pid: 'b', aantal: 1, eenheid: 'pot', gram: 400, kh100: 8, kh: 32 }];
+  const doc = KH.maaltijdDoc(pan, new Date(2026, 11, 22, 18, 0), 'Avondeten', { portie: 333, pan: 1000 });
+  const terug = KH.ontschaal(doc.items, doc.deel);
+  is('ontschaal pasta aantal', terug[0].aantal, 300);
+  const opnieuw = KH.maaltijdDoc(terug, new Date(2026, 11, 22, 18, 0), 'Avondeten', { portie: 333, pan: 1000 });
+  is('ontschaal zelfde totaal', opnieuw.totaal, doc.totaal);
+  is('ontschaal zelfde regels', opnieuw.items.map(i => i.kh), doc.items.map(i => i.kh));
+  is('ontschaal zonder deel ongewijzigd', KH.ontschaal(pan, undefined)[1].kh, 32);
+  const ms = [
+    { id: '1', datum: '2026-12-21', tijd: '2026-12-21T08:00', moment: 'Ontbijt', totaal: 43.3, items: [{ naam: 'Brood; volkoren', aantal: 76, eenheid: 'g', gram: 76, kh: 43.3 }], notitie: 'uit eten "gezellig"' },
+    { id: '2', datum: '2026-12-22', tijd: '2026-12-22T12:30', moment: 'Lunch', totaal: 12, items: [{ naam: '=SOM(A1)', aantal: 250, eenheid: 'g', basis: 'ml', gram: 250, kh: 12 }] },
+    { id: '3', datum: '2026-12-10', tijd: '2026-12-10T12:30', moment: 'Lunch', totaal: 5, items: [{ naam: 'Oud', aantal: 1, eenheid: 'g', gram: 1, kh: 5 }] }
+  ];
+  is('periode filter', KH.inPeriode(ms, '2026-12-16', '2026-12-22').map(m => m.id), ['1', '2']);
+  const csv = KH.historieCsv(ms, '2026-12-16', '2026-12-22').split('\r\n');
+  is('csv kop', csv[0], 'Datum;Tijd;Moment;Product;Hoeveelheid;Koolhydraten (g);Maaltijd totaal (g);Notitie');
+  is('csv regel', csv[1], '21-12-2026;08:00;Ontbijt;"Brood; volkoren";76 g;43,3;43,3;"uit eten ""gezellig"""');
+  is('csv formule onschadelijk', csv[2], '22-12-2026;12:30;Lunch;"\'=SOM(A1)";250 ml;12;12;');
+  is('datum lang', KH.datumLang('2026-12-22'), 'dinsdag 22 december 2026');
+  const rg = KH.historieRegels(ms, '2026-12-16', '2026-12-22', 'Pieter', new Date(2026, 11, 22));
+  is('pdf regels kop', rg[1].t, 'Pieter · 16-12-2026 t/m 22-12-2026 · gemaakt 22-12-2026');
+  is('pdf regels gemiddelde', rg[4].t, '2 maaltijden op 2 dagen · gemiddeld 27,7 g per dag (dagen met invoer)');
+  is('pdf regels notitie', rg.some(r => r.t === 'Notitie: uit eten "gezellig"'), true);
+  is('pdf regels geen insuline', rg[2].t.includes('geen insuline'), true);
+  is('pdf leeg', KH.historieRegels([], '2026-12-16', '2026-12-22', '', new Date()).pop().t, 'Geen maaltijden in deze periode.');
+  const pdf = KH.maakPdf(rg);
+  is('pdf begint goed', pdf.slice(0, 8), '%PDF-1.4');
+  is('pdf eindigt goed', pdf.trim().endsWith('%%EOF'), true);
+  is('pdf alleen bytes', [...pdf].every(c => c.charCodeAt(0) < 256), true);
+  const xr = +/startxref\n(\d+)/.exec(pdf)[1];
+  is('pdf xref klopt', pdf.slice(xr, xr + 4), 'xref');
+  const veel = Array.from({ length: 200 }, (_, i) => ({ t: 'Regel ' + i }));
+  is('pdf meerdere paginas', /\/Count (\d+)/.exec(KH.maakPdf(veel))[1] > 1, true);
+  is('pdf haakjes ontsnapt', KH.maakPdf([{ t: 'a (b) c\\' }]).includes('(a \\(b\\) c\\\\)'), true);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

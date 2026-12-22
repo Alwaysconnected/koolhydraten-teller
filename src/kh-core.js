@@ -875,6 +875,116 @@
       .slice(0, n).map(x => x.p);
   };
 
+  // ---------- 1.40: notitie, back-upherinnering, aanpassen, delen ----------
+  // Notitie bij een maaltijd, bv. "uit eten" of "gesport". Alleen tekst van de gebruiker.
+  KH.NOTITIE_MAX = 200;
+  KH.schoneNotitie = t => String(typeof t === 'string' ? t : '').replace(/\s+/g, ' ').trim().slice(0, KH.NOTITIE_MAX);
+
+  // Back-upherinnering. laatst: "JJJJ-MM-DDTUU:MM" of ''. dagen: 0 = uit. later: "JJJJ-MM-DD" (uitgesteld t/m die dag).
+  // Geeft {tonen, oud}: oud = aantal dagen sinds de laatste back-up, of null als er nog nooit een is gemaakt.
+  KH.BACKUP_DAGEN = [7, 14, 30, 0];
+  KH.backupHerinnering = function (laatst, nu, dagen, heeftGegevens, later) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(laatst || ''));
+    const dag = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const oud = m ? Math.round((dag(nu) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5) : null;
+    if (!(dagen > 0) || !heeftGegevens) return { tonen: false, oud };
+    if (typeof later === 'string' && later >= KH.datum(nu)) return { tonen: false, oud };
+    return { tonen: oud === null || oud >= dagen, oud };
+  };
+
+  // Opgeslagen maaltijd met "deel van de pan" terug naar de hele pan (voor aanpassen).
+  // Opgeslagen regels zijn al naar je portie omgerekend; hier gaan ze terug, zodat de berekening hetzelfde uitkomt.
+  KH.ontschaal = function (items, deel) {
+    const f = deel ? KH.deelFactor(deel.portie, deel.pan) : NaN;
+    return items.map(i => {
+      const r = { ...i };
+      if (isFinite(f)) { r.aantal = Math.round(i.aantal / f * 100) / 100; r.gram = i.gram / f; r.kh = i.kh / f; }
+      return r;
+    });
+  };
+
+  // Maaltijden in een periode (van t/m tot, "JJJJ-MM-DD"), oudste eerst
+  KH.inPeriode = (maaltijden, van, tot) => maaltijden.filter(m => m && typeof m.datum === 'string' && m.datum >= van && m.datum <= tot && Array.isArray(m.items))
+    .sort((a, b) => String(a.tijd).localeCompare(String(b.tijd)));
+  const komma = n => isFinite(n) ? String(KH.rond(n)).replace('.', ',') : '';
+  const DAGEN_NL = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+  const MAANDEN_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  KH.datumLang = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return String(d || ''); const t = new Date(+m[1], +m[2] - 1, +m[3]); return DAGEN_NL[t.getDay()] + ' ' + (+m[3]) + ' ' + MAANDEN_NL[+m[2] - 1] + ' ' + m[1]; };
+  KH.datumKort = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(d || ''); };
+
+  // CSV voor Excel (puntkomma, komma als decimaal). Eén regel per product.
+  KH.historieCsv = function (maaltijden, van, tot) {
+    const cel = v => { const t = String(v ?? ''); return /[";\n\r]/.test(t) || /^[=+\-@]/.test(t) ? '"' + t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : t; };
+    const r = [['Datum', 'Tijd', 'Moment', 'Product', 'Hoeveelheid', 'Koolhydraten (g)', 'Maaltijd totaal (g)', 'Notitie'].join(';')];
+    KH.inPeriode(maaltijden, van, tot).forEach(m => m.items.forEach(i => r.push([KH.datumKort(m.datum), String(m.tijd).slice(11, 16), m.moment || '', i.naam + (i.schatting ? ' (schatting)' : ''), KH.hoeveelheid(i), komma(i.kh), komma(m.totaal), m.notitie || ''].map(cel).join(';'))));
+    return r.join('\r\n') + '\r\n';
+  };
+
+  // Regels voor het PDF-overzicht: [{t, vet, groot, inspring}]
+  KH.historieRegels = function (maaltijden, van, tot, naam, nu) {
+    const lijst = KH.inPeriode(maaltijden, van, tot), r = [];
+    r.push({ t: 'Koolhydraten-Teller: overzicht', groot: true, vet: true });
+    r.push({ t: (naam ? naam + ' · ' : '') + KH.datumKort(van) + ' t/m ' + KH.datumKort(tot) + ' · gemaakt ' + KH.datumKort(KH.datum(nu)) });
+    r.push({ t: 'Zelf ingevoerde koolhydraten. Deze app rekent geen insuline en geeft geen medisch advies.' });
+    r.push({ t: '' });
+    if (!lijst.length) { r.push({ t: 'Geen maaltijden in deze periode.' }); return r; }
+    const dagen = [...new Set(lijst.map(m => m.datum))];
+    const tot2 = KH.rond(lijst.reduce((s, m) => s + (m.totaal || 0), 0));
+    r.push({ t: lijst.length + (lijst.length === 1 ? ' maaltijd' : ' maaltijden') + ' op ' + dagen.length + (dagen.length === 1 ? ' dag' : ' dagen') + ' · gemiddeld ' + komma(tot2 / dagen.length) + ' g per dag (dagen met invoer)' });
+    dagen.forEach(d => {
+      const ms = lijst.filter(m => m.datum === d), som = ms.reduce((s, m) => s + (m.totaal || 0), 0);
+      r.push({ t: '' });
+      r.push({ t: KH.datumLang(d).replace(/^./, c => c.toUpperCase()) + ' · dagtotaal ' + komma(som) + ' g', vet: true });
+      ms.forEach(m => {
+        r.push({ t: String(m.tijd).slice(11, 16) + '  ' + (m.moment || '') + ' · ' + komma(m.totaal) + ' g' + (m.fotoschatting ? ' (fotoschatting)' : ''), vet: true, inspring: 1 });
+        m.items.forEach(i => r.push({ t: i.naam + (i.schatting ? ' (schatting)' : '') + ', ' + KH.hoeveelheid(i) + ': ' + komma(i.kh) + ' g', inspring: 2 }));
+        if (m.deel) r.push({ t: 'Deel van de pan: ' + komma(m.deel.portie) + ' van ' + komma(m.deel.pan) + ' g', inspring: 2 });
+        if (m.notitie) r.push({ t: 'Notitie: ' + m.notitie, inspring: 2 });
+      });
+    });
+    return r;
+  };
+
+  // Eenvoudige PDF (A4, Helvetica) zonder extra bibliotheek. Geeft een string met alleen tekens 0-255 (één teken = één byte).
+  KH.maakPdf = function (regels) {
+    const WIN = { '\u2013': 150, '\u2014': 151, '\u2018': 145, '\u2019': 146, '\u201c': 147, '\u201d': 148, '\u2026': 133, '\u20ac': 128, '\u2022': 149, '\u00b7': 183 };
+    const enc = t => [...String(t)].map(c => { const k = c.charCodeAt(0); const v = WIN[c] !== undefined ? WIN[c] : (k < 256 && !(k >= 127 && k < 160) && k >= 32 ? k : 63); return String.fromCharCode(v); }).join('').replace(/[\\()]/g, '\\$&');
+    const B = 595, H = 842, L = 50, BREED = B - 2 * L;
+    // Woorden afbreken op een geschatte breedte (Helvetica gemiddeld ~0,5 × lettergrootte per teken)
+    const wrap = (t, max) => { const w = String(t).split(' '), uit = []; let rg = ''; w.forEach(x => { if ((rg + ' ' + x).trim().length > max && rg) { uit.push(rg); rg = x; } else rg = (rg + ' ' + x).trim(); }); uit.push(rg); return uit; };
+    const paginas = []; let ops = [], y = H - L;
+    const nieuw = () => { paginas.push(ops); ops = []; y = H - L; };
+    regels.forEach(r => {
+      const g = r.groot ? 16 : 10, lead = r.groot ? 22 : 14, x = L + (r.inspring || 0) * 14;
+      const delen = r.t ? wrap(r.t, Math.floor((BREED - (x - L)) / (g * 0.5))) : [''];
+      delen.forEach(d => {
+        if (y - lead < L) nieuw();
+        y -= lead;
+        if (d) ops.push('BT /' + (r.vet ? 'F2' : 'F1') + ' ' + g + ' Tf ' + x + ' ' + y + ' Td (' + enc(d) + ') Tj ET');
+      });
+    });
+    paginas.push(ops);
+    const obj = [];
+    const n = paginas.length, eerste = 5;
+    obj[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    obj[2] = '<< /Type /Pages /Count ' + n + ' /Kids [' + paginas.map((_, i) => (eerste + i * 2) + ' 0 R').join(' ') + '] >>';
+    obj[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    obj[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    paginas.forEach((o, i) => {
+      const voet = 'BT /F1 8 Tf ' + L + ' 30 Td (' + enc('Koolhydraten-Teller · pagina ' + (i + 1) + ' van ' + n) + ') Tj ET';
+      const inhoud = o.concat(voet).join('\n');
+      obj[eerste + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + B + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (eerste + i * 2 + 1) + ' 0 R >>';
+      obj[eerste + i * 2 + 1] = '<< /Length ' + inhoud.length + ' >>\nstream\n' + inhoud + '\nendstream';
+    });
+    let pdf = '%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n';
+    const plek = [];
+    for (let i = 1; i < obj.length; i++) { plek[i] = pdf.length; pdf += i + ' 0 obj\n' + obj[i] + '\nendobj\n'; }
+    const xref = pdf.length;
+    pdf += 'xref\n0 ' + obj.length + '\n0000000000 65535 f \n' + plek.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('');
+    pdf += 'trailer\n<< /Size ' + obj.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return pdf;
+  };
+
   g.KH = KH;
   if (typeof module !== 'undefined') module.exports = KH;
 })(typeof window !== 'undefined' ? window : globalThis);

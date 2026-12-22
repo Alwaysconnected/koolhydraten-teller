@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.40.0]
+### Nieuw
+- Back-upherinnering: is je laatste back-up ouder dan de gekozen tijd (standaard 2 weken), of heb je er nog nooit een gemaakt, dan staat er bovenaan een melding met Back-up maken en Later (3 dagen). In te stellen bij Instellingen > Back-up: elke week, 2 weken, maand of uit.
+- Opgeslagen maaltijd aanpassen: in Historie de knop Aanpassen. De maaltijd komt terug met zijn eigen tijd, moment, notitie en deel van de pan. Wijziging opslaan vervangt die maaltijd; Stoppen met aanpassen laat hem ongewijzigd. De regels houden hun opgeslagen waarden, alleen wat je verandert verandert. In het logboek staat wat het was.
+- Historie delen: in Historie een PDF of CSV (Excel) van de afgelopen 7, 14, 30 of 90 dagen, bijvoorbeeld voor je diabetesteam. Jij kiest waar het bestand naartoe gaat.
+- Notitie bij een maaltijd (bijvoorbeeld "uit eten" of "gesport"), zichtbaar in Historie en in het gedeelde overzicht.
+### Ongewijzigd
+- Berekeningen. De app rekent geen insuline en geeft geen medisch advies. Zie [testrapport](testrapporten/v1.40.0.md).
+
 ## [1.39.0]
 ### Gewijzigd
 - Mijn plannen: het grote tekstvak is vervangen door losse stappen. Stappen toevoegen, wijzigen, verwijderen en van volgorde veranderen (maximaal 50).
