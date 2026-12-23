@@ -2,6 +2,12 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.44.0]
+### Gewijzigd
+- Back-up: neemt nu ook "Recent gebruikt" en de instelling van de back-upherinnering mee. Bij terugzetten komen die terug. Een oudere back-up zonder deze gegevens laat wat op de telefoon staat ongemoeid.
+- Geen melding meer in de console over een ontbrekend icoontje.
+- Verder is alles gecontroleerd en ongewijzigd gelaten: invoer, zoeken, maaltijden, plannen, schermindeling en snelheid. Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.44.0.md).
+
 ## [1.43.0]
 ### Gewijzigd
 - Historie: bij het gemiddelde staat "alleen dagen met invoer". Onder de grafiek staat dat – betekent "niets opgeslagen" en 0 betekent "opgeslagen met 0 g". Tik op een dag in de grafiek om naar de maaltijden van die dag te gaan.

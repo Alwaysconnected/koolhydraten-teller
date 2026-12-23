@@ -630,7 +630,9 @@
       profiel: { naam: (d.profiel && typeof d.profiel.naam === 'string') ? d.profiel.naam : '' },
       hyperplan: KH.schoonPlan(d.hyperplan), hypoplan: KH.schoonPlan(d.hypoplan),
       // Sinds 1.39: plannen in stappen. hyperplan/hypoplan blijven als tekst voor oudere versies.
-      plannen: d.plannen || {}
+      plannen: d.plannen || {},
+      // Sinds 1.44: recent gebruikte producten en de back-upherinnering
+      instellingen: { recent: Array.isArray(d.instellingen && d.instellingen.recent) ? d.instellingen.recent : [], backupDagen: d.instellingen && KH.BACKUP_DAGEN.includes(d.instellingen.backupDagen) ? d.instellingen.backupDagen : 14 }
     };
   };
   // Naam netjes maken: spaties weg, maximaal 40 tekens
@@ -674,7 +676,12 @@
         hyperplan: typeof o.hyperplan === 'string' ? KH.schoonPlan(o.hyperplan) : null,
         hypoplan: typeof o.hypoplan === 'string' ? KH.schoonPlan(o.hypoplan) : null,
         // Sinds 1.39: per soort een plan in stappen, of null als de back-up er geen heeft
-        plannen: { hypo: planUit(o, 'hypo'), hyper: planUit(o, 'hyper') } },
+        plannen: { hypo: planUit(o, 'hypo'), hyper: planUit(o, 'hyper') },
+        // Sinds 1.44; oudere back-ups hebben dit niet: dan null, zodat wat op de telefoon staat blijft
+        instellingen: o.instellingen && typeof o.instellingen === 'object' ? {
+          recent: Array.isArray(o.instellingen.recent) ? o.instellingen.recent.filter(r => r && typeof r.pid === 'string' && typeof r.eenheid === 'string' && isFinite(r.aantal) && r.aantal > 0).slice(0, 20) : null,
+          backupDagen: KH.BACKUP_DAGEN.includes(o.instellingen.backupDagen) ? o.instellingen.backupDagen : null
+        } : null },
       gemaakt: typeof o.gemaakt === 'string' ? o.gemaakt : '', versie: typeof o.versie === 'string' ? o.versie : '',
       // Export van alleen producten en gerechten: wordt toegevoegd, vervangt niets
       export: o.export === true

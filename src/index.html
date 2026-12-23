@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Koolhydraten-Teller</title>
+<link rel="icon" href="icoon.png">
 <meta name="claude:search" content="Een Nederlandse koolhydraten-teller voor de telefoon. Je bouwt een eigen productendatabase met koolhydraten per 100 gram en eenheden zoals een snee of stuk, stelt een maaltijd samen en de app telt de koolhydraten op. Maaltijden worden met datum en tijd bewaard in een historie, elke wijziging komt in een logboek en nieuwe producten gaan eerst langs een controlescherm. Lijkt op een eetdagboek of koolhydratenteller.">
 <style>
 :root{color-scheme:light dark;
@@ -2239,7 +2240,7 @@ function bkTekenLaatst() {
 const LS_BKFOUT = 'kh-backup-mislukt';
 function bkFout() { const f = lsGet(LS_BKFOUT, null), t = lsGet(LS_BK, ''); return f && typeof f.tijd === 'string' && (!t || f.tijd >= t) ? f : null; }
 function verzamel() {
-  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo'), plannen: {hypo: planData('hypo').obj || undefined, hyper: planData('hyper').obj || undefined}};
+  return {producten: producten.map(p => ({...p})), maaltijden: maaltijden.map(m => ({...m})), logboek: lsGet(LS_L, {}), favorieten: favs.slice(), gerechten: gerechten.map(g => ({...g})), profiel: {naam: profielNaam()}, hyperplan: planTekst('hyper'), hypoplan: planTekst('hypo'), plannen: {hypo: planData('hypo').obj || undefined, hyper: planData('hyper').obj || undefined}, instellingen: {recent: lsGet(LS_R, []), backupDagen: bkh().dagen}};
 }
 // Bestand bewaren: in de app via het deelmenu van Android, in de browser als download. Geeft false bij annuleren.
 // bytes: true = json is een string met tekens 0-255 die als losse bytes moeten worden bewaard (PDF)
@@ -2373,6 +2374,8 @@ $('bk-vervang').addEventListener('click', () => {
   lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
   if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
   ['hypo', 'hyper'].forEach(k => planUitBackup(k, d.plannen && d.plannen[k], d[k + 'plan']));
+  if (d.instellingen && d.instellingen.recent) lsSet(LS_R, d.instellingen.recent);
+  if (d.instellingen && d.instellingen.backupDagen !== null) lsSet(LS_BKH, {dagen: d.instellingen.backupDagen, later: ''});
   bkData = null; $('bk-controle').hidden = true;
   lokaal();
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);

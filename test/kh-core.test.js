@@ -240,7 +240,7 @@ const bk = KH.maakBackup(bdata, new Date(2026, 11, 17, 21, 20), '1.7');
 is('backup kop', [bk.app, bk.formaat, bk.versie, bk.gemaakt], ['koolhydraten-teller', 1, '1.7', '2026-12-17T21:20']);
 const terug = KH.leesBackup(JSON.stringify(bk));
 is('backup terug ok', terug.ok, true);
-is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '', hypoplan: '', plannen: { hypo: null, hyper: null } });
+is('backup terug gelijk', terug.data, { producten: bdata.producten, maaltijden: bdata.maaltijden, gerechten: bdata.gerechten, logboek: bdata.logboek, favorieten: ['p1'], profiel: { naam: '' }, hyperplan: '', hypoplan: '', plannen: { hypo: null, hyper: null }, instellingen: { recent: [], backupDagen: 14 } });
 is('backup met naam', KH.leesBackup(JSON.stringify(KH.maakBackup({ ...bdata, profiel: { naam: 'Pieter' } }, new Date(), '1.8'))).data.profiel.naam, 'Pieter');
 is('backup oude zonder profiel', KH.leesBackup(JSON.stringify({ ...bk, profiel: undefined })).data.profiel.naam, '');
 is('naam opschonen', KH.schoneNaam('  Pieter   de  Vries '), 'Pieter de Vries');
@@ -724,6 +724,26 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('datum lang gisteren', KH.datumTijdLang('2026-12-21T08:00', nu), 'maandag 21 december 2026 om 08:00 (gisteren)');
   is('datum lang dagen', KH.datumTijdLang('2026-12-08T08:00', nu), 'dinsdag 8 december 2026 om 08:00 (14 dagen geleden)');
   is('datum lang onleesbaar', KH.datumTijdLang('x', nu), 'x');
+}
+
+// 1.44: instellingen in de back-up, invoer
+{
+  const b = KH.maakBackup({ instellingen: { recent: [{ pid: 'p1', aantal: 2, eenheid: 'snee' }, { pid: 5 }, null], backupDagen: 30 } }, new Date(2026, 11, 23), '1.44');
+  const t = KH.leesBackup(JSON.stringify(b)).data;
+  is('backup recent terug (fout weg)', t.instellingen.recent, [{ pid: 'p1', aantal: 2, eenheid: 'snee' }]);
+  is('backup herinnering terug', t.instellingen.backupDagen, 30);
+  const oud = { ...b }; delete oud.instellingen;
+  is('oude backup zonder instellingen', KH.leesBackup(JSON.stringify(oud)).data.instellingen, null);
+  is('backup rare herinnering', KH.leesBackup(JSON.stringify({ ...b, instellingen: { backupDagen: 3 } })).data.instellingen, { recent: null, backupDagen: null });
+  is('backup zonder instellingen standaard', KH.maakBackup({}, new Date(), '1.44').instellingen, { recent: [], backupDagen: 14 });
+  is('getal komma', KH.getal('76,5'), 76.5);
+  is('getal punt', KH.getal('76.5'), 76.5);
+  is('getal spaties', KH.getal(' 1 000 '), 1000);
+  is('getal leeg', isNaN(KH.getal('')), true);
+  is('getal twee komma', isNaN(KH.getal('1,2,3')), true);
+  is('getal letters', isNaN(KH.getal('12a')), true);
+  is('getal negatief wordt gelezen maar geweigerd bij hoeveelheid', [KH.getal('-5'), KH.hoeveelheidGoed(-5)], [-5, false]);
+  is('getal half', KH.getal(',5'), 0.5);
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
