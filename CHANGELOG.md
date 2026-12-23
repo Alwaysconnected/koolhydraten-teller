@@ -2,6 +2,11 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.45.1]
+### Gerepareerd
+- Zoeken: een NEVO-product wordt alleen als dubbel verborgen als je eigen product dezelfde naam, dezelfde koolhydraten én dezelfde basis heeft (per 100 g of per 100 ml). Een eigen product per 100 ml verbergt dus geen NEVO-product per 100 g meer.
+- Berekeningen: ongewijzigd. 474 rekentests (3 nieuw voor de basis), 25/25 (1.45), 53/53 (1.44) en 63/63 (testplan 1.38) geslaagd.
+
 ## [1.45.0]
 ### Gewijzigd
 - Dubbele tik: na Toevoegen, een recent product of Opslaan schuift het scherm op. Een tweede tik binnen 0,4 seconde raakte dan soms iets anders (bijvoorbeeld een product dat dan openging). Die tik wordt nu genegeerd.

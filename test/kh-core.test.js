@@ -753,6 +753,10 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('dubbel: andere waarde blijft', KH.zonderDubbel([eigen, n3]).map(p => p.id), ['e1', 'n3']);
   is('dubbel: zonder eigen alles', KH.zonderDubbel([n1, n2]).map(p => p.id), ['n1', 'n2']);
   is('dubbel: twee eigen blijven', KH.zonderDubbel([eigen, { ...eigen, id: 'e2' }]).length, 2);
+  const melkEigen = { id: 'e3', naam: 'Melk halfvol', kh100: 4.7, basis: 'ml' }, melkNevoG = { id: 'n4', naam: 'Melk halfvol', kh100: 4.7, nevo: true }, melkNevoMl = { ...melkNevoG, id: 'n5', basis: 'ml' };
+  is('dubbel: andere basis blijft (ml tegen g)', KH.zonderDubbel([melkEigen, melkNevoG]).map(p => p.id), ['e3', 'n4']);
+  is('dubbel: zelfde basis ml weg', KH.zonderDubbel([melkEigen, melkNevoMl]).map(p => p.id), ['e3']);
+  is('dubbel: g tegen ml andersom blijft', KH.zonderDubbel([{ ...eigen }, { ...n1, basis: 'ml' }]).map(p => p.id), ['e1', 'n1']);
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
