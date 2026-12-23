@@ -2,6 +2,12 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.45.0]
+### Gewijzigd
+- Dubbele tik: na Toevoegen, een recent product of Opslaan schuift het scherm op. Een tweede tik binnen 0,4 seconde raakte dan soms iets anders (bijvoorbeeld een product dat dan openging). Die tik wordt nu genegeerd.
+- Zoeken: heb je een NEVO-product overgenomen als eigen product (zelfde naam en koolhydraten), dan staat alleen je eigen product in de resultaten.
+- Verder gecontroleerd en ongewijzigd: recent met één tik, totaal direct bijgewerkt, herkomst bij elk zoekresultaat, dagtotaal in historie, week en maand, productinformatie, invoer bewaren bij wisselen van scherm, werken zonder internet. Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.45.0.md).
+
 ## [1.44.0]
 ### Gewijzigd
 - Back-up: neemt nu ook "Recent gebruikt" en de instelling van de back-upherinnering mee. Bij terugzetten komen die terug. Een oudere back-up zonder deze gegevens laat wat op de telefoon staat ongemoeid.

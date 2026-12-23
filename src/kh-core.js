@@ -122,6 +122,12 @@
       .map(x => x.p);
   };
 
+  // 1.45: een NEVO-product dat je als eigen product hebt overgenomen (zelfde naam en koolhydraten) maar één keer tonen
+  KH.zonderDubbel = function (lijst) {
+    const eigen = new Set(lijst.filter(p => !p.nevo).map(p => KH.norm(p.naam) + '|' + p.kh100));
+    return lijst.filter(p => !p.nevo || !eigen.has(KH.norm(p.naam) + '|' + p.kh100));
+  };
+
   // Controlecijfer van EAN-8, UPC-A (12) en EAN-13/14
   KH.eanGeldig = function (s) {
     s = String(s || '');

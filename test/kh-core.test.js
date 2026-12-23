@@ -746,5 +746,14 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   is('getal half', KH.getal(',5'), 0.5);
 }
 
+// 1.45: dubbelen in zoekresultaten
+{
+  const eigen = { id: 'e1', naam: 'Appel z schil gem', kh100: 12 }, n1 = { id: 'n1', naam: 'Appel z schil gem', kh100: 12, nevo: true }, n2 = { id: 'n2', naam: 'Appel m schil gem', kh100: 12, nevo: true }, n3 = { id: 'n3', naam: 'appel z schil gem', kh100: 11, nevo: true };
+  is('dubbel: NEVO-kopie weg', KH.zonderDubbel([eigen, n1, n2]).map(p => p.id), ['e1', 'n2']);
+  is('dubbel: andere waarde blijft', KH.zonderDubbel([eigen, n3]).map(p => p.id), ['e1', 'n3']);
+  is('dubbel: zonder eigen alles', KH.zonderDubbel([n1, n2]).map(p => p.id), ['n1', 'n2']);
+  is('dubbel: twee eigen blijven', KH.zonderDubbel([eigen, { ...eigen, id: 'e2' }]).length, 2);
+}
+
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
 process.exit(fout ? 1 : 0);

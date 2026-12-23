@@ -1423,7 +1423,7 @@ function tekenZoek() {
   } else if (q) {
     // Eigen producten en NEVO samen op volgorde van hoe goed ze passen (eigen product krijgt een klein voordeel)
     const bronnen = zoekFilter === 'eigen' ? producten : producten.concat(nevo);
-    const lijst = KH.zoek(bronnen, q).slice(0, 40);
+    const lijst = KH.zonderDubbel(KH.zoek(bronnen, q)).slice(0, 40);
     n = lijst.length;
     html = lijst.map(p => `<li><button type="button" data-kies="${esc(p.id)}"><b>${esc(p.naam)}</b><small>${esc([bronLabel(p), p.merk || p.syn].filter(Boolean).join(' · '))}</small><span>${esc(fmt(p.kh100))} g KH / 100 ${basis(p)}${p.gPerMl ? ' · ook in ml' : ''}</span></button></li>`).join('');
   }
@@ -1548,10 +1548,16 @@ $('s-fav').addEventListener('click', () => {
   });
   addEventListener('orientationchange', () => { hoog = 0; open = false; });
 })();
+// 1.45: na toevoegen of opslaan verschuift het scherm. Een tweede tik binnen een halve seconde
+// zou dan iets anders raken (bijvoorbeeld een recent product). Tikken binnen 0,4 s negeren we.
+let rustTot = 0;
+const rust = () => { rustTot = Date.now() + 400; };
+document.addEventListener('click', e => { if (e.isTrusted && Date.now() < rustTot && e.target.closest('main')) { e.preventDefault(); e.stopPropagation(); } }, true);
 function voegToe(p, a, e) {
   const kh = KH.kh(p, a, e); if (!isFinite(kh) || !KH.hoeveelheidGoed(KH.grammen(p, a, e))) return false;
   if (!meal.length) zetTijd(new Date());
   meal.push({pid: p.id, naam: p.naam, aantal: a, eenheid: e, gram: KH.grammen(p, a, e), kh100: p.kh100, basis: basis(p), kh});
+  rust();
   lsSet(LS_R, KH.zetRecent(lsGet(LS_R, []), {pid: p.id, aantal: a, eenheid: e}));
   tekenMaaltijd(); return true;
 }
@@ -1606,7 +1612,7 @@ $('m-opslaan').addEventListener('click', async () => {
   const regels = (doc.deel ? [deelTekst(doc.deel)] : []).concat(doc.items.map(i => i.naam + ', ' + KH.hoeveelheid(i) + (i.schatting ? ' (fotoschatting)' : '') + ': ' + fmt(i.kh) + ' g'), doc.notitie ? ['Notitie: ' + doc.notitie] : []);
   if (oud) logboek('Maaltijd aangepast', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', ['Was: ' + (oud.moment || '') + ' ' + kortDatum(oud.tijd) + ' · ' + fmt(oud.totaal) + ' g'].concat(regels));
   else logboek('Maaltijd opgeslagen', doc.moment + ' ' + kortDatum(doc.tijd) + ' · ' + fmt(doc.totaal) + ' g', regels);
-  stopAanpassen(); zetNotitie('');
+  rust(); stopAanpassen(); zetNotitie('');
   meal = []; $('m-tijd').value = ''; wisDeel(); momentGekozen = false; $('m-moment').value = KH.momentVoor(new Date()); tekenMomenten(); tekenMaaltijd();
   melding(oud ? 'Wijziging opgeslagen in historie' : 'Maaltijd opgeslagen in historie');
 });
