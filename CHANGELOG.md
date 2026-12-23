@@ -2,6 +2,16 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.43.0]
+### Gewijzigd
+- Historie: bij het gemiddelde staat "alleen dagen met invoer". Onder de grafiek staat dat – betekent "niets opgeslagen" en 0 betekent "opgeslagen met 0 g". Tik op een dag in de grafiek om naar de maaltijden van die dag te gaan.
+- Nieuw product: Zoek online staat op een eigen regel; Camera en Kies foto staan samen onder "Etiket lezen met een foto". Scan en Galerij blijven bij de streepjescode.
+- Mijn producten: naast de koolhydraten per 100 g of 100 ml staat de hoeveelheid per standaardmaat (bijvoorbeeld "11,8 g per glas"), met de gewone rekenregel. Eén sorteerknop A-Z / Z-A. De uitleg over de algemene NEVO-producten is inklapbaar.
+- Instellingen: de datum van de laatste back-up wordt opnieuw berekend als je Instellingen opent, zodat "vandaag" en "gisteren" ook na middernacht kloppen. De berekening zelf was al goed (een back-up van 22 december heet op 23 december "gisteren").
+- Mijn plannen: lege stappen zijn één regel hoog en groeien mee met de tekst. Een ingevulde stap verwijderen vraagt een tweede tik; een lege stap gaat meteen weg.
+- Maaltijd: ring met inhoud iets kleiner; lange productnamen worden helemaal getoond, ook bij Recent gebruikt.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.43.0.md).
+
 ## [1.42.0]
 ### Nieuw
 - Totaal altijd in beeld: scrol je de ring uit beeld, dan staat onderin een balkje met het totaal en Opslaan (of Wijziging opslaan).

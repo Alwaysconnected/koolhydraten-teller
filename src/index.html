@@ -49,6 +49,28 @@ button,.scanlab{display:inline-flex;align-items:center;justify-content:center;ga
 .acties{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acties>*{flex:1 1 auto}
 .acties .hoofd{flex:2 1 auto}
+/* 1.43 */
+/* nieuw product: online zoeken op een eigen regel, etiket met camera of galerij als groep */
+#ai-blok .knoppen{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ai-blok #ai-online{grid-column:1/-1}
+#ai-blok .ai-sub{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--mut);margin:4px 0 -2px;white-space:normal}
+#ai-blok .knoppen:has(#ai-etiket[hidden]) .ai-sub{display:none}
+/* historie: dag aantikken */
+.bal[data-dag]{cursor:pointer;border-radius:8px}
+.bal[data-dag]:active{background:var(--chip)}
+.o-uitleg{font-size:12px;color:var(--mut);margin:6px 2px 0}
+section.dag.flits h3{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+/* producten: KH per portie, één sorteerknop, NEVO-uitleg inklapbaar */
+.lijst .kh small.portie{display:block;color:var(--ink);font-weight:600}
+#nevo-uitleg{font-size:13px;color:var(--mut);margin:8px 0 0}
+#nevo-uitleg summary{cursor:pointer}
+/* mijn plannen: lege stap compact, groeit mee met de tekst */
+#hplan #hp-lijst textarea{min-height:42px;resize:none;overflow:hidden}
+/* maaltijd: ring iets kleiner, lange namen helemaal leesbaar */
+#top:not(.leeg) .ring{width:124px;height:124px}
+#top:not(.leeg) #totaal{font-size:34px}
+#m-lijst.kaartjes b{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+#v-maaltijd #rec-lijst button.rec b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 /* 1.42 */
 /* lege maaltijd: kleine ring, geen knoppen */
 #top.leeg .ring{width:84px;height:84px;margin:2px auto 0}
@@ -662,8 +684,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <div class="filters" id="p-filter" role="radiogroup" aria-label="Welke producten">
     <button type="button" role="radio" data-pf="alles" aria-checked="true">Alles</button>
     <button type="button" role="radio" data-pf="fav" aria-checked="false">★ Favorieten</button>
-    <button type="button" role="radio" data-ps="az" aria-checked="true">A-Z</button>
-    <button type="button" role="radio" data-ps="za" aria-checked="false">Z-A</button>
+    <button type="button" id="p-sort" aria-label="Sorteren, tik om om te draaien">A-Z</button>
   </div>
   <ul class="lijst" id="p-lijst"></ul>
   <p class="leeg" id="p-leeg">Je eigen productenlijst is nog leeg. Voeg een product toe via Toevoegen.</p>
@@ -671,7 +692,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <ul class="lijst" id="g-lijst"></ul>
   <div id="g-leeg"><p class="leeg">Je hebt nog geen gerechten opgeslagen.</p><button type="button" class="hoofd" id="g-eerste">Maak je eerste gerecht</button></div>
   <p class="status" id="opslag">Opslag wordt geladen…</p>
-  <p class="status" id="nevo-status" hidden></p>
+  <details id="nevo-uitleg" hidden><summary>Over de algemene producten (NEVO)</summary><p class="status" id="nevo-status"></p></details>
 </section>
 
 <section id="v-nieuw" hidden>
@@ -682,7 +703,8 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <p>Laat Claude de waarden opzoeken of van het etiket lezen. Je controleert ze daarna zelf.</p>
     <div class="knoppen">
       <button type="button" id="ai-online" hidden>Zoek online</button>
-      <label class="scanlab" id="ai-etiket" hidden>Foto van etiket<input id="ai-foto" type="file" accept="image/*" aria-label="Foto van voedingsetiket"></label>
+      <span class="ai-sub">Etiket lezen met een foto</span>
+      <label class="scanlab" id="ai-etiket" hidden>Camera<input id="ai-foto" type="file" accept="image/*" aria-label="Foto van voedingsetiket maken"></label>
     </div>
     <p id="ai-bericht" role="status"></p>
     <ul id="f-bronnen"></ul>
@@ -751,6 +773,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <div class="wissel" role="group" aria-label="Periode"><button type="button" id="o-week" aria-pressed="true">Week</button><button type="button" id="o-maand" aria-pressed="false">Maand</button></div>
   <div id="o-kop"></div>
   <div class="balken" id="o-balken"></div>
+  <p class="o-uitleg">– = niets opgeslagen. 0 = opgeslagen met 0 g. Tik op een dag om de maaltijden te zien.</p>
   <div id="o-moment"></div>
   <div class="kaart" id="delen" style="margin-top:12px">
     <b>Delen, bijvoorbeeld met je diabetesteam</b>
@@ -1089,6 +1112,7 @@ function route() {
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
   for (const a of document.querySelectorAll('nav a, #naar-inst')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
   if (typeof tekenBalk === 'function') tekenBalk();
+  if (v === 'instellingen' && typeof bkTekenLaatst === 'function') bkTekenLaatst();  // vandaag/gisteren klopt ook na middernacht
 }
 addEventListener('hashchange', route);
 
@@ -1745,11 +1769,16 @@ async function liveScanKlaarzetten() {
 
 // ---------- producten ----------
 let pFilter = 'alles', pSort = 'az';
+// KH per standaardportie met de gewone rekenregel (1.43): "11,8 g per glas". Niets bij alleen gram of ml.
+function portieTekst(p) {
+  const e = KH.standaardEenheid(p); if (e === 'g' || e === 'ml') return '';
+  const kh = KH.kh(p, 1, e); return isFinite(kh) ? '<small class="portie">' + esc(fmt(kh)) + ' g per ' + esc(e) + '</small>' : '';
+}
 const pMeer = new Set();  // producten waarvan Meer open staat
 function tekenProducten() {
   const q = $('p-zoek').value.trim();
   document.querySelectorAll('#p-filter [data-pf]').forEach(b => b.setAttribute('aria-checked', b.dataset.pf === pFilter));
-  document.querySelectorAll('#p-filter [data-ps]').forEach(b => b.setAttribute('aria-checked', b.dataset.ps === pSort));
+  $('p-sort').textContent = pSort === 'za' ? 'Z-A ↑' : 'A-Z ↓';
   $('p-aantal').textContent = producten.length + (producten.length === 1 ? ' eigen product' : ' eigen producten');
   // Favorieten: eigen producten én algemene (NEVO) producten die je als favoriet hebt
   let bronnen = pFilter === 'fav' ? favs.map(zoekProduct).filter(Boolean) : producten;
@@ -1761,14 +1790,14 @@ function tekenProducten() {
     const fav = favs.includes(p.id), eigen = !p.nevo;
     const info = [p.nevo ? 'Algemeen (NEVO)' : p.merk, (p.eenheden || []).filter(e => e.gram > 0).slice(0, 3).map(e => e.naam + ' ' + fmt(e.gram) + ' ' + basis(p)).join(', ')].filter(Boolean).map(esc).join(' · ');
     return `<li><button type="button" class="ster" data-ster="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Uit favorieten halen' : 'Zet in favorieten'}: ${esc(p.naam)}">${fav ? '★' : '☆'}</button><div><b>${esc(p.naam)}</b><small>${info}</small></div>` +
-      `<span class="kh">${esc(fmt(p.kh100))} g KH<small>per 100 ${basis(p)}</small></span>` +
+      `<span class="kh">${esc(fmt(p.kh100))} g KH<small>per 100 ${basis(p)}</small>${portieTekst(p)}</span>` +
       `<div class="p-acties"><button type="button" data-pgebruik="${esc(p.id)}">+ Maaltijd</button>${eigen ? `<button type="button" class="meer" data-meer="${esc(p.id)}" aria-expanded="${pMeer.has(p.id)}" aria-label="Meer acties voor ${esc(p.naam)}">${pMeer.has(p.id) ? '⋮ Minder' : '⋮ Meer'}</button><span class="p-meer"${pMeer.has(p.id) ? '' : ' hidden'}><button type="button" data-bewerk="${esc(p.id)}">Wijzig</button><button type="button" data-kopie="${esc(p.id)}">Dupliceer</button><button type="button" class="weg" data-pwis="${esc(p.id)}">Verwijder</button></span>` : ''}</div></li>`;
   }).join('');
 }
 $('p-zoek').addEventListener('input', tekenProducten);
 $('p-filter').addEventListener('click', e => {
-  const f = e.target.closest('[data-pf]'), so = e.target.closest('[data-ps]');
-  if (f) pFilter = f.dataset.pf; if (so) pSort = so.dataset.ps; tekenProducten();
+  const f = e.target.closest('[data-pf]'), so = e.target.closest('#p-sort');
+  if (f) pFilter = f.dataset.pf; if (so) pSort = pSort === 'za' ? 'az' : 'za'; tekenProducten();
 });
 $('p-lijst').addEventListener('click', async e => {
   const mr = e.target.closest('[data-meer]');
@@ -1949,8 +1978,18 @@ function tekenHistorie() {
   $('h-zoekrij').hidden = !alle.length;
   $('h-gevonden').hidden = !q.trim();
   $('h-gevonden').textContent = gevonden.length ? gevonden.length + (gevonden.length === 1 ? ' maaltijd' : ' maaltijden') + ' gevonden' : 'Niets gevonden voor "' + q.trim() + '"';
-  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}${m.notitie ? '<p class="h-extra"><b>Notitie:</b> ' + esc(m.notitie) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-haanpas="${esc(m.id)}">Aanpassen</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
+  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag" data-dag="${esc(d.datum)}" style="scroll-margin-top:calc(var(--kop,64px) + 8px)"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}${m.notitie ? '<p class="h-extra"><b>Notitie:</b> ' + esc(m.notitie) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-haanpas="${esc(m.id)}">Aanpassen</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
 }
+// Dag in de grafiek aantikken: naar de maaltijden van die dag (1.43)
+function naarDag(datum) {
+  if ($('h-zoek').value) { $('h-zoek').value = ''; tekenHistorie(); }
+  const sec = $('h-lijst').querySelector(`section.dag[data-dag="${datum}"]`); if (!sec) return;
+  sec.querySelectorAll('details').forEach(d => d.open = true);
+  sec.scrollIntoView({block: 'start', behavior: 'smooth'});
+  sec.classList.add('flits'); setTimeout(() => sec.classList.remove('flits'), 1500);
+}
+$('o-balken').addEventListener('click', e => { const b = e.target.closest('[data-dag]'); if (b) naarDag(b.dataset.dag); });
+$('o-balken').addEventListener('keydown', e => { const b = e.target.closest('[data-dag]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); naarDag(b.dataset.dag); } });
 $('h-zoek').addEventListener('input', () => {
   tekenHistorie();
   // Bij zoeken de gevonden maaltijden meteen openklappen
@@ -1961,11 +2000,11 @@ function tekenOverzicht() {
   const dagen = KH.dagTotalen(maaltijden, new Date(), n), gem = KH.gemiddelde(dagen);
   const max = Math.max(1, ...dagen.map(d => d.totaal));
   const metData = dagen.filter(d => d.heeft).length;
-  $('o-kop').innerHTML = `<div><b>${esc(fmt(gem))} g</b><span>gemiddeld per dag (dagen met invoer)</span></div><div><b>${metData} van ${n}</b><span>dagen met invoer</span></div>`;
+  $('o-kop').innerHTML = `<div><b>${esc(fmt(gem))} g</b><span>gemiddeld per dag, alleen dagen met invoer</span></div><div><b>${metData} van ${n}</b><span>dagen met invoer</span></div>`;
   $('o-balken').innerHTML = dagen.slice().reverse().map(d => {
     const dt = new Date(d.datum + 'T12:00');
     const lab = dt.toLocaleDateString('nl-NL', periode === 'week' ? {weekday: 'short', day: 'numeric'} : {day: 'numeric', month: 'short'});
-    return `<div class="bal${d.heeft ? '' : ' leeg'}"><span>${esc(lab)}</span><i style="width:${d.heeft ? Math.max(1, d.totaal / max * 100) : 0}%"></i><span>${d.heeft ? esc(fmt(d.totaal)) : '–'}</span></div>`;
+    return `<div class="bal${d.heeft ? '' : ' leeg'}"${d.heeft ? ` data-dag="${d.datum}" role="button" tabindex="0" aria-label="${esc(lab)}: ${esc(fmt(d.totaal))} g, toon maaltijden"` : ''}><span>${esc(lab)}</span><i style="width:${d.heeft ? Math.max(1, d.totaal / max * 100) : 0}%"></i><span>${d.heeft ? esc(fmt(d.totaal)) : '–'}</span></div>`;
   }).join('');
   tekenPerMoment();
 }
@@ -2540,7 +2579,7 @@ async function laadNevo() {
     let metMaten = 0;
     if (pj && pj.codes) nevo.forEach(p => { const en = pj.codes[p.id.replace('nevo-', '')]; if (en) { KH.metPortie(p, en); if (p.eenheden.length) metMaten++; } else if (p.gPerMl) p.dichtheidBron = 'app'; });
     else nevo.forEach(p => { if (p.gPerMl) p.dichtheidBron = 'app'; });
-    $('nevo-status').textContent = nevo.length + ' algemene producten uit NEVO-online (RIVM) doorzoekbaar bij Maaltijd' + (metMaten ? ', waarvan ' + metMaten + ' met maten zoals snee of glas uit Portie-online (RIVM)' : '') + '. Deze waarden kun je niet wijzigen. Wil je eigen eenheden, neem het product dan over in je eigen lijst.'; $('nevo-status').hidden = false;
+    $('nevo-status').textContent = nevo.length + ' algemene producten uit NEVO-online (RIVM) doorzoekbaar bij Maaltijd' + (metMaten ? ', waarvan ' + metMaten + ' met maten zoals snee of glas uit Portie-online (RIVM)' : '') + '. Deze waarden kun je niet wijzigen. Wil je eigen eenheden, neem het product dan over in je eigen lijst.'; $('nevo-uitleg').hidden = false;
     if (pj && pj.bron) { $('portie-bron').textContent = String(pj.bron) + ' Maten en dichtheden ongewijzigd overgenomen.'; $('portie-blok').hidden = false; }
     // Zelfde tekst als in de lijst, alleen de aanvulling van de app als apart stukje eronder
     const nb = String(j.bron || 'Nederlands Voedingsstoffenbestand, NEVO-online, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie: CC BY 4.0.');
@@ -2747,9 +2786,12 @@ function planRegel(t) {
   const li = document.createElement('li');
   li.innerHTML = '<div class="hp-r1"><span class="nr"></span><textarea rows="2" maxlength="' + KH.PLAN_STAP_MAX + '" aria-label="Stap"></textarea></div>' +
     '<div class="hp-r2"><button type="button" data-hp="op" aria-label="Stap omhoog">↑</button><button type="button" data-hp="neer" aria-label="Stap omlaag">↓</button><button type="button" data-hp="weg">Verwijderen</button></div>';
-  li.querySelector('textarea').value = t || '';
+  const ta = li.querySelector('textarea'); ta.value = t || ''; ta.rows = 1;
   return li;
 }
+// Tekstvak zo hoog als de tekst: leeg is één regel, ingevuld groeit hij mee (1.43)
+function planHoogte(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+$('hp-lijst').addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') planHoogte(e.target); });
 function planNummers() {
   const rijen = [...$('hp-lijst').children];
   rijen.forEach((li, i) => {
@@ -2758,6 +2800,7 @@ function planNummers() {
     li.querySelector('[data-hp=op]').disabled = i === 0; li.querySelector('[data-hp=neer]').disabled = i === rijen.length - 1;
   });
   $('hp-stap-erbij').disabled = rijen.length >= KH.PLAN_MAX_STAPPEN;
+  requestAnimationFrame(() => rijen.forEach(li => planHoogte(li.querySelector('textarea'))));
 }
 function planInvoer() {
   return KH.schoonPlanObj({stappen: [...$('hp-lijst').querySelectorAll('textarea')].map(t => t.value), naam: $('hp-naam').value, tel: $('hp-tel').value, gecontroleerd: $('hp-contr').value});
@@ -2802,7 +2845,11 @@ $('hp-lijst').addEventListener('click', e => {
   const li = b.closest('li'), lijst = $('hp-lijst');
   if (b.dataset.hp === 'op' && li.previousElementSibling) lijst.insertBefore(li, li.previousElementSibling);
   else if (b.dataset.hp === 'neer' && li.nextElementSibling) lijst.insertBefore(li.nextElementSibling, li);
-  else if (b.dataset.hp === 'weg') { li.remove(); if (!lijst.children.length) lijst.appendChild(planRegel('')); }
+  else if (b.dataset.hp === 'weg') {
+    // Ingevulde stap: eerst een tweede tik, zodat een instructie niet per ongeluk verdwijnt
+    if (li.querySelector('textarea').value.trim() && !tweeTik(b, 'Stap wissen? Tik nog een keer')) return;
+    li.remove(); if (!lijst.children.length) lijst.appendChild(planRegel(''));
+  }
   planNummers();
   if (b.dataset.hp !== 'weg' && !b.disabled) b.focus();
 });
