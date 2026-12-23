@@ -125,7 +125,8 @@
   // 1.45: een NEVO-product dat je als eigen product hebt overgenomen maar één keer tonen.
   // Dubbel = zelfde naam, zelfde koolhydraten en (sinds 1.45.1) zelfde basis (per 100 g of per 100 ml).
   KH.zonderDubbel = function (lijst) {
-    const sleutel = p => KH.norm(p.naam) + '|' + p.kh100 + '|' + (p.basis === 'ml' ? 'ml' : 'g');
+    // Hoofdletters, accenten en dubbele spaties tellen niet mee (1.45.2)
+    const sleutel = p => KH.norm(p.naam).replace(/\s+/g, ' ') + '|' + p.kh100 + '|' + (p.basis === 'ml' ? 'ml' : 'g');
     const eigen = new Set(lijst.filter(p => !p.nevo).map(sleutel));
     return lijst.filter(p => !p.nevo || !eigen.has(sleutel(p)));
   };

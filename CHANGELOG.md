@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.45.2]
+### Gerepareerd
+- Zoeken: een eigen product met een dubbele spatie in de naam (bijvoorbeeld "Melk  halfvol") wordt nu ook als hetzelfde gezien als het NEVO-product. Hoofdletters, accenten en 4,7 tegen 4,70 gingen al goed.
+### Gecontroleerd, ongewijzigd
+- Een back-up uit 1.43 terugzetten in 1.45: alles komt terug, zonder fouten. Recent gebruikt en de herinnering op de telefoon blijven staan, omdat die nog niet in een 1.43-back-up zitten.
+- Zoeken met en zonder accenten en hoofdletters (Crème fraîche, Creme fraiche, PINDAKAAS) geeft dezelfde resultaten.
+- Alle instellingen in de app worden nog gebruikt.
+- Berekeningen: ongewijzigd. 478 rekentests (4 nieuw), 25/25 (1.45) en 12/12 (back-up 1.43 terugzetten) geslaagd.
+
 ## [1.45.1]
 ### Gerepareerd
 - Zoeken: een NEVO-product wordt alleen als dubbel verborgen als je eigen product dezelfde naam, dezelfde koolhydraten én dezelfde basis heeft (per 100 g of per 100 ml). Een eigen product per 100 ml verbergt dus geen NEVO-product per 100 g meer.

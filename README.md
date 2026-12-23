@@ -49,7 +49,7 @@ Alle wijzigingen per versie staan in [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 474 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.45.1 |
+| `test/kh-core.test.js` | 478 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.45.2 |
 | `testrapporten/` | Per versie wat er getest is en wat nog op de telefoon getest moet worden (vanaf 1.38.5) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
@@ -96,10 +96,10 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 
 Toestand bij 1.45 ten opzichte van 1.37.3:
 - **Rekenfuncties ongewijzigd:** koolhydraten per hoeveelheid, omrekenen naar gram, totalen, afronden en deel van de pan zijn niet aangepast.
-- **Bijgekomen:** 20 nieuwe functies, onder andere voor plannen, back-up en herinnering, notities, delen als PDF of CSV, zoeken in de historie, de SHA-256-controle en (1.45) `KH.zonderDubbel` voor dubbele zoekresultaten (vergelijkt naam, koolhydraten en basis g/ml).
+- **Bijgekomen:** 20 nieuwe functies, onder andere voor plannen, back-up en herinnering, notities, delen als PDF of CSV, zoeken in de historie, de SHA-256-controle en (1.45) `KH.zonderDubbel` voor dubbele zoekresultaten (vergelijkt naam zonder hoofdletters, accenten en dubbele spaties, koolhydraten en basis g/ml).
 - **Vervangen:** 2 regels in de back-up, zodat ook de plannen in stappen worden meegenomen.
 - **Raakt aan rekenen, maar verandert geen uitkomst:** `KH.hoeveelheidGoed` (1.38) weigert hoeveelheden boven 5 kg. `KH.ontschaal` (1.40) rekent bij het aanpassen van een maaltijd met deel van de pan de portie terug naar de hele pan, met dezelfde bestaande deelfactor.
-- **Tests:** de 454 rekentests van vóór 1.44 geven nog precies dezelfde uitkomst; er zijn er 20 bijgekomen (474 bij 1.45.1).
+- **Tests:** de 454 rekentests van vóór 1.44 geven nog precies dezelfde uitkomst; er zijn er 24 bijgekomen (478 bij 1.45.2).
 
 Staat in de changelog "Berekeningen: ongewijzigd", dan gaat dat over de uitkomsten van de berekeningen, niet over het hele bestand.
 

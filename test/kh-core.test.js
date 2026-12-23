@@ -756,6 +756,10 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
   const melkEigen = { id: 'e3', naam: 'Melk halfvol', kh100: 4.7, basis: 'ml' }, melkNevoG = { id: 'n4', naam: 'Melk halfvol', kh100: 4.7, nevo: true }, melkNevoMl = { ...melkNevoG, id: 'n5', basis: 'ml' };
   is('dubbel: andere basis blijft (ml tegen g)', KH.zonderDubbel([melkEigen, melkNevoG]).map(p => p.id), ['e3', 'n4']);
   is('dubbel: zelfde basis ml weg', KH.zonderDubbel([melkEigen, melkNevoMl]).map(p => p.id), ['e3']);
+  is('dubbel: twee spaties en hoofdletters', KH.zonderDubbel([{ ...melkEigen, naam: 'MELK  halfvol' }, melkNevoMl]).map(p => p.id), ['e3']);
+  is('dubbel: accenten', KH.zonderDubbel([{ id: 'e9', naam: 'Crème fraîche', kh100: 3 }, { id: 'n9', naam: 'Creme fraiche', kh100: 3, nevo: true }]).map(p => p.id), ['e9']);
+  is('dubbel: 4,70 is 4,7', KH.zonderDubbel([{ ...melkEigen, kh100: KH.getal('4,70') }, melkNevoMl]).map(p => p.id), ['e3']);
+  is('zoeken: accent maakt niet uit', [KH.norm('Crème fraîche'), KH.norm('PINDAKAAS')], ['creme fraiche', 'pindakaas']);
   is('dubbel: g tegen ml andersom blijft', KH.zonderDubbel([{ ...eigen }, { ...n1, basis: 'ml' }]).map(p => p.id), ['e1', 'n1']);
 }
 
