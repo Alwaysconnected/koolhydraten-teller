@@ -13,12 +13,13 @@ Android-app (Capacitor 8, HTML/JS) om koolhydraten te tellen als hulpmiddel bij 
 - **Eigen producten & controle:** zelf toevoegen, dupliceren of streepjescode scannen. Elk nieuw of gewijzigd product gaat eerst langs het controlescherm "Klopt dit?".
 - **Streepjescode scannen & Open Food Facts:** live met de camera (Google Play-services) of via een foto uit de galerij (fallback: foto maken). Onbekende codes worden optioneel opgezocht via Open Food Facts (API v2) — hiervoor is internet nodig.
 - **Offline etiket lezen:** foto van de voedingswaardetabel lokaal uitlezen met Google ML Kit (altijd ter controle).
-- **Historie & overzichten:** maaltijden met datum, tijd en moment (Ontbijt, Lunch, Avondeten, Tussendoor en Hypo). Dagtotalen, week- en maandoverzicht en gemiddelden per moment.
+- **Historie & overzichten:** maaltijden met datum, tijd, moment (Ontbijt, Lunch, Avondeten, Tussendoor en Hypo) en een korte notitie. Dagtotalen, week- en maandoverzicht en gemiddelden per moment. Zoeken in de historie, een opgeslagen maaltijd aanpassen of opnieuw gebruiken, een verwijderde maaltijd 8 seconden lang terugzetten, en een overzicht delen als PDF of CSV.
 - **Recent gebruikt, favorieten & gerechten:** veelgebruikte producten en vaste combinaties in één tik toevoegen.
-- **Mijn plannen:** eigen Hypo- en Hyper-plan invoeren (alleen weergave van je eigen tekst, geen berekening of advies).
+- **Mijn plannen:** eigen Hypo- en Hyper-plan in stappen, met contactpersoon en belknop (alleen weergave van je eigen tekst, geen berekening of advies).
+- **Snelkoppelingen:** icoon ingedrukt houden geeft Scannen en Mijn hypoplan.
 - **Logboek:** overzicht van alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
-- **Instellingen & privacy:** optioneel profiel (naam), optionele biometrische/PIN-vergrendeling en handmatige back-up/export (alleen eigen producten, gerechten of volledige back-up) met veiligheidskopie vóór terugzetten. Automatische Android-cloudback-up staat uit (`allowBackup="false"`).
-- **Updates:** optioneel automatisch zoeken naar nieuwere NEVO-/Portie-lijsten en app-releases via GitHub.
+- **Instellingen & privacy:** optioneel profiel (naam), optionele biometrische/PIN-vergrendeling en handmatige back-up/export (alleen eigen producten, gerechten of volledige back-up) met veiligheidskopie vóór terugzetten. Een volledige back-up bevat ook plannen, notities, Recent gebruikt en de back-upherinnering (instelbaar: elke 7, 14 of 30 dagen, of uit). Automatische Android-cloudback-up staat uit (`allowBackup="false"`).
+- **Updates:** optioneel automatisch zoeken naar nieuwere NEVO-/Portie-lijsten en app-releases via GitHub. Een nieuwe app-versie wordt alleen geïnstalleerd als de SHA-256-controlesom klopt met die op GitHub.
 
 Alle gegevens blijven op je telefoon. De app werkt offline, behalve voor Open Food Facts en het controleren/ophalen van updates.
 
@@ -48,7 +49,8 @@ Alle wijzigingen per versie staan in [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 390 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.38.3 |
+| `test/kh-core.test.js` | 471 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.45.0 |
+| `testrapporten/` | Per versie wat er getest is en wat nog op de telefoon getest moet worden (vanaf 1.38.5) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |
 | `scripts/nevo_naar_json.py` | Zet een nieuw NEVO-bestand van het RIVM om naar `data/nevo.json` |
 | `scripts/maak-icoon.py` | Tekent het app-icoon en opstartscherm (Python met Pillow) |
@@ -74,9 +76,10 @@ Elke APK die wordt uitgegeven krijgt een eigen nummer; hetzelfde nummer wordt no
 
 ## Werkwijze bij wijzigingen
 
-1. Eerst testen met nepdata: `npm test` moet slagen.
-2. GitHub bouwt de APK; installeer die en test met echte producten.
-3. Pas daarna de volgende stap.
+1. Grotere wijzigingen eerst op een aparte tak (bijvoorbeeld `versie-145`). Alles wat op `main` komt, wordt meteen een openbare release.
+2. Testen met nepdata: `npm test` moet slagen, plus de schermtests in de browser. Wat getest is staat in `testrapporten/v<versie>.md`.
+3. Pas na akkoord naar `main`. GitHub bouwt de APK; installeer die en test met echte producten.
+4. Pas daarna de volgende stap.
 
 Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android SDK, dan `npm ci`, `npm run sync` en in `android/` het commando `./gradlew assembleDebug`.
 
@@ -86,6 +89,19 @@ Zelf lokaal bouwen (alleen nodig zonder GitHub): Node 22, JDK 21 en de Android S
 - **Koolhydraten rekent de app zelf uit**, nooit Claude. Ook bij de bordfoto noemt Claude alleen wat er op het bord ligt en hoeveel gram dat geschat is; de app rekent met NEVO.
 - **Alles gaat langs controle.** Nieuwe of gewijzigde producten via het scherm "Klopt dit?", een bordfoto pas na een vinkje. Schattingen blijven in historie en logboek als schatting zichtbaar.
 - **NEVO-waarden worden niet gewijzigd.** Wel kun je NEVO-dranken in ml invullen: NEVO geeft dranken per 100 g, de app rekent ml om naar gram met een eigen schatting van het soortelijk gewicht (tabel `KH.DICHTHEID` in `src/kh-core.js`, bijvoorbeeld cola met suiker 1,04 g/ml, melk 1,03, bier 1,01, wijn 0,99). Die schatting is van deze app, niet van het RIVM, en staat zo in de app vermeld. Onverdunde siroop en advocaat krijgen geen ml-keuze, omdat het gewicht per ml daar te onzeker is. Wil je eenheden bij een NEVO-product, dan neem je het over als eigen product.
+
+## Rekenregels en `kh-core.js`
+
+`src/kh-core.js` bevat de rekenregels, maar ook andere hulpfuncties: zoeken, controles, back-up, plannen, PDF en CSV. Daarom verandert het bestand bij veel nieuwe versies, ook als de berekeningen gelijk blijven.
+
+Toestand bij 1.45 ten opzichte van 1.37.3:
+- **Rekenfuncties ongewijzigd:** koolhydraten per hoeveelheid, omrekenen naar gram, totalen, afronden en deel van de pan zijn niet aangepast.
+- **Bijgekomen:** 20 nieuwe functies, onder andere voor plannen, back-up en herinnering, notities, delen als PDF of CSV, zoeken in de historie, de SHA-256-controle en (1.45) `KH.zonderDubbel` voor dubbele zoekresultaten.
+- **Vervangen:** 2 regels in de back-up, zodat ook de plannen in stappen worden meegenomen.
+- **Raakt aan rekenen, maar verandert geen uitkomst:** `KH.hoeveelheidGoed` (1.38) weigert hoeveelheden boven 5 kg. `KH.ontschaal` (1.40) rekent bij het aanpassen van een maaltijd met deel van de pan de portie terug naar de hele pan, met dezelfde bestaande deelfactor.
+- **Tests:** de 454 rekentests van vóór 1.44 geven nog precies dezelfde uitkomst; er zijn er 17 bijgekomen (471).
+
+Staat in de changelog "Berekeningen: ongewijzigd", dan gaat dat over de uitkomsten van de berekeningen, niet over het hele bestand.
 
 ## Open Food Facts
 
@@ -114,9 +130,6 @@ python3 scripts/nevo_naar_json.py NEVO2025_v9.0.csv data/nevo.json "2025/9.0"
 ```
 
 Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app haalt hem dan op bij Instellingen > *Lijsten NEVO en Portie* > *Zoek nieuwe lijsten* (zie Nieuw in 1.33). Zorg dat `versie` in het bestand hoger is dan de vorige, anders ziet de app hem niet als nieuw.
-
-## Nog te doen (ideeën)
-
 
 ## Nieuw in 1.11
 
@@ -296,3 +309,7 @@ Zet daarna `data/nevo.json` (en eventueel `data/portie.json`) op `main`. De app 
 - **Help** in drie groepen: Dagelijks gebruik, Gegevens en instellingen, Veiligheid.
 - **Tandwiel** bovenin is blauw gemarkeerd als je in Instellingen of Help bent.
 - Berekeningen ongewijzigd: totalen worden met niet-afgeronde waarden berekend en pas aan het eind op één decimaal afgerond.
+
+## Vanaf 1.38
+
+Wat er per versie nieuw is, staat in [CHANGELOG.md](CHANGELOG.md), met een testrapport per versie in `testrapporten/`.
