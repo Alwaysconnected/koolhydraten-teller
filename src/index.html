@@ -2652,29 +2652,37 @@ $('lijst-bijwerken').addEventListener('click', async () => {
   m.style.color = ''; m.textContent = 'Bijgewerkt. De nieuwe lijst is meteen te gebruiken.'; melding('Lijst bijgewerkt');
 });
 // ---------- Automatisch zoeken naar updates ----------
-// Bij opstarten, hooguit eens per 20 uur en alleen in de app. Lijsten die kloppen worden meteen geïnstalleerd;
-// een nieuwe app-versie wordt gemeld (installeren vraagt Android altijd zelf te bevestigen). Zonder internet gebeurt er niets.
-const LS_AUTO = 'kh-update-auto', LS_AUTO_LAATST = 'kh-update-laatst';
+// Alleen in de app. Een nieuwe app-versie zoekt hij bij elke start (sinds 1.45.3); de lijsten NEVO en Portie
+// hooguit eens per 20 uur. Lijsten die kloppen worden meteen geïnstalleerd; een nieuwe app-versie wordt gemeld
+// (installeren vraagt Android altijd zelf te bevestigen). Tik je op Later, dan komt de balk voor die versie pas
+// na 20 uur terug. Zonder internet gebeurt er niets.
+const LS_AUTO = 'kh-update-auto', LS_AUTO_LAATST = 'kh-update-laatst', LS_UPD_LATER = 'kh-update-later', TWINTIG_UUR = 20 * 3600 * 1000;
+let bannerVersie = '';
 async function automatischZoeken() {
   if (!isApp || !lsGet(LS_AUTO, true)) return;
   const nu = Date.now();
-  if (nu - (+lsGet(LS_AUTO_LAATST, 0) || 0) < 20 * 3600 * 1000) return;
-  let gelukt = false;
+  if (nu - (+lsGet(LS_AUTO_LAATST, 0) || 0) >= TWINTIG_UUR) {
+    try {
+      const {nieuw} = await zoekLijsten(); lsSet(LS_AUTO_LAATST, nu);
+      if (Object.keys(nieuw).length) {
+        const welke = await installeerLijsten(nieuw, true);
+        if (welke) melding('Nieuwe lijst geïnstalleerd: ' + welke.map(s => LIJSTEN[s].naam + ' ' + lijstInfo[s].versie).join(', '));
+      }
+    } catch (e) {}
+  }
   try {
-    const {nieuw} = await zoekLijsten(); gelukt = true;
-    if (Object.keys(nieuw).length) {
-      const welke = await installeerLijsten(nieuw, true);
-      if (welke) melding('Nieuwe lijst geïnstalleerd: ' + welke.map(s => LIJSTEN[s].naam + ' ' + lijstInfo[s].versie).join(', '));
+    const n = await zoekAppVersie();
+    if (n) {
+      toonAppVersie(n);
+      const later = lsGet(LS_UPD_LATER, null);
+      if (later && later.versie === n.versie && nu - (+later.tijd || 0) < TWINTIG_UUR) return;
+      bannerVersie = n.versie;
+      $('upd-banner-tekst').textContent = 'Nieuwe versie ' + n.versie + ' staat klaar.'; $('upd-banner').hidden = false;
     }
   } catch (e) {}
-  try {
-    const n = await zoekAppVersie(); gelukt = true;
-    if (n) { toonAppVersie(n); $('upd-banner-tekst').textContent = 'Nieuwe versie ' + n.versie + ' staat klaar.'; $('upd-banner').hidden = false; }
-  } catch (e) {}
-  if (gelukt) lsSet(LS_AUTO_LAATST, nu);
 }
 $('upd-banner-ja').addEventListener('click', () => { $('upd-banner').hidden = true; location.hash = '#instellingen'; setTimeout(() => { $('upd-sectie').scrollIntoView({block: 'center'}); $('upd-installeer').click(); }, 150); });
-$('upd-banner-nee').addEventListener('click', () => { $('upd-banner').hidden = true; });
+$('upd-banner-nee').addEventListener('click', () => { $('upd-banner').hidden = true; if (bannerVersie) lsSet(LS_UPD_LATER, {versie: bannerVersie, tijd: Date.now()}); });
 $('upd-auto').addEventListener('change', e => { lsSet(LS_AUTO, e.target.checked); if (e.target.checked) { lsSet(LS_AUTO_LAATST, 0); automatischZoeken(); } });
 $('lijst-annuleer').addEventListener('click', () => { lijstNieuw = null; $('lijst-controle').hidden = true; });
 async function startAI() {

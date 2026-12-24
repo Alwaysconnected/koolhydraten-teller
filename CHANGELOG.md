@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.45.3]
+### Gewijzigd
+- Automatisch bijwerken: de app zoekt nu bij elke start naar een nieuwe app-versie (was hooguit eens per 20 uur). Is er een nieuwe, dan staat bovenin de balk met Installeren en Later.
+- Tik je op Later, dan komt de balk voor die versie pas na 20 uur terug. Komt er intussen een nog nieuwere versie, dan zie je die meteen.
+- De lijsten NEVO en Portie zoekt de app nog steeds hooguit eens per 20 uur.
+- Installeren vraagt Android altijd zelf te bevestigen. Berekeningen: ongewijzigd. 478 rekentests, 9/9 controles van het bijwerken (nagebootst in de browser), 25/25 (1.45) en 53/53 (1.44) geslaagd.
+
 ## [1.45.2]
 ### Gerepareerd
 - Zoeken: een eigen product met een dubbele spatie in de naam (bijvoorbeeld "Melk  halfvol") wordt nu ook als hetzelfde gezien als het NEVO-product. Hoofdletters, accenten en 4,7 tegen 4,70 gingen al goed.
