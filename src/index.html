@@ -6,6 +6,10 @@
 <title>Koolhydraten-Teller</title>
 <link rel="icon" href="icoon.png">
 <meta name="claude:search" content="Een Nederlandse koolhydraten-teller voor de telefoon. Je bouwt een eigen productendatabase met koolhydraten per 100 gram en eenheden zoals een snee of stuk, stelt een maaltijd samen en de app telt de koolhydraten op. Maaltijden worden met datum en tijd bewaard in een historie, elke wijziging komt in een logboek en nieuwe producten gaan eerst langs een controlescherm. Lijkt op een eetdagboek of koolhydratenteller.">
+<script>
+// Gekozen weergave (1.46) al vóór het tekenen toepassen, zodat het scherm niet eerst in de andere kleur opflitst
+try { const w = JSON.parse(localStorage.getItem('kh-weergave')); if (w === 'light' || w === 'dark') document.documentElement.dataset.theme = w; } catch (e) {}
+</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f8fb,#0a1220);--card:light-dark(#ffffff,#111c2c);--ink:light-dark(#15253d,#e6edf5);--mut:light-dark(#5a6a7e,#97a7bb);
@@ -800,6 +804,11 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <label for="pr-naam" style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 2px 6px">Je naam <span style="font-weight:400">(mag leeg)</span></label>
     <div class="rij"><input id="pr-naam" autocomplete="given-name" placeholder="bv. Pieter" maxlength="40"><button type="button" id="pr-bewaar">Bewaar</button></div>
     <p class="leeg" style="margin:8px 0 0;font-size:13px">Alleen voor een persoonlijke begroeting. Je naam blijft op deze telefoon en gaat mee in je back-up.</p>
+  </div>
+  <h3 class="kop">Weergave</h3>
+  <div class="kaart">
+    <label class="bk-int" style="margin:0"><span>Licht of donker</span><select id="weergave"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select></label>
+    <p class="leeg" style="margin:8px 0 0;font-size:13px">Automatisch volgt de instelling van je telefoon.</p>
   </div>
   <div id="slot-sectie" hidden>
     <h3 class="kop">Beveiliging</h3>
@@ -2405,6 +2414,24 @@ $('pr-bewaar').addEventListener('click', () => {
   melding(n ? 'Hoi ' + n + '!' : 'Naam verwijderd');
 });
 $('pr-naam').addEventListener('keydown', e => { if (e.key === 'Enter') $('pr-bewaar').click(); });
+
+// ---------- weergave: automatisch, licht of donker (1.46) ----------
+const LS_WG = 'kh-weergave';
+const weergave = () => { const w = lsGet(LS_WG, 'auto'); return w === 'light' || w === 'dark' ? w : 'auto'; };
+// De stroken achter de statusbalk en navigatiebalk zijn van Android; die gaan via de plugin mee
+async function weergaveBalken() {
+  if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+  try { await plugin('Weergave').zet({stand: weergave()}); await plugin('SystemBars').setStyle({style: 'DEFAULT'}); } catch (e) {}
+}
+$('weergave').value = weergave();
+$('weergave').addEventListener('change', () => {
+  const w = $('weergave').value; lsSet(LS_WG, w);
+  if (w === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = w;
+  weergaveBalken();
+});
+if (weergave() !== 'auto') weergaveBalken();
+// Wisselt de telefoon zelf van licht naar donker, dan de iconen in de balken opnieuw laten bepalen
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', weergaveBalken);
 
 // ---------- vergrendeling (optioneel, standaard uit) ----------
 const LS_SLOT = 'kh-vergrendeling', SLOT_NA_MS = 60000;
