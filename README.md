@@ -19,6 +19,7 @@ Android-app (Capacitor 8, HTML/JS) om koolhydraten te tellen als hulpmiddel bij 
 - **Snelkoppelingen:** icoon ingedrukt houden geeft Scannen en Mijn hypoplan.
 - **Logboek:** overzicht van alles wat is toegevoegd, gewijzigd, verwijderd of opgeslagen.
 - **Weergave:** automatisch (volgt de telefoon), licht of donker, te kiezen in Instellingen.
+- **Menu (☰) bovenin:** Instellingen, Help en Over deze app, elk op een eigen scherm.
 - **Instellingen & privacy:** optioneel profiel (naam), optionele biometrische/PIN-vergrendeling en handmatige back-up/export (alleen eigen producten, gerechten of volledige back-up) met veiligheidskopie vóór terugzetten. Een volledige back-up bevat ook plannen, notities, Recent gebruikt en de back-upherinnering (instelbaar: elke 7, 14 of 30 dagen, of uit). Automatische Android-cloudback-up staat uit (`allowBackup="false"`).
 - **Updates:** optioneel automatisch zoeken via GitHub: bij elke start naar een nieuwe app-versie, en hooguit eens per 20 uur naar nieuwere NEVO-/Portie-lijsten. Een nieuwe app-versie wordt alleen geïnstalleerd als de SHA-256-controlesom klopt met die op GitHub.
 

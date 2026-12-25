@@ -132,8 +132,7 @@ body.balk #melding,body.balk #ongedaan{bottom:calc(140px + env(safe-area-inset-b
 .appbalk h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .appbalk .versie{font-size:12px;opacity:.65;font-variant-numeric:tabular-nums}
 .appbalk .rechts{display:flex;align-items:center;gap:10px}
-#naar-inst{color:#fff;opacity:.85;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:50%}
-#naar-inst[aria-current=page]{opacity:1;background:rgba(255,255,255,.14)}
+#naar-menu{color:#fff;opacity:.85;min-height:0;padding:0;background:none;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:50%}
 #v-instellingen h3.kop{margin-top:18px}
 #v-instellingen .kaart+h3.kop,#v-instellingen div+h3.kop{margin-top:20px}
 /* tabbalk onderin, met icoontjes */
@@ -391,10 +390,6 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 .help ul{margin:0;padding:0 16px 12px 32px;font-size:14px;line-height:1.5;color:var(--ink)}
 .help li+li{margin-top:6px}
 .over{background:var(--card);border-radius:16px;box-shadow:var(--sch);overflow:hidden}
-.over summary{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--ink)}
-.over summary::-webkit-details-marker{display:none}
-.over summary span:last-child{color:var(--mut);font-weight:400}
-.over[open] summary{border-bottom:1px solid var(--line)}
 .over dl{margin:0;padding:4px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr)}
 .over dt{font-size:11px;font-weight:600;color:var(--mut);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
 .over dd{margin:2px 0 0;font-size:13px;color:var(--ink)}
@@ -496,7 +491,7 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 .appbalk h1 em,.slot-in h2 em{font-style:normal;color:var(--geel)}
 .appbalk h1{font-weight:800;font-size:19px;color:light-dark(#fff,#d5dee9)}
 .appbalk h1 em{color:light-dark(var(--geel),#e3b84a)}
-.appbalk .versie,#naar-inst,#naar-plan{color:light-dark(#fff,#b9c6d6)}
+.appbalk .versie,#naar-menu,#naar-plan{color:light-dark(#fff,#b9c6d6)}
 .appbalk .versie{opacity:.8}
 #top{background:linear-gradient(155deg,var(--held1),var(--held2));color:#fff;box-shadow:0 8px 24px light-dark(rgba(47,128,212,.18),rgba(0,0,0,0))}
 #top .lab,#top .getal span,#top p.hint,#top .extra,#m-deel{color:rgba(255,255,255,.88)}
@@ -562,7 +557,14 @@ button,.scanlab,nav a,.momenten button,.filters button{font-weight:700}
 input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-margin-bottom:120px}
 
 /* 1.37 */
-#naar-inst[aria-current=page]{opacity:1;background:var(--accz);color:var(--acc)}
+#naar-menu.actief,#naar-menu[aria-expanded=true]{opacity:1;background:var(--accz);color:var(--acc)}
+/* menu bovenin (☰): Instellingen, Help en Over deze app. De laag vangt een tik ernaast op, zodat je niet per ongeluk iets eronder raakt */
+#menu{position:fixed;inset:0;z-index:22}
+#menu-lijst{position:absolute;width:220px;max-width:calc(100% - 24px);padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#menu-lijst a{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:12px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+#menu-lijst a .ic{color:var(--mut)}
+#menu-lijst a[aria-current=page]{background:var(--accz);color:var(--acc)}
+#menu-lijst a[aria-current=page] .ic{color:inherit}
 .help-groep{margin:16px 2px 8px!important;font-size:13px;font-weight:800;color:var(--ink)!important}
 .bk-inhoud{margin:0 0 12px;font-size:14px}
 .bk-inhoud summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0}
@@ -598,7 +600,12 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 </svg>
 
-<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hypo- en hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Plannen</span></button><a href="#instellingen" id="naar-inst" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a></span></div></div>
+<div class="appbalk"><div class="wrap"><h1><img class="logo" src="icoon.png" alt=""><span class="tw"><span>Koolhydraten-<em>Teller</em></span></span></h1><span class="rechts"><button type="button" id="naar-plan" aria-label="Mijn hypo- en hyperplan openen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M12 10v5M12 18h.01"/></svg><span class="hp-lab">Plannen</span></button><button type="button" id="naar-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div></div>
+<div id="menu" hidden><div id="menu-lijst">
+  <a href="#instellingen"><svg viewBox="0 0 24 24" class="ic" style="stroke:none" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Instellingen</a>
+  <a href="#help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg>Help</a>
+  <a href="#over"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Over deze app</a>
+</div></div>
 <nav aria-label="Onderdelen">
   <div class="wrap">
     <a href="#maaltijd"><svg class="ic" aria-hidden="true"><use href="#i-maaltijd"/></svg><span>Maaltijd</span></a>
@@ -885,8 +892,11 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </div>
     </div>
   </div>
+</section>
+
+<section id="v-help" hidden>
   <!-- Help: korte uitleg per onderwerp, inklapbaar. Pas aan als de werking van de app verandert. -->
-  <h2 id="help" style="margin-top:20px">Help</h2>
+  <h2>Help</h2>
   <h3 class="kop help-groep">Dagelijks gebruik</h3>
   <div class="help">
     <details>
@@ -945,7 +955,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <summary>Back-up maken en terugzetten</summary>
       <ul>
         <li>Je gegevens staan alleen op deze telefoon. De automatische back-up van Android staat uit.</li>
-        <li>Tik hierboven op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
+        <li>Tik bij <b>Instellingen</b> op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
         <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
         <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
       </ul>
@@ -953,8 +963,8 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <details>
       <summary>App bijwerken</summary>
       <ul>
-        <li>De app kijkt zelf één keer per dag of er een nieuwe versie is (als je internet hebt). Is die er, dan zie je bovenin een melding met <b>Installeren</b>. Uitzetten kan bij <b>App bijwerken</b>.</li>
-        <li>Zelf kijken: tik hierboven bij <b>App bijwerken</b> op <b>Zoek nieuwe versie</b>.</li>
+        <li>De app kijkt bij elke start of er een nieuwe versie is (als je internet hebt). Is die er, dan zie je bovenin een melding met <b>Installeren</b>. Uitzetten kan in <b>Instellingen</b> bij <b>App bijwerken</b>.</li>
+        <li>Zelf kijken: tik in <b>Instellingen</b> bij <b>App bijwerken</b> op <b>Zoek nieuwe versie</b>.</li>
         <li>De eerste keer vraagt Android of deze app updates mag installeren. Tik op <b>Toestemming geven</b>, zet de schakelaar aan en ga terug.</li>
         <li>Android vraagt daarna zelf of je wilt bijwerken. Je gegevens blijven staan.</li>
       </ul>
@@ -964,7 +974,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <ul>
         <li>Brengt het RIVM een nieuwe NEVO- of Portie-lijst uit, dan zetten we die klaar. Je hoeft de app daarvoor niet opnieuw te installeren.</li>
         <li>Staat <b>Automatisch zoeken naar updates</b> aan, dan installeert de app een nieuwe lijst zelf en meldt dat. Je vindt het ook in het logboek.</li>
-        <li>Zelf kijken: tik hierboven bij <b>Lijsten NEVO en Portie</b> op <b>Zoek nieuwe lijsten</b>. Is er een nieuwere, dan zie je de versie en het aantal producten. Tik op <b>Bijwerken</b>.</li>
+        <li>Zelf kijken: tik in <b>Instellingen</b> bij <b>Lijsten NEVO en Portie</b> op <b>Zoek nieuwe lijsten</b>. Is er een nieuwere, dan zie je de versie en het aantal producten. Tik op <b>Bijwerken</b>.</li>
         <li>Je eigen producten, maaltijden, gerechten en historie veranderen niet. Een maaltijd die al is opgeslagen, houdt zijn oude waarden.</li>
         <li>Een lijst die niet klopt (kapot of veel te klein), gebruikt de app niet.</li>
       </ul>
@@ -972,8 +982,8 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <details>
       <summary>Vergrendelen en je naam</summary>
       <ul>
-        <li>Met <b>Vergrendelen met vingerafdruk of pincode</b> vraagt de app je vingerafdruk of de pincode van je telefoon. Uitzetten kan altijd.</li>
-        <li>Vul je naam in bij Profiel voor een persoonlijke groet. Dat is niet verplicht.</li>
+        <li>Zet je in <b>Instellingen</b> <b>Vergrendelen</b> aan, dan vraagt de app je vingerafdruk of de pincode van je telefoon. Uitzetten kan altijd.</li>
+        <li>Vul in <b>Instellingen</b> bij Profiel je naam in voor een persoonlijke groet. Dat is niet verplicht.</li>
       </ul>
     </details>
   </div>
@@ -989,9 +999,11 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </ul>
     </details>
   </div>
-  <div style="height:20px"></div>
-  <details class="over" open>
-    <summary><span>Over deze app</span><span>v__VERSIE__</span></summary>
+</section>
+
+<section id="v-over" hidden>
+  <h2>Over deze app</h2>
+  <div class="over">
     <dl>
       <dt>Maker</dt><dd class="maker"><b>ƒ€€r<em>$oƒt</em></b><span>AlwaysConnected · © 2026</span></dd>
       <dt>Versie</dt><dd>__VERSIE__</dd>
@@ -1002,7 +1014,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
         <div class="bron"><b>Scannen</b><span>Productgegevens bij het scannen uit Open Food Facts (openfoodfacts.org), een open database.</span><span>Streepjescodes gelezen met ZXing.</span></div>
       </dd>
     </dl>
-  </details>
+  </div>
 </section>
 
 </main>
@@ -1118,13 +1130,31 @@ const zoekProduct = id => alleProducten().find(x => x.id === id);
 // ---------- routes ----------
 function route() {
   const r = (location.hash || '#maaltijd').slice(1);
-  const v = ['maaltijd', 'producten', 'nieuw', 'historie', 'instellingen'].includes(r) ? r : 'maaltijd';
+  const v = ['maaltijd', 'producten', 'nieuw', 'historie', 'instellingen', 'help', 'over'].includes(r) ? r : 'maaltijd';
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
-  for (const a of document.querySelectorAll('nav a, #naar-inst')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  for (const a of document.querySelectorAll('nav a, #menu a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  $('naar-menu').classList.toggle('actief', ['instellingen', 'help', 'over'].includes(v));
+  sluitMenu();
   if (typeof tekenBalk === 'function') tekenBalk();
   if (v === 'instellingen' && typeof bkTekenLaatst === 'function') bkTekenLaatst();  // vandaag/gisteren klopt ook na middernacht
 }
 addEventListener('hashchange', route);
+
+// ---------- menu bovenin (☰) ----------
+function sluitMenu() { $('menu').hidden = true; $('naar-menu').setAttribute('aria-expanded', 'false'); }
+function openMenu() {
+  const k = $('naar-menu').getBoundingClientRect(), l = $('menu-lijst');
+  l.style.top = k.bottom + 8 + 'px'; l.style.right = Math.max(12, document.documentElement.clientWidth - k.right) + 'px';
+  $('menu').hidden = false; $('naar-menu').setAttribute('aria-expanded', 'true');
+}
+$('naar-menu').addEventListener('click', () => $('menu').hidden ? openMenu() : sluitMenu());
+$('menu').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); route(); scrollTo(0, 0); }
+  else if (!e.target.closest('#menu-lijst')) sluitMenu();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { sluitMenu(); $('naar-menu').focus(); } });
+addEventListener('resize', sluitMenu);
 
 // ---------- opslag (Claude-account, anders deze browser) ----------
 const nieuwId = col => col ? col.doc().id : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2936,6 +2966,7 @@ function terugknop() {
   if (!isApp) return;
   try {
     plugin('App').addListener('backButton', ({canGoBack}) => {
+      if (!$('menu').hidden) { sluitMenu(); return; }
       if (!$('hplan').hidden) { if (inBewerk()) verlaatBewerk(tekenPlan); else sluitPlan(); return; }
       if (!$('sheet').hidden) { sluitSheet(); return; }
       if (canGoBack) history.back(); else plugin('App').exitApp();

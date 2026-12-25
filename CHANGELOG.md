@@ -2,6 +2,14 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.47.0]
+### Gewijzigd
+- Bovenin staat nu een menuknop (☰) op de plek van het tandwiel, met Instellingen, Help en Over deze app.
+- Help en Over deze app hebben elk een eigen scherm en staan niet meer onderaan Instellingen.
+- Tik je naast het menu, dan gaat alleen het menu dicht. De terugknop van je telefoon sluit het ook.
+- De teksten in Help verwijzen nu naar Instellingen. Bij App bijwerken stond nog dat de app één keer per dag zoekt; dat is sinds 1.45.3 bij elke start.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.47.0.md).
+
 ## [1.46.1]
 ### Gerepareerd
 - Het menu onderin verdween na het kiezen uit een keuzelijst (Weergave, Herinnering back-up) en kwam pas terug na een tik ergens anders. Het blijft nu staan. Bij typen verdwijnt het nog steeds, zodat het niet boven het toetsenbord schuift.
