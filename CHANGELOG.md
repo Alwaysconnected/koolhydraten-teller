@@ -2,6 +2,12 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.46.0]
+### Toegevoegd
+- Instellingen > Weergave: kies Automatisch, Licht of Donker. Automatisch volgt je telefoon, zoals de app tot nu toe deed, en is de standaard.
+- De keuze werkt meteen, blijft bewaard op deze telefoon en zit niet in de back-up.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.46.0.md).
+
 ## [1.45.3]
 ### Gewijzigd
 - Automatisch bijwerken: de app zoekt nu bij elke start naar een nieuwe app-versie (was hooguit eens per 20 uur). Is er een nieuwe, dan staat bovenin de balk met Installeren en Later.

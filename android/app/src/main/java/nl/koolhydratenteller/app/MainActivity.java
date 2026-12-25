@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppBijwerken.class);  // knop "App bijwerken" in Instellingen
+        registerPlugin(Weergave.class);  // keuze licht of donker in Instellingen
         super.onCreate(savedInstanceState);
     }
 
