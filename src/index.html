@@ -2764,9 +2764,9 @@ function icoontjes() {
   document.querySelectorAll('label.scanlab').forEach(l => { if (!l.querySelector('.ic')) l.insertAdjacentHTML('afterbegin', ic(kies(l))); });
   for (const id of ['ai-online']) { const b = $(id); if (b && !b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', ic('online')); }
 }
-// Tijdens typen de tabbalk onderin verbergen (anders schuift hij boven het toetsenbord)
-document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.add('typen'); });
-document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),select,textarea')) document.body.classList.remove('typen'); }, 50));
+// Tijdens typen de tabbalk onderin verbergen (anders schuift hij boven het toetsenbord). Een keuzelijst opent geen toetsenbord en houdt de focus, dus die telt niet mee (1.46.1)
+document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=file]),textarea')) document.body.classList.add('typen'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input:not([type=checkbox]):not([type=file]),textarea')) document.body.classList.remove('typen'); }, 50));
 // Terugknop van Android: eerst het productscherm sluiten, anders een stap terug of de app uit
 // ---------- mijn plannen (hypo en hyper) ----------
 // Eigen stappen van de gebruiker, zoals afgesproken met het diabetesteam. De app toont alleen, rekent niets.

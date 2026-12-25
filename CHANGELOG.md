@@ -2,6 +2,11 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.46.1]
+### Gerepareerd
+- Het menu onderin verdween na het kiezen uit een keuzelijst (Weergave, Herinnering back-up) en kwam pas terug na een tik ergens anders. Het blijft nu staan. Bij typen verdwijnt het nog steeds, zodat het niet boven het toetsenbord schuift.
+- Berekeningen: ongewijzigd. 478 rekentests, 5/5 controles van het menu, 35/35 (1.46), 25/25 (1.45), 53/53 en 51/51 (1.44) geslaagd in de browser.
+
 ## [1.46.0]
 ### Toegevoegd
 - Instellingen > Weergave: kies Automatisch, Licht of Donker. Automatisch volgt je telefoon, zoals de app tot nu toe deed, en is de standaard.
