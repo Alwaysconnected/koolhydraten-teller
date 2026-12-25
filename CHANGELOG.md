@@ -2,6 +2,11 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.47.1]
+### Gewijzigd
+- De knop voor je plannen bovenin is nu op elk scherm alleen een icoon. Op bredere telefoons stond er nog "Plannen" bij.
+- Berekeningen: ongewijzigd. 478 rekentests, 130/130 (1.47), 9/9 controles van de knop, 35/35 (1.46) en 53/53 (1.44) geslaagd in de browser.
+
 ## [1.47.0]
 ### Gewijzigd
 - Bovenin staat nu een menuknop (☰) op de plek van het tandwiel, met Instellingen, Help en Over deze app.
