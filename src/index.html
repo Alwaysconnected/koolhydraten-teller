@@ -557,6 +557,11 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
 
 /* 1.37 */
 #naar-menu.actief,#naar-menu[aria-expanded=true]{opacity:1;background:var(--accz);color:var(--acc)}
+.dag h3 span:last-child{text-align:right}
+.hypodeel{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+#m-mist{margin:10px 0}
+#m-mist button{margin-top:8px}
+#c-basis .knoppen{margin-top:10px}
 /* menu bovenin (☰): Instellingen, Help en Over deze app. De laag vangt een tik ernaast op, zodat je niet per ongeluk iets eronder raakt */
 #menu{position:fixed;inset:0;z-index:22}
 #menu-lijst{position:absolute;width:220px;max-width:calc(100% - 24px);padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
@@ -659,6 +664,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <button type="button" id="m-gerecht" hidden><svg class="ic" aria-hidden="true"><use href="#i-opslaan"/></svg>Bewaar als gerecht</button>
     </div>
   </header>
+  <div class="melding-blok" id="m-mist" hidden role="alert"><span id="m-mist-tekst"></span><br><button type="button" id="m-mist-ok">Begrepen</button></div>
   <ul class="kaartjes" id="m-lijst"></ul>
   <p class="leeg" id="m-leeg">Nog niets in deze maaltijd. Zoek een product of scan de streepjescode.</p>
   <div class="opslaanblok" id="m-opslaanblok" hidden>
@@ -769,6 +775,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <p>Vergelijk alles met de verpakking. Pas daarna wordt het opgeslagen.</p>
     <div id="c-bron"></div>
     <dl id="c-lijst"></dl>
+    <div class="melding-blok" id="c-basis" hidden role="group" aria-labelledby="c-basis-tekst"><span id="c-basis-tekst"></span><div class="knoppen"><button type="button" data-basis="g">Per 100 g</button><button type="button" data-basis="ml">Per 100 ml</button></div></div>
     <div id="c-waarsch"></div>
     <div id="c-wijzblok" hidden><b>Wat verandert er</b><ul id="c-wijz"></ul></div>
     <p id="c-fout"></p>
@@ -944,7 +951,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
     <details>
       <summary>Nieuw product toevoegen</summary>
       <ul>
-        <li><b>Scan</b> de streepjescode. Kent de app het product, dan kies je het meteen. Zo niet, dan zoekt de app in Open Food Facts (internet nodig).</li>
+        <li><b>Scan</b> de streepjescode. Kent de app het product, dan kies je het meteen. Zo niet, dan zoekt de app in Open Food Facts (internet nodig). Is niet duidelijk of de waarde per 100 g of per 100 ml geldt, zoals bij ijs of saus, dan kies je dat zelf.</li>
         <li><b>Lees etiket</b>: maak een foto van de voedingswaardetabel. De telefoon leest die zelf, ook zonder internet. Tekstherkenning kan zich vergissen.</li>
         <li>Of vul zelf in: koolhydraten per 100 g, of per 100 ml bij dranken. Neem het getal achter <i>Koolhydraten</i>, niet <i>waarvan suikers</i>. Eenheden vul je in als bijvoorbeeld 1 snee = 35 g.</li>
         <li>Je ziet altijd eerst het controlescherm. Vergelijk met de verpakking en tik pas dan op <b>Klopt, opslaan</b>.</li>
@@ -1108,7 +1115,7 @@ let meal = lsGet(LS_M, []); if (!Array.isArray(meal)) meal = [];
 const LS_R = 'kh-recent';  // recent gebruikt: [{pid, aantal, eenheid}], nieuwste eerst
 const LS_D = 'kh-deel';  // deel van de pan: {pan, portie} zoals ingetypt
 const refs = {}; // p: producten, m: maaltijden, l: logboek, g: gerechten, fav: favorieten (null = alleen deze browser)
-let sample = null, limieten = {}, gekozen = null, bewerkId = null, bron = 'handmatig', controleDoc = null;
+let sample = null, limieten = {}, gekozen = null, bewerkId = null, bron = 'handmatig', controleDoc = null, basisVraag = false;
 
 let mTimer;
 function melding(t) { const m = $('melding'); m.textContent = t; m.hidden = false; clearTimeout(mTimer); mTimer = setTimeout(() => m.hidden = true, 2800); }
@@ -1248,6 +1255,17 @@ $('d-wis').addEventListener('click', () => { wisDeel(); tekenMaaltijd(); });
 { const d = lsGet(LS_D, null);  // na herstarten de ingetypte gewichten terugzetten
   if (d && typeof d === 'object') { $('d-pan').value = String(d.pan || '').slice(0, 10); $('d-portie').value = String(d.portie || '').slice(0, 10); $('d-blok').open = deelIngevuld(); } }
 
+// Producten uit een gerecht die niet gevonden zijn: de waarschuwing blijft staan tot je hem wegtikt of de maaltijd klaar is (1.48)
+const LS_MIST = 'kh-maaltijd-mist';
+const mistLijst = () => { const l = lsGet(LS_MIST, []); return Array.isArray(l) ? l.filter(x => x && typeof x.naam === 'string') : []; };
+function wisMist() { lsSet(LS_MIST, []); }
+function tekenMist() {
+  if (!meal.length && mistLijst().length) wisMist();
+  const l = mistLijst(); $('m-mist').hidden = !l.length;
+  if (l.length) $('m-mist-tekst').innerHTML = '<b>Het totaal kan te laag zijn.</b> Niet gevonden en niet meegeteld: ' + l.map(x => esc(x.naam) + ' (uit ' + esc(x.gerecht) + ')').join(', ') + '. Eet je dit wel, voeg het dan zelf toe.';
+}
+$('m-mist-ok').addEventListener('click', () => { wisMist(); tekenMist(); });
+
 function tekenMaaltijd() {
   if (!meal.length && deelIngevuld()) wisDeel();
   $('totaal').textContent = fmt(KH.totaal(portieRijen()));
@@ -1269,14 +1287,15 @@ function tekenMaaltijd() {
   if (!meal.length && aanpas()) stopAanpassen();
   tekenAanpas();
   $('top').classList.toggle('leeg', !meal.length);
-  tekenVandaag(); tekenBalk();
+  tekenVandaag(); tekenBalk(); tekenMist();
   lsSet(LS_M, meal); tekenSnel();
 }
 // Vandaag al opgeslagen (1.42): zelfde dagtotaal als in Historie
 function tekenVandaag() {
   const d = KH.datum(new Date()), ms = maaltijden.filter(m => m && m.datum === d && isFinite(m.totaal));
   $('m-vandaag').hidden = !ms.length;
-  if (ms.length) $('m-vandaag').innerHTML = 'Vandaag al opgeslagen: <b>' + esc(fmt(ms.reduce((t, m) => t + m.totaal, 0))) + ' g</b> in ' + ms.length + (ms.length === 1 ? ' maaltijd' : ' maaltijden') + ' · <a href="#historie">Historie</a>';
+  const hypo = KH.hypoTotaal(ms);
+  if (ms.length) $('m-vandaag').innerHTML = 'Vandaag al opgeslagen: <b>' + esc(fmt(ms.reduce((t, m) => t + m.totaal, 0))) + ' g</b>' + (hypo > 0 ? ' (waarvan ' + esc(fmt(hypo)) + ' g hypo)' : '') + ' in ' + ms.length + (ms.length === 1 ? ' maaltijd' : ' maaltijden') + ' · <a href="#historie">Historie</a>';
 }
 // Balkje met het totaal als de ring uit beeld is (1.42)
 let ringZichtbaar = true;
@@ -1302,6 +1321,7 @@ function tekenAanpas() {
   if (knop.lastChild && knop.lastChild.nodeType === 3 && !knop.dataset.zeker) knop.lastChild.textContent = tekst;
 }
 function beginAanpassen(m) {
+  wisMist();
   meal = KH.ontschaal(m.items, m.deel).map(i => ({...i}));
   if (m.deel) { $('d-pan').value = String(m.deel.pan).replace('.', ','); $('d-portie').value = String(m.deel.portie).replace('.', ','); $('d-blok').open = true; } else wisDeel();
   lsSet(LS_AANPAS, {id: m.id, tijd: m.tijd, moment: m.moment || ''});
@@ -1383,8 +1403,12 @@ function voegGerechtToe(id) {
   const ger = gerechten.find(x => x.id === id); if (!ger) return;
   const r = gerechtRegels(ger), mist = ger.items.filter((x, i) => !r[i]).map(x => x.naam);
   if (!meal.length) zetTijd(new Date());
-  meal = meal.concat(r.filter(Boolean)); tekenMaaltijd();
-  melding(mist.length ? 'Niet gevonden en overgeslagen: ' + mist.join(', ') : ger.naam + ' toegevoegd. Controleer de hoeveelheden.');
+  if (mist.length === ger.items.length) { melding('Geen product uit ' + ger.naam + ' gevonden. Er is niets toegevoegd.'); return; }
+  meal = meal.concat(r.filter(Boolean));
+  if (mist.length) lsSet(LS_MIST, mistLijst().concat(mist.map(naam => ({naam, gerecht: ger.naam}))));
+  tekenMaaltijd();
+  if (mist.length) $('m-mist').scrollIntoView({block: 'center'});
+  melding(mist.length ? 'Let op: niet alles is toegevoegd' : ger.naam + ' toegevoegd. Controleer de hoeveelheden.');
 }
 $('m-gerecht').addEventListener('click', () => {
   $('g-maak').open = true; $('g-maak').scrollIntoView({block: 'center'}); setTimeout(() => $('g-naam').focus(), 250);
@@ -1905,6 +1929,7 @@ function basisTeksten() {
   document.querySelectorAll('#f-eenheden .e-gram').forEach(i => { i.placeholder = ml ? 'ml' : 'gram'; i.setAttribute('aria-label', (ml ? 'Milliliter' : 'Gram') + ' per eenheid'); });
 }
 $('f-basis').addEventListener('change', () => {
+  basisVraag = false;  // zelf gekozen
   basisTeksten();
   // Bestaande eenheden niet omrekenen, wel laten controleren
   const gevuld = [...document.querySelectorAll('#f-eenheden .erij')].some(r => r.querySelector('.e-naam').value.trim() || r.querySelector('.e-gram').value.trim());
@@ -1917,7 +1942,7 @@ const LS_FC = 'kh-formulier-concept';
 let formHerstel = false;
 function vulForm(p) {
   if (!formHerstel) lsSet(LS_FC, null);
-  bewerkId = p?.id || null; bron = p?.bron || 'handmatig';
+  bewerkId = p?.id || null; bron = p?.bron || 'handmatig'; basisVraag = false;
   $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   $('f-naam').value = p?.naam || ''; $('f-merk').value = p?.merk || ''; $('f-ean').value = p?.ean || '';
   $('f-kh').value = isFinite(p?.kh100) ? String(p.kh100).replace('.', ',') : '';
@@ -1942,7 +1967,7 @@ function leesForm() {
     ...Object.fromEntries(KH.EXTRA.filter(([k]) => $('f-' + k).value.trim()).map(([k, veld]) => [veld, KH.getal($('f-' + k).value)]))
   };
 }
-function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, basis: $('f-basis').value, portie: $('f-portie').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
+function formRuw() { return {naam: $('f-naam').value, merk: $('f-merk').value, ean: $('f-ean').value, kh100: $('f-kh').value, basis: $('f-basis').value, basisVraag, portie: $('f-portie').value, eenheden: [...document.querySelectorAll('#f-eenheden .erij')].map(r => ({naam: r.querySelector('.e-naam').value, gram: r.querySelector('.e-gram').value}))}; }
 
 const BRONTEKST = {off: 'Deze waarden komen uit Open Food Facts, een open database die door gebruikers wordt bijgehouden.', etiket: 'Deze waarden zijn door Claude van een foto van het etiket gelezen.', etiketApp: 'Deze waarden zijn op je telefoon van de foto van het etiket gelezen. Tekstherkenning kan zich vergissen.', online: 'Deze waarden zijn door Claude online opgezocht.', NEVO: 'Koolhydraten overgenomen uit NEVO-online (RIVM).', scan: 'De streepjescode is gescand.'};
 $('f-form').addEventListener('submit', ev => {
@@ -1961,9 +1986,9 @@ $('f-form').addEventListener('submit', ev => {
     rij('Naam', esc(p.naam)) +
     (p.merk ? rij('Merk', esc(p.merk)) : '') +
     (p.ean ? rij('Streepjescode', esc(p.ean)) : '') +
-    rij('Koolhydraten', `<span id="c-kh">${esc(fmt(p.kh100))} g</span> per 100 ${b}` + (b === 'ml' ? ' <span class="tag">drank, in ml</span>' : '')) +
-    p.eenheden.map(e => rij('1 ' + e.naam, esc(fmt(e.gram)) + ' ' + b + ' = <b>' + esc(fmt(KH.kh(p, 1, e.naam))) + ' g koolhydraten</b>')).join('') +
-    KH.EXTRA.filter(([, veld]) => veld in p).map(([k, veld]) => rij(k === 'kcal' ? 'Energie' : k === 'vezel' ? 'Vezels' : k[0].toUpperCase() + k.slice(1), esc(fmt(p[veld])) + (k === 'kcal' ? ' kcal' : ' g') + ' per 100 ' + b)).join('');
+    rij('Koolhydraten', `<span id="c-kh">${esc(fmt(p.kh100))} g</span> per 100 ${basisVraag ? 'g of ml' : b}` + (b === 'ml' ? ' <span class="tag">in ml</span>' : '')) +
+    (basisVraag ? [] : p.eenheden).map(e => rij('1 ' + e.naam, esc(fmt(e.gram)) + ' ' + b + ' = <b>' + esc(fmt(KH.kh(p, 1, e.naam))) + ' g koolhydraten</b>')).join('') +
+    KH.EXTRA.filter(([, veld]) => !basisVraag && veld in p).map(([k, veld]) => rij(k === 'kcal' ? 'Energie' : k === 'vezel' ? 'Vezels' : k[0].toUpperCase() + k.slice(1), esc(fmt(p[veld])) + (k === 'kcal' ? ' kcal' : ' g') + ' per 100 ' + b)).join('');
   const bronTekst = BRONTEKST[bron === 'etiket' && isApp ? 'etiketApp' : bron];
   $('c-bron').innerHTML = (bronTekst ? `<div class="melding-blok">${esc(bronTekst)} Kijk extra goed of het klopt met de verpakking.</div>` : '') +
     (berekend ? '<div class="melding-blok">Op de foto stond alleen de waarde per portie. De app heeft de koolhydraten per 100 ' + b + ' daaruit uitgerekend. Staat er op de verpakking een kolom per 100 ' + b + ', vul dan dat getal in.</div>' : '');
@@ -1974,13 +1999,19 @@ $('f-form').addEventListener('submit', ev => {
   const wijz = oud ? KH.verschil(oud, p) : [];
   $('c-wijzblok').hidden = !oud;
   $('c-wijz').innerHTML = wijz.length ? wijz.map(w => `<li>${esc(w)}</li>`).join('') : '<li>Niets gewijzigd</li>';
+  $('c-basis').hidden = !basisVraag; $('c-ok').disabled = basisVraag;
+  if (basisVraag) $('c-basis-tekst').innerHTML = '<b>Per 100 g of per 100 ml?</b> Dit product wordt in ml verkocht, maar Open Food Facts zegt niet waar de ' + esc(fmt(p.kh100)) + ' g koolhydraten bij hoort. Kijk op de verpakking boven de voedingswaarden en kies. Daarna kun je opslaan.';
   $('c-fout').textContent = '';
   $('c-ok').textContent = vanMaaltijd && !bewerkId ? 'Klopt, opslaan en toevoegen' : 'Klopt, opslaan';
   toonControle(true); $('c-titel').focus?.(); scrollTo(0, $('controle').offsetTop - 80);
 });
 $('c-terug').addEventListener('click', () => toonControle(false));
+$('c-basis').addEventListener('click', e => {
+  const k = e.target.closest('[data-basis]'); if (!k) return;
+  $('f-basis').value = k.dataset.basis; basisVraag = false; basisTeksten(); $('f-controleer').click();
+});
 $('c-ok').addEventListener('click', async () => {
-  const p = controleDoc; if (!p) return;
+  const p = controleDoc; if (!p || basisVraag) return;
   const nu = new Date().toISOString();
   const doc = {naam: p.naam, merk: p.merk, ean: p.ean, kh100: p.kh100, eenheden: p.eenheden, bron, gecontroleerd: nu, bijgewerkt: nu};
   KH.EXTRA.forEach(([, veld]) => { if (veld in p) doc[veld] = p[veld]; });
@@ -2023,7 +2054,7 @@ function tekenHistorie() {
   $('h-zoekrij').hidden = !alle.length;
   $('h-gevonden').hidden = !q.trim();
   $('h-gevonden').textContent = gevonden.length ? gevonden.length + (gevonden.length === 1 ? ' maaltijd' : ' maaltijden') + ' gevonden' : 'Niets gevonden voor "' + q.trim() + '"';
-  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag" data-dag="${esc(d.datum)}" style="scroll-margin-top:calc(var(--kop,64px) + 8px)"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}${m.notitie ? '<p class="h-extra"><b>Notitie:</b> ' + esc(m.notitie) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-haanpas="${esc(m.id)}">Aanpassen</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
+  $('h-lijst').innerHTML = dagen.map(d => `<section class="dag" data-dag="${esc(d.datum)}" style="scroll-margin-top:calc(var(--kop,64px) + 8px)"><h3><span>${esc(dagNaam(d.datum))}</span><span>${esc(fmt(d.totaal))} g${d.hypo > 0 ? '<small class="hypodeel">waarvan ' + esc(fmt(d.hypo)) + ' g hypo</small>' : ''}</span></h3>${d.maaltijden.map(m => `<details><summary><b>${esc(String(m.tijd).slice(11, 16))}</b><span>${m.moment ? '<b style="color:var(--ink)">' + esc(m.moment) + '</b> ' : ''}${m.fotoschatting ? '<span class="tag schat">fotoschatting</span> ' : ''}${esc(m.items.map(i => i.naam).join(', '))}</span><span class="kh">${esc(fmt(m.totaal))} g</span></summary><ul>${m.items.map(i => `<li><span>${esc(i.naam)}${i.schatting ? ' <small>(schatting)</small>' : ''} <small>${esc(KH.hoeveelheid(i))}</small></span><span>${esc(fmt(i.kh))} g</span></li>`).join('')}</ul>${m.deel ? '<p class="h-extra">' + esc(deelTekst(m.deel)) + '</p>' : ''}${m.extra && m.extra.bekend ? '<p class="h-extra">Ook: ' + esc(extraTekst(m.extra)) + '</p>' : ''}${m.notitie ? '<p class="h-extra"><b>Notitie:</b> ' + esc(m.notitie) + '</p>' : ''}<div class="acties"><button type="button" data-hergebruik="${esc(m.id)}">Opnieuw gebruiken</button><button type="button" data-haanpas="${esc(m.id)}">Aanpassen</button><button type="button" data-hwis="${esc(m.id)}">Verwijderen</button></div></details>`).join('')}</section>`).join('');
 }
 // Dag in de grafiek aantikken: naar de maaltijden van die dag (1.43)
 function naarDag(datum) {
@@ -2044,8 +2075,9 @@ function tekenOverzicht() {
   const n = periode === 'week' ? 7 : 30;
   const dagen = KH.dagTotalen(maaltijden, new Date(), n), gem = KH.gemiddelde(dagen);
   const max = Math.max(1, ...dagen.map(d => d.totaal));
-  const metData = dagen.filter(d => d.heeft).length;
-  $('o-kop').innerHTML = `<div><b>${esc(fmt(gem))} g</b><span>gemiddeld per dag, alleen dagen met invoer</span></div><div><b>${metData} van ${n}</b><span>dagen met invoer</span></div>`;
+  const metData = dagen.filter(d => d.heeft).length, inBeeld = new Set(dagen.map(d => d.datum));
+  const metHypo = KH.hypoTotaal(maaltijden.filter(m => m && inBeeld.has(m.datum))) > 0;
+  $('o-kop').innerHTML = `<div><b>${esc(fmt(gem))} g</b><span>gemiddeld per dag, alleen dagen met invoer${metHypo ? ', inclusief hypo' : ''}</span></div><div><b>${metData} van ${n}</b><span>dagen met invoer</span></div>`;
   $('o-balken').innerHTML = dagen.slice().reverse().map(d => {
     const dt = new Date(d.datum + 'T12:00');
     const lab = dt.toLocaleDateString('nl-NL', periode === 'week' ? {weekday: 'short', day: 'numeric'} : {day: 'numeric', month: 'short'});
@@ -2095,6 +2127,7 @@ $('h-lijst').addEventListener('click', async e => {
   if (h) {
     const m = maaltijden.find(x => x.id === h.dataset.hergebruik); if (!m) return;
     if (meal.length && !tweeTik(h)) return;
+    wisMist();
     // Met de huidige productwaarden opnieuw rekenen; bestaat het product niet meer, dan de oude waarde
     meal = m.items.map(i => {
       const p = zoekProduct(i.pid), kh = p ? KH.kh(p, i.aantal, i.eenheid) : NaN;
@@ -2152,9 +2185,9 @@ function verwerkAI(o, soort, stil, geenRuw) {
   let extraNieuw = false;
   for (const [k, veld] of KH.EXTRA) if (veld in r && !$('f-' + k).value.trim()) { $('f-' + k).value = String(r[veld]).replace('.', ','); extraNieuw = true; }
   if (extraNieuw) $('f-extra').open = true;
-  $('f-basis').value = r.basis === 'ml' ? 'ml' : 'g'; basisTeksten();
+  $('f-basis').value = r.basis === 'ml' ? 'ml' : 'g'; basisTeksten(); basisVraag = !!r.basisOnzeker;
   bron = soort; berekend = r.berekend;
-  aiBericht('Ingevuld: ' + fmt(r.kh100) + ' g koolhydraten per 100 ' + (r.basis === 'ml' ? 'ml' : 'g') + (r.berekend ? ' (uitgerekend uit de waarde per ' + r.eenheden[0].naam + ')' : '') + '. Je controleert dit zo op het controlescherm.' + (r.opmerking ? ' Let op: ' + r.opmerking : ''));
+  aiBericht('Ingevuld: ' + fmt(r.kh100) + ' g koolhydraten per 100 ' + (basisVraag ? 'g of ml' : r.basis === 'ml' ? 'ml' : 'g') + (r.berekend ? ' (uitgerekend uit de waarde per ' + r.eenheden[0].naam + ')' : '') + '. Je controleert dit zo op het controlescherm.' + (r.opmerking ? ' Let op: ' + r.opmerking : ''));
   const bronnen = Array.isArray(o.bronnen) ? o.bronnen.filter(b => b && typeof b.url === 'string' && /^https:\/\//.test(b.url)).slice(0, 4) : [];
   $('f-bronnen').innerHTML = bronnen.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.titel || b.url)}</a></li>`).join('');
   // Meteen naar het controlescherm; lukt de controle niet, dan blijft het formulier staan met de melding
@@ -2213,7 +2246,7 @@ $('ai-foto').addEventListener('change', ev => {
   const file = ev.target.files[0]; ev.target.value = ''; if (file) leesEtiket(file, false);
 });
 // Open Food Facts: product opzoeken op streepjescode (alleen in de Android-app; de webversie mag geen andere sites benaderen)
-const OFF_VELDEN = 'code,product_name,product_name_nl,brands,quantity,serving_size,serving_quantity,nutriments';
+const OFF_VELDEN = 'code,product_name,product_name_nl,brands,quantity,serving_size,serving_quantity,categories_tags,nutriments';
 async function offHaal(code) {
   const url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + OFF_VELDEN;
   const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
@@ -2987,6 +3020,7 @@ function start(d) {
     const f = d.form; bewerkId = d.bewerkId || null; bron = d.bron || 'handmatig';
     $('f-naam').value = f.naam || ''; $('f-merk').value = f.merk || ''; $('f-ean').value = f.ean || ''; $('f-kh').value = f.kh100 || ''; $('f-portie').value = f.portie || '';
     if (f.basis === 'ml') $('f-basis').value = 'ml';
+    basisVraag = f.basisVraag === true;
     (f.eenheden || []).forEach(e => eenheidRij({naam: e.naam, gram: e.gram})); basisTeksten();
     $('f-del').hidden = !bewerkId; $('f-titel').textContent = bewerkId ? 'Product wijzigen' : 'Nieuw product';
   }

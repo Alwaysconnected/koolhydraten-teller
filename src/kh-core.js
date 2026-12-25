@@ -199,6 +199,7 @@
       });
     }
     if (!isFinite(r.kh100)) return null;
+    if (o.basisOnzeker === true) r.basisOnzeker = true;  // gram of ml niet bekend: de gebruiker kiest
     // Overige voedingswaarden per 100 g (optioneel): alleen redelijke getallen overnemen
     [['kcal100', 900], ['eiwit100', 100], ['vet100', 100], ['vezel100', 100]].forEach(([veld, max]) => {
       const v = KH.getalUit(o[veld]);
@@ -293,9 +294,12 @@
       .map(([datum, lijst]) => ({
         datum,
         maaltijden: lijst.sort((a, b) => b.tijd.localeCompare(a.tijd)),
-        totaal: KH.rond(lijst.reduce((s, x) => s + (x.totaal || 0), 0))
+        totaal: KH.rond(lijst.reduce((s, x) => s + (x.totaal || 0), 0)),
+        hypo: KH.hypoTotaal(lijst)
       }));
   };
+  // Hoeveel van een lijst maaltijden is Hypo? Telt mee in het dagtotaal en wordt er apart bij gezet (1.48).
+  KH.hypoTotaal = lijst => KH.rond(lijst.reduce((s, x) => s + (x && x.moment === 'Hypo' ? x.totaal || 0 : 0), 0));
 
   const tekst = x => (x === undefined || x === null || x === '' || (typeof x === 'number' && isNaN(x))) ? '(leeg)' : String(x).replace('.', ',');
   const ehTekst = (eh, b) => (eh || []).map(e => e.naam + ' ' + tekst(e.gram) + ' ' + (b || 'g')).join(', ') || '(geen)';
@@ -436,6 +440,8 @@
   // Antwoord van de Open Food Facts API (v2, product op streepjescode) omzetten naar dezelfde vorm
   // als een Claude-antwoord, zodat KH.vanAI en het controlescherm het verder afhandelen.
   // Geeft null als het product niet bekend is.
+  // Categorieën van Open Food Facts die zeker een drank zijn ("en:plant-based-foods-and-beverages" is dat niet)
+  KH.OFF_DRANK = new Set(['en:beverages', 'en:waters', 'en:milks', 'en:dairy-drinks', 'en:plant-based-beverages', 'en:plant-based-milk-alternatives', 'en:alcoholic-beverages', 'en:non-alcoholic-beverages']);
   KH.vanOFF = function (j, code) {
     if (!j || j.status !== 1 || !j.product || typeof j.product !== 'object') return null;
     const p = j.product, n = p.nutriments || {};
@@ -463,10 +469,16 @@
     };
     const portie = tekst(p.serving_size), pGr = KH.getalUit(p.serving_quantity);
     const hoeveel = tekst(p.quantity);
-    const drank = hoeveel ? /\d\s*(ml|cl|l)\b/i.test(hoeveel) : /\d\s*(ml|cl)\b/i.test(portie);
+    // Verkocht in ml? De eerste maat in de hoeveelheid telt: "150 g (voor 1 l)" is gram, "6 x 33 cl" is ml.
+    const maat = /\d\s*(kg|mg|g|gr|gram|ml|cl|dl|l|liter)\b/i.exec(hoeveel);
+    const inMl = maat ? /l|liter/i.test(maat[1]) : !hoeveel && /\d\s*(ml|cl)\b/i.test(portie);
+    // Alleen bij een drank is zeker dat de waarde per 100 ml geldt. IJs, saus en olie staan ook in ml op de verpakking,
+    // maar de voedingswaarde kan dan per 100 g zijn. Dan kiest de gebruiker zelf op het controlescherm (1.48).
+    const drank = inMl && Array.isArray(p.categories_tags) && p.categories_tags.some(c => KH.OFF_DRANK.has(c));
+    if (inMl && !drank) o.basisOnzeker = true;
     const portieMl = /\b(ml|cl|l)\b/i.test(portie);
     // Portie alleen overnemen als de eenheid past bij de basis (gram bij vast, ml bij drank)
-    if (pGr > 0 && pGr <= 2000 && portieMl === drank && !/\b(cl|l)\b/i.test(portie)) o.eenheden.push({ naam: 'portie', gram: pGr });
+    if (pGr > 0 && pGr <= 2000 && !o.basisOnzeker && portieMl === drank && !/\b(cl|l)\b/i.test(portie)) o.eenheden.push({ naam: 'portie', gram: pGr });
     if (drank) { o.basis = 'ml'; o.opmerking = 'Dit is een drank. Open Food Facts geeft dan de waarde per 100 ml; het product wordt in ml bijgehouden.'; }
     return o;
   };
@@ -950,7 +962,7 @@
     dagen.forEach(d => {
       const ms = lijst.filter(m => m.datum === d), som = ms.reduce((s, m) => s + (m.totaal || 0), 0);
       r.push({ t: '' });
-      r.push({ t: KH.datumLang(d).replace(/^./, c => c.toUpperCase()) + ' · dagtotaal ' + komma(som) + ' g', vet: true });
+      r.push({ t: KH.datumLang(d).replace(/^./, c => c.toUpperCase()) + ' · dagtotaal ' + komma(som) + ' g' + (KH.hypoTotaal(ms) > 0 ? ', waarvan ' + komma(KH.hypoTotaal(ms)) + ' g hypo' : ''), vet: true });
       ms.forEach(m => {
         r.push({ t: String(m.tijd).slice(11, 16) + '  ' + (m.moment || '') + ' · ' + komma(m.totaal) + ' g' + (m.fotoschatting ? ' (fotoschatting)' : ''), vet: true, inspring: 1 });
         m.items.forEach(i => r.push({ t: i.naam + (i.schatting ? ' (schatting)' : '') + ', ' + KH.hoeveelheid(i) + ': ' + komma(i.kh) + ' g', inspring: 2 }));

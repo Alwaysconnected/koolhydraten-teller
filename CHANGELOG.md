@@ -2,6 +2,14 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.48.0]
+### Gewijzigd
+- Open Food Facts: wordt een product in ml verkocht maar is het niet zeker een drank (zoals ijs of saus), dan kies je op het controlescherm zelf of de waarde per 100 g of per 100 ml geldt. Tot die tijd kun je niet opslaan. Dranken gaan nog steeds vanzelf per 100 ml.
+- Een hoeveelheid als "150 g (voor 1 l)" wordt niet meer als drank gezien.
+- Gerecht met een product dat niet meer bestaat: de waarschuwing dat het totaal te laag kan zijn blijft staan tot je op Begrepen tikt of de maaltijd klaar is, ook na een herstart. Is geen enkel product gevonden, dan wordt er niets toegevoegd.
+- Hypo staat nu apart bij het dagtotaal ("65 g, waarvan 15 g hypo") in Historie, bij Maaltijd en in de PDF. Het gemiddelde vermeldt "inclusief hypo". De totalen zelf zijn niet veranderd.
+- Berekeningen: ongewijzigd. Producten die je al had, veranderen niet. Zie [testrapport](testrapporten/v1.48.0.md).
+
 ## [1.47.1]
 ### Gewijzigd
 - De knop voor je plannen bovenin is nu op elk scherm alleen een icoon. Op bredere telefoons stond er nog "Plannen" bij.

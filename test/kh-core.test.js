@@ -222,7 +222,7 @@ is('off leeg antwoord', KH.vanOFF(null, '1'), null);
 const offZonderKh = KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: {} } }, '1');
 is('off zonder koolhydraten geeft geen waarde', KH.vanAI(offZonderKh), null);
 is('off andere eenheid niet overnemen', KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: { carbohydrates_100g: 500, carbohydrates_unit: 'mg' } } }, '1')), null);
-const offCola = KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: '10.6' } } }, '1');
+const offCola = KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', categories_tags: ['en:beverages'], serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: '10.6' } } }, '1');
 is('off drank opmerking', offCola.opmerking.includes('100 ml'), true);
 is('off drank portie in ml', offCola.eenheden, [{ naam: 'portie', gram: 250 }]);
 is('off kh als tekst', KH.vanAI(offCola).kh100, 10.6);
@@ -334,7 +334,7 @@ const drankEt = KH.uitEtiket([regel('Voedingswaarde per 100 ml', 0, 0, 300), reg
 is('etiket ml basis', drankEt.basis, 'ml');
 is('etiket ml blijft ml na vanAI', KH.vanAI(drankEt).basis, 'ml');
 is('etiket g basis', KH.vanAI(KH.uitEtiket(tabel)).basis, 'g');
-const cola = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: 10.6 } } }, '1'));
+const cola = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Cola', quantity: '1,5 l', categories_tags: ['en:beverages'], serving_size: '250 ml', serving_quantity: 250, nutriments: { carbohydrates_100g: 10.6 } } }, '1'));
 is('off drank ml met portie', [cola.basis, cola.kh100, cola.eenheden], ['ml', 10.6, [{ naam: 'portie', gram: 250 }]]);
 const koekOff = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'Koek', quantity: '300 g', serving_size: '25 ml', serving_quantity: 25, nutriments: { carbohydrates_100g: 60 } } }, '1'));
 is('off vast met ml-portie: portie niet overnemen', [koekOff.basis, koekOff.eenheden.length], ['g', 0]);
@@ -764,4 +764,25 @@ is('versie leeg', KH.vergelijkVersie('', '2025/9.0'), 0);
 }
 
 console.log(ok + ' goed, ' + fout + ' fout (eind)');
+
+// ---------- 1.48: gram of ml bij Open Food Facts, hypo in het dagtotaal ----------
+{
+  const off = x => { const r = KH.vanAI(KH.vanOFF({ status: 1, product: { product_name: 'X', nutriments: { carbohydrates_100g: 22 }, ...x } }, '1')); return [r.basis, !!r.basisOnzeker, r.eenheden.length]; };
+  is('off ijs in ml: zelf kiezen', off({ quantity: '900 ml', serving_size: '100 ml', serving_quantity: 100, categories_tags: ['en:frozen-foods', 'en:ice-creams'] }), ['g', true, 0]);
+  is('off plantaardig is geen bewijs voor drank', off({ quantity: '250 ml', categories_tags: ['en:plant-based-foods-and-beverages', 'en:sauces'] }), ['g', true, 0]);
+  is('off ml zonder categorie: zelf kiezen', off({ quantity: '1 L' }), ['g', true, 0]);
+  is('off melk', off({ quantity: '1 l', categories_tags: ['en:dairies', 'en:milks'] }), ['ml', false, 0]);
+  is('off blikjes', off({ quantity: '6 x 33 cl', categories_tags: ['en:beverages'] }), ['ml', false, 0]);
+  is('off soeppoeder met liter erbij is gram', off({ quantity: '150 g (voor 1 l)' }), ['g', false, 0]);
+  is('off drankpoeder is gram', off({ quantity: '500 g', categories_tags: ['en:beverages'] }), ['g', false, 0]);
+  is('off zonder hoeveelheid is gram', off({}), ['g', false, 0]);
+  const d = '2026-12-25', m = (moment, totaal, uur) => ({ datum: d, tijd: d + 'T' + uur, moment, totaal, items: [] });
+  is('hypo apart, dagtotaal gelijk', (x => [x.totaal, x.hypo])(KH.perDag([m('Lunch', 50, '12:00'), m('Hypo', 15, '15:00')])[0]), [65, 15]);
+  is('dag zonder hypo', KH.perDag([m('Lunch', 50, '12:00')])[0].hypo, 0);
+  is('alleen hypo', KH.hypoTotaal([m('Hypo', 15, '15:00'), m('Hypo', 10.4, '16:00')]), 25.4);
+  const pdf = l => KH.historieRegels(l, d, d, '', new Date()).find(r => /dagtotaal/.test(r.t)).t;
+  is('pdf hypo erbij', /dagtotaal 65,0? g, waarvan 15,0? g hypo$|dagtotaal 65 g, waarvan 15 g hypo$/.test(pdf([m('Lunch', 50, '12:00'), m('Hypo', 15, '15:00')])), true);
+  is('pdf zonder hypo ongewijzigd', /hypo/.test(pdf([m('Lunch', 50, '12:00')])), false);
+}
+console.log(ok + ' goed, ' + fout + ' fout (1.48)');
 process.exit(fout ? 1 : 0);
