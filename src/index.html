@@ -373,10 +373,11 @@ form .hint{font-weight:400}
 .schakel input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
 .schakel input:checked{background:var(--acc)}
 .schakel input:checked::after{left:23px}
-#upd-banner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:21;background:var(--warn);color:var(--warnink);border-radius:14px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-#upd-banner[hidden]{display:none}
-#upd-banner .upd-banner-knoppen{display:flex;gap:6px}
-#upd-banner button{min-height:34px;padding:4px 12px;font-size:14px}
+#upd-banner,#bk-vraag{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:21;background:var(--warn);color:var(--warnink);border-radius:14px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#upd-banner[hidden],#bk-vraag[hidden]{display:none}
+#bk-vraag{z-index:22}
+#upd-banner .upd-banner-knoppen,#bk-vraag .upd-banner-knoppen{display:flex;gap:6px}
+#upd-banner button,#bk-vraag button{min-height:34px;padding:4px 12px;font-size:14px}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{font-size:12px;color:var(--mut);padding:0 16px 40px}
 footer .waarschuw{margin:0 2px 8px;text-align:center}
@@ -837,8 +838,9 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <p id="bk-mislukt" hidden></p>
       <label class="bk-int"><span>Herinnering om een back-up te maken</span><select id="bk-interval"><option value="7">elke week</option><option value="14">elke 2 weken</option><option value="30">elke maand</option><option value="0">uit</option></select></label>
       <details class="bk-inhoud"><summary>Wat zit er in een volledige back-up?</summary>
-        <ul><li>Eigen producten</li><li>Gerechten</li><li>Maaltijden en historie</li><li>Logboek</li><li>Favorieten</li><li>Hypo- en hyperplan</li><li>Je naam (profiel)</li></ul>
-        <p>Terugzetten vervangt wat er nu op de telefoon staat. Je ziet eerst wat erin zit, en het gebeurt pas na een tweede tik.</p>
+        <ul><li>Eigen producten</li><li>Gerechten</li><li>Maaltijden en historie</li><li>Logboek</li><li>Favorieten</li><li>Hypo- en hyperplan</li><li>Je naam (profiel)</li><li>Recent gebruikte producten</li><li>Hoe vaak je een back-upherinnering krijgt</li></ul>
+        <p>Niet in de back-up: de keuze licht of donker, vergrendelen en een maaltijd die je nog niet hebt opgeslagen.</p>
+        <p>Terugzetten vervangt wat er nu op de telefoon staat. Je ziet eerst wat erin zit, en het gebeurt pas na een tweede tik. Daarna kun je het nog 30 seconden ongedaan maken, zolang je niets nieuws bewaart.</p>
       </details>
       <div class="knoppen">
         <button type="button" class="hoofd" id="bk-maak">Back-up maken</button>
@@ -936,6 +938,15 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </ul>
     </details>
     <details>
+      <summary>Opgeslagen maaltijden aanpassen en delen</summary>
+      <ul>
+        <li>Tik bij <b>Historie</b> op een maaltijd om hem te openen. Met <b>Aanpassen</b> wijzig je die maaltijd, met <b>Opnieuw gebruiken</b> zet je hem klaar als nieuwe maaltijd.</li>
+        <li>Per ongeluk verwijderd? Tik meteen op <b>Ongedaan maken</b>.</li>
+        <li>Bij een maaltijd kun je een <b>notitie</b> zetten, bijvoorbeeld <i>uit eten</i>.</li>
+        <li>Onder <b>Delen</b> bij Historie maak je een overzicht als <b>PDF</b> of <b>CSV</b> (Excel), bijvoorbeeld voor je diabetesteam.</li>
+      </ul>
+    </details>
+    <details>
       <summary>Recent, favorieten en eigen producten</summary>
       <ul>
         <li>Bij Maaltijd staat <b>Recent gebruikt</b>: tik erop en de hoeveelheid van de vorige keer staat al klaar.</li>
@@ -962,7 +973,9 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       <ul>
         <li>Je gegevens staan alleen op deze telefoon. De automatische back-up van Android staat uit.</li>
         <li>Tik bij <b>Instellingen</b> op <b>Back-up maken</b> en bewaar het bestand, bijvoorbeeld in Google Drive of in je mail.</li>
-        <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig.</li>
+        <li>Daarna vraagt de app of het bestand bewaard is. Tik alleen op <b>Ja, bewaard</b> als dat zo is; dan pas verandert de datum van je laatste back-up.</li>
+        <li>Terugzetten: tik op <b>Terugzetten</b>, kies het bestand, lees de samenvatting en bevestig. Verkeerd bestand? Tik meteen daarna op <b>Ongedaan maken</b>.</li>
+        <li>De app herinnert je aan een nieuwe back-up. Hoe vaak, kies je in <b>Instellingen</b> bij <b>Back-up</b>.</li>
         <li>Maak in elk geval een back-up voordat je van telefoon wisselt.</li>
       </ul>
     </details>
@@ -986,8 +999,9 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
       </ul>
     </details>
     <details>
-      <summary>Vergrendelen en je naam</summary>
+      <summary>Licht of donker, vergrendelen en je naam</summary>
       <ul>
+        <li>Kies in <b>Instellingen</b> bij <b>Weergave</b> voor Licht, Donker of Automatisch (dan volgt de app je telefoon).</li>
         <li>Zet je in <b>Instellingen</b> <b>Vergrendelen</b> aan, dan vraagt de app je vingerafdruk of de pincode van je telefoon. Uitzetten kan altijd.</li>
         <li>Vul in <b>Instellingen</b> bij Profiel je naam in voor een persoonlijke groet. Dat is niet verplicht.</li>
       </ul>
@@ -996,12 +1010,22 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
   <h3 class="kop help-groep">Veiligheid</h3>
   <div class="help">
     <details>
+      <summary>Mijn plannen (hypo en hyper)</summary>
+      <ul>
+        <li>Tik op het klembord-icoon bovenin, naast ☰, en kies <b>Hypo</b> of <b>Hyper</b>. Je hypoplan open je ook via <b>Mijn hypoplan</b> in de oranje uitleg bij Hypo.</li>
+        <li><b>Invullen:</b> tik op <b>Plan invullen</b>. Zet in elk vak één stap die je van je diabetesteam hebt gekregen. Met <b>+ Stap toevoegen</b> krijg je er een vak bij.</li>
+        <li><b>Wijzigen:</b> tik op <b>Bewerken</b>. Pas de tekst aan, verplaats een stap met ↑ en ↓, of haal hem weg met <b>Verwijderen</b>.</li>
+        <li>Vul als je wilt een contactpersoon in en wanneer je het plan voor het laatst met je team hebt gecontroleerd.</li>
+        <li>Tik op <b>Opslaan</b>. Met <b>Annuleren</b> blijft je oude plan staan.</li>
+        <li>De app laat alleen jouw eigen stappen zien en geeft zelf geen advies. Beide plannen gaan mee in je back-up.</li>
+      </ul>
+    </details>
+    <details>
       <summary>Veilig gebruik</summary>
       <ul>
         <li>De app <b>telt alleen koolhydraten</b> en rekent geen insuline.</li>
         <li>Waarden uit NEVO zijn gemiddelden. Heb je de verpakking, controleer dan het etiket.</li>
         <li>Je insulinedosis bepaal je met je insulinepomp of insuline-app en je diabetesteam.</li>
-        <li><b>Mijn plannen</b> (het klembord-icoon bovenin, naast ☰): zet bij <b>Hypo</b> en <b>Hyper</b> de stappen die je van je diabetesteam hebt gekregen voor een te lage of te hoge bloedsuiker, met een contactpersoon en wanneer je het plan voor het laatst met je team hebt gecontroleerd. Je hypoplan open je ook via <b>Mijn hypoplan</b> in de oranje uitleg bij Hypo. De app laat alleen jouw stappen zien en geeft zelf geen advies. De plannen gaan mee in je back-up.</li>
       </ul>
     </details>
   </div>
@@ -1085,6 +1109,7 @@ input,select,textarea{scroll-margin-top:calc(var(--kop,64px) + 70px);scroll-marg
 <div id="m-balk" hidden><div><span><b id="mb-totaal">0</b> <small>g koolhydraten</small></span><button type="button" id="mb-opslaan">Opslaan</button></div></div>
 <div id="melding" hidden role="status"></div>
 <div id="ongedaan" hidden role="status"><span id="og-tekst"></span><button type="button" id="og-knop">Ongedaan maken</button></div>
+<div id="bk-vraag" hidden role="status"><span>Is het back-upbestand bewaard?</span><span class="upd-banner-knoppen"><button type="button" class="hoofd" id="bk-vraag-ja">Ja, bewaard</button><button type="button" id="bk-vraag-nee">Nee</button></span></div>
 <div id="upd-banner" hidden role="status"><span id="upd-banner-tekst"></span><span class="upd-banner-knoppen"><button type="button" class="hoofd" id="upd-banner-ja">Installeren</button><button type="button" id="upd-banner-nee">Later</button></span></div>
 <div id="slot" hidden role="dialog" aria-labelledby="slot-titel">
   <div class="slot-in">
@@ -1107,7 +1132,23 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = x => isFinite(x) ? KH.rond(x).toLocaleString('nl-NL', {maximumFractionDigits: 1}) : '–';
 const LS_P = 'kh-producten', LS_M = 'kh-maaltijd', LS_H = 'kh-historie', LS_L = 'kh-logboek', LS_F = 'kh-favorieten', LS_G = 'kh-gerechten';
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// Opslaan op de telefoon. Is de opslag vol, dan eerst de kopie van vóór het terugzetten weggooien en opnieuw proberen (1.49).
+const LS_KOPIE = 'kh-voor-terugzetten';
+function schrijf(k, tekst) {
+  try { localStorage.setItem(k, tekst); }
+  catch (e) {
+    if (k === LS_KOPIE || localStorage.getItem(LS_KOPIE) === null) throw e;
+    localStorage.removeItem(LS_KOPIE); localStorage.setItem(k, tekst);
+  }
+}
+// Kleine dingen (instellingen, concepten): lukt het niet, dan komt er een melding na de gewone melding
+const lsSet = (k, v) => { try { schrijf(k, JSON.stringify(v)); return true; } catch (e) { setTimeout(() => melding(dbFout(e))); return false; } };
+// Gegevens van de gebruiker: geeft een fout als het niet lukt, zodat de app nooit ten onrechte "opgeslagen" zegt
+function bewaar(k, v) { schrijf(k, JSON.stringify(v)); if (ogTerugzetten) sluitOngedaan(); }
+// Meerdere sleutels samen: alles lukt, of alles blijft zoals het was
+const leesRuw = keys => keys.map(k => [k, localStorage.getItem(k)]);
+function zetRuw(ruw) { ruw.forEach(([k]) => localStorage.removeItem(k)); ruw.forEach(([k, v]) => { if (v !== null) schrijf(k, v); }); }
+function samen(keys, doe) { const oud = leesRuw(keys); try { doe(); } catch (e) { zetRuw(oud); throw e; } return oud; }
 const basis = p => p && p.basis === 'ml' ? 'ml' : 'g';
 
 let producten = [], nevo = [], maaltijden = [], logdagen = [], favs = [], gerechten = [], periode = 'week', momentGekozen = false;
@@ -1166,38 +1207,40 @@ addEventListener('resize', sluitMenu);
 const nieuwId = col => col ? col.doc().id : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function dbFout(e) {
   const c = e && e.code;
-  return c === 'quota_exceeded' ? 'De opslag is vol. Verwijder eerst iets.' : c === 'invalid_argument' ? 'Opslaan mag hier niet.' : 'Opslaan lukte niet. Probeer het opnieuw.';
+  return c === 'quota_exceeded' || (e && e.name === 'QuotaExceededError') ? 'De opslag is vol. Verwijder eerst iets.' : c === 'invalid_argument' ? 'Opslaan mag hier niet.' : 'Opslaan lukte niet. Probeer het opnieuw.';
 }
 async function zetProduct(id, doc) {
   if (refs.p) return refs.p.doc(id).set(doc);
-  const i = producten.findIndex(x => x.id === id), r = {...doc, id};
-  if (i >= 0) producten[i] = r; else producten.push(r);
-  lsSet(LS_P, producten); tekenAlles();
+  const i = producten.findIndex(x => x.id === id), r = {...doc, id}, nieuw = producten.slice();
+  if (i >= 0) nieuw[i] = r; else nieuw.push(r);
+  bewaar(LS_P, nieuw); producten = nieuw; tekenAlles();
 }
 async function wisProduct(id) {
   if (refs.p) return refs.p.doc(id).delete();
-  producten = producten.filter(x => x.id !== id); lsSet(LS_P, producten); tekenAlles();
+  const nieuw = producten.filter(x => x.id !== id); bewaar(LS_P, nieuw); producten = nieuw; tekenAlles();
 }
 async function zetMaaltijd(id, doc) {
   if (refs.m) return refs.m.doc(id).set(doc);
-  maaltijden = maaltijden.filter(x => x.id !== id).concat({...doc, id}); lsSet(LS_H, maaltijden); tekenHistorie();
+  const nieuw = maaltijden.filter(x => x.id !== id).concat({...doc, id}); bewaar(LS_H, nieuw); maaltijden = nieuw; tekenHistorie();
 }
 async function wisMaaltijd(id) {
   if (refs.m) return refs.m.doc(id).delete();
-  maaltijden = maaltijden.filter(x => x.id !== id); lsSet(LS_H, maaltijden); tekenHistorie();
+  const nieuw = maaltijden.filter(x => x.id !== id); bewaar(LS_H, nieuw); maaltijden = nieuw; tekenHistorie();
 }
 async function zetGerecht(id, doc) {
   if (refs.g) return refs.g.doc(id).set(doc);
-  gerechten = gerechten.filter(x => x.id !== id).concat({...doc, id}); lsSet(LS_G, gerechten); tekenGerechten();
+  const nieuw = gerechten.filter(x => x.id !== id).concat({...doc, id}); bewaar(LS_G, nieuw); gerechten = nieuw; tekenGerechten();
 }
 async function wisGerecht(id) {
   if (refs.g) return refs.g.doc(id).delete();
-  gerechten = gerechten.filter(x => x.id !== id); lsSet(LS_G, gerechten); tekenGerechten();
+  const nieuw = gerechten.filter(x => x.id !== id); bewaar(LS_G, nieuw); gerechten = nieuw; tekenGerechten();
 }
 let favRij = Promise.resolve();
+// Geeft false als opslaan niet lukte
 function zetFavs(ids) {
+  if (!refs.fav) { try { bewaar(LS_F, ids); } catch (e) { melding(dbFout(e)); return false; } }
   favs = ids; tekenSnel(); if (typeof tekenProducten === 'function') tekenProducten();
-  if (!refs.fav) { lsSet(LS_F, favs); return favRij; }
+  if (!refs.fav) return favRij;
   const kopie = favs.slice();
   favRij = favRij.then(() => refs.fav.set({ids: kopie})).catch(() => melding('Favorieten opslaan lukte niet.'));
   return favRij;
@@ -1214,7 +1257,7 @@ function logboek(soort, naam, details) {
       entries.push(regel);
       await ref.set({datum, entries});
     } else {
-      const L = lsGet(LS_L, {}); (L[datum] ||= []).push(regel); lsSet(LS_L, L);
+      const L = lsGet(LS_L, {}); (L[datum] ||= []).push(regel); schrijf(LS_L, JSON.stringify(L));
       logdagen = Object.entries(L).map(([d, e]) => ({datum: d, entries: e})); tekenLog();
     }
   }).catch(() => melding('Logboek bijwerken lukte niet.'));
@@ -1593,7 +1636,7 @@ $('s-bereid').addEventListener('click', () => {
 $('s-fav').addEventListener('click', () => {
   if (!gekozen) return;
   const aan = !favs.includes(gekozen.id);
-  zetFavs(aan ? favs.concat(gekozen.id) : favs.filter(x => x !== gekozen.id));
+  if (zetFavs(aan ? favs.concat(gekozen.id) : favs.filter(x => x !== gekozen.id)) === false) return;
   $('s-fav').textContent = aan ? 'Uit favorieten halen' : 'Zet in favorieten';
   logboek(aan ? 'Favoriet toegevoegd' : 'Favoriet verwijderd', gekozen.naam);
 });
@@ -1876,7 +1919,8 @@ $('p-lijst').addEventListener('click', async e => {
   if (st) {
     const p = zoekProduct(st.dataset.ster); if (!p) return;
     const aan = !favs.includes(p.id);
-    zetFavs(aan ? favs.concat(p.id) : favs.filter(x => x !== p.id)); tekenProducten();
+    if (zetFavs(aan ? favs.concat(p.id) : favs.filter(x => x !== p.id)) === false) return;
+    tekenProducten();
     logboek(aan ? 'Favoriet toegevoegd' : 'Favoriet verwijderd', p.naam); melding(aan ? 'In favorieten gezet' : 'Uit favorieten gehaald (product blijft bewaard)');
   }
   if (g) { const p = zoekProduct(g.dataset.pgebruik); if (p) { location.hash = '#maaltijd'; kies(p); } }
@@ -2150,13 +2194,14 @@ $('h-lijst').addEventListener('click', async e => {
 });
 
 // Balk "Ongedaan maken" na verwijderen (8 seconden)
-let ogTimer = null, ogActie = null;
-function toonOngedaan(tekst, actie) {
-  ogActie = actie; $('og-tekst').textContent = tekst; $('ongedaan').hidden = false; $('melding').hidden = true;
-  clearTimeout(ogTimer); ogTimer = setTimeout(() => { $('ongedaan').hidden = true; ogActie = null; }, 8000);
+let ogTimer = null, ogActie = null, ogTerugzetten = false;  // ogTerugzetten: de balk hoort bij een teruggezette back-up
+function sluitOngedaan() { ogActie = null; ogTerugzetten = false; clearTimeout(ogTimer); $('ongedaan').hidden = true; }
+function toonOngedaan(tekst, actie, sec) {
+  ogTerugzetten = false; ogActie = actie; $('og-tekst').textContent = tekst; $('ongedaan').hidden = false; $('melding').hidden = true;
+  clearTimeout(ogTimer); ogTimer = setTimeout(sluitOngedaan, (sec || 8) * 1000);
 }
 $('og-knop').addEventListener('click', async () => {
-  const a = ogActie; ogActie = null; clearTimeout(ogTimer); $('ongedaan').hidden = true;
+  const a = ogActie; sluitOngedaan();
   if (!a) return;
   try { await a(); } catch (e) { melding(dbFout(e)); }
 });
@@ -2384,7 +2429,7 @@ $('bk-exp-g').addEventListener('click', () => exporteer('gerechten'));
 $('bk-maak').addEventListener('click', async () => {
   const nu = new Date(), json = JSON.stringify(KH.maakBackup(verzamel(), nu, '__VERSIE__'), null, 1);
   const naam = 'koolhydraten-teller-backup-' + KH.datum(nu) + '.json';
-  $('bk-fout').textContent = '';
+  $('bk-fout').textContent = ''; $('bk-vraag').hidden = true; bkKlaar = null;
   try {
     if (isApp) {
       const C = window.Capacitor;
@@ -2405,11 +2450,19 @@ $('bk-maak').addEventListener('click', async () => {
     lsSet(LS_BKFOUT, {tijd: KH.lokaalVeld(nu), reden: t.slice(0, 120)}); bkTekenLaatst();
     logboek('Back-up mislukt', naam, [t.slice(0, 120)]); melding('Back-up mislukt. Probeer het opnieuw.'); return;
   }
-  try { localStorage.removeItem(LS_BKFOUT); } catch (e) {}
-  lsSet(LS_BK, KH.lokaalVeld(nu)); bkTekenLaatst();
-  logboek('Back-up gemaakt', naam, [producten.length + ' producten', maaltijden.length + ' maaltijden', gerechten.length + ' gerechten']);
-  melding('Back-up gemaakt');
+  const details = [producten.length + ' producten', maaltijden.length + ' maaltijden', gerechten.length + ' gerechten'];
+  bkKlaar = () => {
+    try { localStorage.removeItem(LS_BKFOUT); } catch (e) {}
+    const goed = lsSet(LS_BK, KH.lokaalVeld(nu)); bkTekenLaatst();
+    logboek('Back-up gemaakt', naam, details);
+    if (goed) melding('Back-up gemaakt');
+  };
+  // Het deelmenu van Android zegt ook "gelukt" als je daarna in Drive of mail stopt. Daarom vragen we het (1.49).
+  if (isApp) $('bk-vraag').hidden = false; else { bkKlaar(); bkKlaar = null; }
 });
+let bkKlaar = null;  // datum bijwerken zodra de gebruiker zegt dat het bestand bewaard is
+$('bk-vraag-ja').addEventListener('click', () => { $('bk-vraag').hidden = true; const k = bkKlaar; bkKlaar = null; if (k) k(); });
+$('bk-vraag-nee').addEventListener('click', () => { $('bk-vraag').hidden = true; bkKlaar = null; melding('Back-up niet bewaard'); });
 let bkData = null;
 $('bk-bestand').addEventListener('change', async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
@@ -2435,28 +2488,39 @@ $('bk-bestand').addEventListener('change', async ev => {
   $('bk-nu').textContent = `Nu op deze telefoon: ${producten.length} producten en ${maaltijden.length} maaltijden. Die worden vervangen door de back-up.`;
   $('bk-controle').hidden = false;
 });
+// Terugzetten of toevoegen: helemaal of helemaal niet, en daarna 30 seconden ongedaan te maken (1.49).
+// Bewaar je intussen zelf iets, dan verdwijnt de balk, zodat ongedaan maken dat niet kan wissen.
+const TERUG_KEYS = () => [LS_P, LS_H, LS_L, LS_F, LS_G, LS_PR, LS_R, LS_BKH].concat(Object.values(PLANNEN).flatMap(p => [p.ls, p.nieuw]));
+function zetTerug(doe, tekst) {
+  let oud;
+  // Eerst een veiligheidskopie van wat er nu staat; past die er niet bij, dan bewaart de app hem alleen voor Ongedaan maken
+  try { localStorage.removeItem(LS_KOPIE); schrijf(LS_KOPIE, JSON.stringify(KH.maakBackup(verzamel(), new Date(), '__VERSIE__'))); } catch (e) {}
+  try { oud = samen(TERUG_KEYS(), doe); }
+  catch (e) { $('bk-fout').textContent = 'Terugzetten lukte niet: er is niet genoeg opslagruimte. Er is niets veranderd.'; $('bk-controle').hidden = true; bkData = null; return false; }
+  bkData = null; $('bk-controle').hidden = true; lokaal(); tekenProfiel();
+  toonOngedaan(tekst, () => { zetRuw(oud); lokaal(); tekenProfiel(); logboek('Terugzetten ongedaan gemaakt', ''); melding('Je oude gegevens staan er weer'); }, 30);
+  ogTerugzetten = true;
+  return true;
+}
 $('bk-vervang').addEventListener('click', () => {
   if (bkData && bkData.export) {
     const m = KH.voegSamen({producten, gerechten}, bkData.data);
-    lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
-    lsSet(LS_P, m.producten); lsSet(LS_G, m.gerechten);
-    bkData = null; $('bk-controle').hidden = true; lokaal();
+    if (!zetTerug(() => { bewaar(LS_P, m.producten); bewaar(LS_G, m.gerechten); }, 'Export toegevoegd')) return;
     logboek('Export toegevoegd', '', [m.toegevoegd.producten + ' producten', m.toegevoegd.gerechten + ' gerechten', m.dubbel + ' overgeslagen']);
-    melding(m.toegevoegd.producten + ' producten en ' + m.toegevoegd.gerechten + ' gerechten toegevoegd'); return;
+    return;
   }
   if (!bkData || !tweeTik($('bk-vervang'))) return;
-  // Eerst een veiligheidskopie van wat er nu staat, voor het geval dat
-  lsSet('kh-voor-terugzetten', KH.maakBackup(verzamel(), new Date(), '__VERSIE__'));
   const d = bkData.data;
-  lsSet(LS_P, d.producten); lsSet(LS_H, d.maaltijden); lsSet(LS_L, d.logboek); lsSet(LS_F, d.favorieten); lsSet(LS_G, d.gerechten);
-  if (d.profiel && d.profiel.naam) { lsSet(LS_PR, {naam: d.profiel.naam}); tekenProfiel(); }
-  ['hypo', 'hyper'].forEach(k => planUitBackup(k, d.plannen && d.plannen[k], d[k + 'plan']));
-  if (d.instellingen && d.instellingen.recent) lsSet(LS_R, d.instellingen.recent);
-  if (d.instellingen && d.instellingen.backupDagen !== null) lsSet(LS_BKH, {dagen: d.instellingen.backupDagen, later: ''});
-  bkData = null; $('bk-controle').hidden = true;
-  lokaal();
+  const gelukt = zetTerug(() => {
+    [LS_P, LS_H, LS_L, LS_F, LS_G].forEach(k => localStorage.removeItem(k));  // eerst ruimte maken
+    bewaar(LS_P, d.producten); bewaar(LS_H, d.maaltijden); bewaar(LS_L, d.logboek); bewaar(LS_F, d.favorieten); bewaar(LS_G, d.gerechten);
+    if (d.profiel && d.profiel.naam) bewaar(LS_PR, {naam: d.profiel.naam});
+    ['hypo', 'hyper'].forEach(k => planUitBackup(k, d.plannen && d.plannen[k], d[k + 'plan']));
+    if (d.instellingen && d.instellingen.recent) bewaar(LS_R, d.instellingen.recent);
+    if (d.instellingen && d.instellingen.backupDagen !== null) bewaar(LS_BKH, {dagen: d.instellingen.backupDagen, later: ''});
+  }, 'Back-up teruggezet');
+  if (!gelukt) return;
   logboek('Back-up teruggezet', '', [d.producten.length + ' producten', d.maaltijden.length + ' maaltijden', d.gerechten.length + ' gerechten']);
-  melding('Back-up teruggezet');
 });
 $('bk-annuleer').addEventListener('click', () => { bkData = null; $('bk-controle').hidden = true; });
 
@@ -2472,7 +2536,8 @@ function tekenProfiel() {
 }
 $('pr-bewaar').addEventListener('click', () => {
   const n = KH.schoneNaam($('pr-naam').value);
-  lsSet(LS_PR, {naam: n}); tekenProfiel(); $('pr-naam').blur();
+  if (!lsSet(LS_PR, {naam: n})) return;
+  tekenProfiel(); $('pr-naam').blur();
   melding(n ? 'Hoi ' + n + '!' : 'Naam verwijderd');
 });
 $('pr-naam').addEventListener('keydown', e => { if (e.key === 'Enter') $('pr-bewaar').click(); });
@@ -2849,8 +2914,10 @@ function planData(soort) {
 }
 function planBewaar(soort, obj) {
   const P = PLANNEN[soort];
-  if (obj && !(KH.planLeeg(obj) && !obj.gecontroleerd)) { lsSet(P.nieuw, obj); lsSet(P.ls, KH.planAlsTekst(obj)); }
-  else { try { localStorage.removeItem(P.nieuw); } catch (e) {} lsSet(P.ls, ''); }
+  samen([P.nieuw, P.ls], () => {
+    if (obj && !(KH.planLeeg(obj) && !obj.gecontroleerd)) { bewaar(P.nieuw, obj); bewaar(P.ls, KH.planAlsTekst(obj)); }
+    else { localStorage.removeItem(P.nieuw); bewaar(P.ls, ''); }
+  });
 }
 // Back-up terugzetten: stappenplan uit de back-up, anders de tekst (oudere back-up).
 // Is die tekst precies wat er nu al staat, dan blijft het huidige stappenplan met contact en datums staan.
@@ -2860,7 +2927,7 @@ function planUitBackup(soort, obj, tekst) {
   const nu = planData(soort);
   if (nu.obj && KH.planAlsTekst(nu.obj) === tekst) return;
   try { localStorage.removeItem(PLANNEN[soort].nieuw); } catch (e) {}
-  lsSet(PLANNEN[soort].ls, tekst);
+  bewaar(PLANNEN[soort].ls, tekst);
 }
 const nlDag = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
 let planBewerk = null; // {start, omzetten} tijdens bewerken
@@ -2969,7 +3036,7 @@ $('hp-opslaan').addEventListener('click', () => {
   if (!veranderd) { tekenPlan(); return; }
   o.gewijzigd = KH.datum(new Date());
   const leeg = KH.planLeeg(o) && !o.gecontroleerd;
-  planBewaar(planSoort, leeg ? null : o);
+  try { planBewaar(planSoort, leeg ? null : o); } catch (e) { melding(dbFout(e)); return; }
   tekenPlan();
   const wat = leeg ? ' leeggemaakt' : ' opgeslagen';
   logboek(P.naam + wat, '', [o.stappen.length + ' stappen']);

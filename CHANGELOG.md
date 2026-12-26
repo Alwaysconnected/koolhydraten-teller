@@ -2,6 +2,20 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.49.0]
+### Gerepareerd
+- Back-up maken: na het delen vraagt de app of het bestand bewaard is. Pas bij "Ja, bewaard" verandert de datum van je laatste back-up. Eerst gebeurde dat ook als je in bijvoorbeeld Drive stopte.
+- Volle opslag: lukt bewaren niet, dan zegt de app dat nu eerlijk. Je maaltijd of plan blijft dan open staan. Eerst stond er toch "opgeslagen".
+- Back-up terugzetten lukt nu helemaal of helemaal niet. Bij te weinig ruimte verandert er niets.
+- Een product zonder koolhydraatwaarde in een back-up wordt overgeslagen en geteld. Eerst werd dat 0 g. Een echte 0 blijft gewoon 0.
+### Toegevoegd
+- Na terugzetten (of een export toevoegen) kun je het 30 seconden ongedaan maken, zolang je niets nieuws bewaart.
+- Help: hoe je je hypo- en hyperplan invult en wijzigt, opgeslagen maaltijden aanpassen en delen, notitie, back-upherinnering en licht of donker.
+- Bij Back-up staat nu ook wat er niet in zit.
+### Techniek
+- De browsertests staan in `test/browser/` en draaien mee bij elke bouw (`npm run test:browser`). Mislukt er een, dan komt er geen nieuwe versie.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.49.0.md).
+
 ## [1.48.0]
 ### Gewijzigd
 - Open Food Facts: wordt een product in ml verkocht maar is het niet zeker een drank (zoals ijs of saus), dan kies je op het controlescherm zelf of de waarde per 100 g of per 100 ml geldt. Tot die tijd kun je niet opslaan. Dranken gaan nog steeds vanzelf per 100 ml.

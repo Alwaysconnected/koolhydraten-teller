@@ -35,6 +35,9 @@ jobs:
       - name: App-bestanden klaarzetten en naar Android kopieren
         run: npm run sync
 
+      - name: Schermen testen in Chrome
+        run: npm run test:browser
+
       - name: Vaste sleutel klaarzetten (als de geheimen bestaan)
         env:
           KS_BASE64: ${{ secrets.KS_BASE64 }}

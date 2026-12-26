@@ -785,4 +785,15 @@ console.log(ok + ' goed, ' + fout + ' fout (eind)');
   is('pdf zonder hypo ongewijzigd', /hypo/.test(pdf([m('Lunch', 50, '12:00')])), false);
 }
 console.log(ok + ' goed, ' + fout + ' fout (1.48)');
+
+// ---------- 1.49: ontbrekende koolhydraten in een back-up zijn niet 0 ----------
+{
+  const lees = kh100 => { const r = KH.leesBackup(JSON.stringify({ ...bk, producten: [{ id: 'x', naam: 'Test', kh100, eenheden: [] }] })); return [r.data.producten.length, r.overgeslagen]; };
+  is('backup kh leeg (null) overgeslagen', lees(null), [0, 1]);
+  is('backup kh leeg (tekst) overgeslagen', lees(''), [0, 1]);
+  is('backup kh ontbreekt overgeslagen', lees(undefined), [0, 1]);
+  is('backup kh echte 0 blijft', lees(0), [1, 0]);
+  is('backup kh gewone waarde blijft', lees(12.5), [1, 0]);
+}
+console.log(ok + ' goed, ' + fout + ' fout (1.49)');
 process.exit(fout ? 1 : 0);

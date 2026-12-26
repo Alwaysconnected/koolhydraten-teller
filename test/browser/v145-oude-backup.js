@@ -1,0 +1,25 @@
+const { chromium } = require('./hulp');
+const fs = require('fs');
+const U = 'http://127.0.0.1:8099/index.html';
+let ok = 0, fout = 0;
+const s = x => String(JSON.stringify(x)).slice(0, 300); const is = (n, a, b) => { const g = JSON.stringify(a) === JSON.stringify(b); g ? ok++ : fout++; console.log((g ? 'OK  ' : 'FOUT') + ' ' + n + (g ? '' : ': ' + s(a) + ' (verwacht ' + s(b) + ')')); };
+(async () => {
+  const b = await chromium.launch();
+  const pg = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage();
+  const f = []; pg.on('pageerror', e => f.push(e.message)); pg.on('console', m => { if (m.type() === 'error') f.push(m.text()); });
+  const S = JSON.parse(fs.readFileSync(__dirname + '/seed144.json', 'utf8'));
+  await pg.addInitScript(() => { if (!localStorage.getItem('seed')) { localStorage.setItem('seed', '1');
+    localStorage.setItem('kh-recent', JSON.stringify([{pid: 'x9', aantal: 1, eenheid: 'g'}])); localStorage.setItem('kh-backup-herinnering', JSON.stringify({dagen: 30, later: ''})); } });
+  await pg.goto(U + '#instellingen'); await pg.waitForTimeout(1500);
+  await pg.setInputFiles('#bk-bestand', __dirname + '/bk143.json'); await pg.waitForTimeout(400);
+  is('melding bij inlezen zonder fout', await pg.$eval('#bk-fout', e => e.textContent), '');
+  await pg.click('#bk-vervang'); await pg.waitForTimeout(100); await pg.click('#bk-vervang'); await pg.waitForTimeout(600);
+  const g = k => pg.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
+  for (const k of ['kh-producten', 'kh-historie', 'kh-gerechten', 'kh-favorieten', 'kh-hypoplan', 'kh-plan-hyper', 'kh-profiel']) is('1.43-back-up hersteld: ' + k, await g(k), S[k]);
+  is('recent op telefoon blijft staan', await g('kh-recent'), [{pid: 'x9', aantal: 1, eenheid: 'g'}]);
+  is('herinnering op telefoon blijft staan', (await g('kh-backup-herinnering')).dagen, 30);
+  await pg.goto(U + '#historie'); await pg.waitForTimeout(300);
+  is('historie toont maaltijden', await pg.$$eval('#h-lijst details', l => l.length), 2);
+  is('geen fouten', f, []);
+  console.log(ok + ' goed, ' + fout + ' fout'); await b.close();
+})();

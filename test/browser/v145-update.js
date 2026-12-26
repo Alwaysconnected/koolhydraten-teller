@@ -1,0 +1,42 @@
+// Test van de update-logica in de browser: isApp en de netwerkfuncties nagebootst
+const { chromium } = require('./hulp');
+const fs = require('fs');
+let ok = 0, fout = 0;
+const is = (n, a, b) => { const g = JSON.stringify(a) === JSON.stringify(b); g ? ok++ : fout++; console.log((g ? 'OK  ' : 'FOUT') + ' ' + n + (g ? '' : ': ' + JSON.stringify(a) + ' (verwacht ' + JSON.stringify(b) + ')')); };
+(async () => {
+  let html = fs.readFileSync('www/index.html', 'utf8');
+  // Nabootsen: app-modus, en tellers op de zoekfuncties
+  html = html.replace(/async function zoekAppVersie\(\) \{/, 'async function zoekAppVersie() { window.tAPP = (window.tAPP || 0) + 1; return window.NIEUW || null;');
+  html = html.replace(/async function automatischZoeken\(\) \{\n  if \(!isApp/, 'async function automatischZoeken() {\n  if (false');
+  html = html.replace(/const \{nieuw\} = await zoekLijsten\(\);/, 'window.tLIJST = (window.tLIJST || 0) + 1; const nieuw = {};');
+  html = html.replace(/function toonAppVersie\(n\) \{/, 'function toonAppVersie(n) { return;');
+  html = html.replace("$('upd-banner-ja').addEventListener", "window.AZ = automatischZoeken; $('upd-banner-ja').addEventListener");
+  fs.writeFileSync('www/upd-test.html', html);
+  const b = await chromium.launch();
+  const pg = await (await b.newContext()).newPage(); const f = []; pg.on('pageerror', e => f.push(e.message));
+  const U = 'http://127.0.0.1:8099/upd-test.html';
+  const start = async (nieuw) => { await pg.addInitScript(n => { window.NIEUW = n; }, nieuw); await pg.goto(U); await pg.waitForTimeout(800); await pg.evaluate(() => window.AZ()); await pg.waitForTimeout(200); return pg.evaluate(() => ({app: window.tAPP || 0, lijst: window.tLIJST || 0, balk: !document.getElementById('upd-banner').hidden})); };
+  const ctx = pg.context();
+  let r = await start(null);
+  is('start 1: zoekt app en lijsten, geen balk', [r.app >= 1, r.lijst, r.balk], [true, 1, false]);
+  r = await start(null);
+  is('start 2 direct erna: zoekt app wel, lijsten niet', [r.app >= 1, r.lijst, r.balk], [true, 0, false]);
+  r = await start({versie: '9.9.9'});
+  is('nieuwe versie: balk zichtbaar', r.balk, true);
+  await pg.click('#upd-banner-nee');
+  r = await start({versie: '9.9.9'});
+  is('na Later: zelfde versie geen balk', r.balk, false);
+  r = await start({versie: '9.9.10'});
+  is('na Later: nog nieuwere versie wel balk', r.balk, true);
+  await pg.evaluate(() => localStorage.setItem('kh-update-later', JSON.stringify({versie: '9.9.10', tijd: Date.now() - 21 * 3600 * 1000})));
+  r = await start({versie: '9.9.10'});
+  is('na 20 uur: balk weer terug', r.balk, true);
+  await pg.evaluate(() => localStorage.setItem('kh-update-laatst', JSON.stringify(Date.now() - 21 * 3600 * 1000)));
+  r = await start(null);
+  is('na 20 uur: lijsten weer gezocht', r.lijst, 1);
+  await pg.evaluate(() => localStorage.setItem('kh-update-auto', 'false'));
+  r = await start({versie: '9.9.10'});
+  is('automatisch uit: niets', [r.balk], [false]);
+  is('geen fouten', f, []);
+  console.log(ok + ' goed, ' + fout + ' fout'); await b.close();
+})();

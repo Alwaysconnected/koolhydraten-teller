@@ -671,7 +671,7 @@
     const lijst = x => Array.isArray(x) ? x : [];
     let overgeslagen = 0;
     const producten = lijst(o.producten).filter(p => {
-      const goed = p && typeof p === 'object' && typeof p.id === 'string' && p.id && KH.valideer({ ...p, kh100: Number(p.kh100) }).length === 0;
+      const goed = p && typeof p === 'object' && typeof p.id === 'string' && p.id && KH.valideer({ ...p, kh100: KH.getal(p.kh100) }).length === 0;  // leeg is niet 0: dan overslaan (1.49)
       if (!goed) overgeslagen++;
       return goed;
     });
