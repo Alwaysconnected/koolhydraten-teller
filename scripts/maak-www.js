@@ -16,4 +16,5 @@ kopie('data/nevo.json', 'nevo.json');
 kopie('data/portie.json', 'portie.json');
 kopie('assets/logo-512.png', 'icoon.png');
 kopie('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2', 'nunito.woff2');  // letter Nunito (SIL Open Font License)
+kopie('node_modules/@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2', 'nunito-ext.woff2');  // zelfde letter, voor de ƒ in de makersnaam
 kopie('node_modules/@zxing/library/umd/index.min.js', 'zxing.min.js');

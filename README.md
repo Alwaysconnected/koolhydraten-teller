@@ -51,7 +51,7 @@ Alle wijzigingen per versie staan in [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | `src/index.html` | De app (scherm en werking) |
 | `src/kh-core.js` | Rekenregels: koolhydraten, zoeken, controles, historie. Bewust los gehouden zodat het te testen is |
-| `test/kh-core.test.js` | 496 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.49 |
+| `test/kh-core.test.js` | 496 controles op de rekenregels met nepdata (`npm test`); dit aantal hoort bij versie 1.49.1 |
 | `test/browser/` | Schermtests in Chrome met nepdata, met een vaste datum: `npm run www` en daarna `npm run test:browser`. Draaien mee bij elke bouw |
 | `testrapporten/` | Per versie wat er getest is en wat nog op de telefoon getest moet worden (vanaf 1.38.5) |
 | `data/nevo.json` | NEVO-producten: code, naam, synoniem, koolhydraten per 100 g of 100 ml |

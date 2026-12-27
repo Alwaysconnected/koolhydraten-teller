@@ -2,6 +2,11 @@
 
 Alle noemenswaardige wijzigingen in Koolhydraten-Teller worden in dit bestand bijgehouden.
 
+## [1.49.1]
+### Gewijzigd
+- Over deze app: de makersnaam ƒ€€r$oƒt staat nu groter op een blauw plaatje. De ƒ heeft nu hetzelfde lettertype als de rest.
+- Berekeningen: ongewijzigd. Zie [testrapport](testrapporten/v1.49.1.md).
+
 ## [1.49.0]
 ### Gerepareerd
 - Back-up maken: na het delen vraagt de app of het bestand bewaard is. Pas bij "Ja, bewaard" verandert de datum van je laatste back-up. Eerst gebeurde dat ook als je in bijvoorbeeld Drive stopte.

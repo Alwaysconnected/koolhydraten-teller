@@ -393,9 +393,10 @@ footer .waarschuw{margin:0 2px 8px;text-align:center}
 .over dl{margin:0;padding:4px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr)}
 .over dt{font-size:11px;font-weight:600;color:var(--mut);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
 .over dd{margin:2px 0 0;font-size:13px;color:var(--ink)}
-.over .maker b{display:block;font-size:19px;font-weight:800;color:light-dark(var(--navy),#d5dee9)}
-.over .maker em{font-style:normal;color:light-dark(var(--geel),#e3b84a)}
-.over .maker span{display:block;margin-top:2px;color:var(--mut)}
+.over .maker{margin-top:6px;border-radius:16px;padding:16px;text-align:center;background:linear-gradient(135deg,#2f6fc0,#0f2a5e);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.over .maker b{display:block;font-size:34px;font-weight:900;line-height:1.15;color:#fff}
+.over .maker em{font-style:normal;color:#ffc93c}
+.over .maker span{display:block;margin-top:4px;color:#cfe0f5}
 .over .bron{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .over .bron:first-child{margin-top:4px;padding-top:0;border-top:0}
 .over .bron>b{display:block;font-weight:600}
@@ -477,6 +478,7 @@ body.typen #melding{bottom:16px!important}
 
 /* eigen stijl (1.29): kleuren en letter uit het logo */
 @font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-ext.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap;unicode-range:U+0192}
 :root{--geel:#ffc21c;--held1:light-dark(#5aa9ee,#35587f);--held2:light-dark(#2f80d4,#283f5e);
 --acc:light-dark(#2a78cc,#7ab8f2);--accz:light-dark(#e6f1fc,#14294a);--opacc:#fff;--knop:light-dark(#2f80d4,#2f74bd);
 --blauw:light-dark(#0a5cc2,#7cbcff);--navy:light-dark(#0f2f6b,#0b1f45);--bg:light-dark(#f1f6fd,#08111f);--chip:light-dark(#e6effa,#15243a);
